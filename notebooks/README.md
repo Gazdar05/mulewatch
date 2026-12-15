@@ -1,0 +1,7 @@
+# Notebooks
+
+1. In VS Code, open `notebooks/02_eda_hi_small.ipynb` (GitHub also shows it with the charts already drawn).
+2. Click **Select Kernel** (top right) and choose **MuleWatch (.venv)**, or the interpreter in `.venv`.
+3. Run **Restart** then **Run All**. It takes about 20 seconds and only reads the data.
+4. It needs the loaded database `data/mulewatch.duckdb` and `data/raw/HI-Small_Patterns.txt`, which are not in the repo (see `scripts/validate_hi_small.py`).
+5. First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).

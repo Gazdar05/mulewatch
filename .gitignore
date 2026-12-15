@@ -12,3 +12,4 @@ __pycache__/
 KGAT_*
 .env
 .env.*
+.ipynb_checkpoints/
