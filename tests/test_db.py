@@ -91,7 +91,7 @@ def test_explore_queries_run_on_small_table(con):
               "explore_bank_concentration", "explore_txn_per_account", "explore_account_roles",
               "explore_account_multi_bank", "explore_hour_of_day", "explore_midnight_spike",
               "explore_midnight_by_format", "explore_top_senders", "explore_hour0_by_day"]:
-        db.run(con, q)  # must execute without error
+        db.run(con, q, **({"fmt": "ALL"} if q == "explore_amount_by_label" else {}))
     roles = db.run(con, "explore_account_roles").iloc[0]
     assert roles["sender_only"] + roles["receiver_only"] + roles["both"] == 5  # 8000A + 4 others
 
@@ -100,8 +100,10 @@ def test_all_explore_sql_files_run(con):
     """Picks up every explore_*.sql, so a new query cannot be added without being run here."""
     names = sorted(f.stem for f in db.SQL_DIR.glob("explore_*.sql"))
     assert names
+    params = {"explore_amount_hist": {"fmt": "ALL"}, "explore_amount_by_label": {"fmt": "ALL"},
+              "explore_bank_senders": {"bank": "021174"}}
     for name in names:
-        db.run(con, name)  # must execute; an empty result is fine on a 4-row table
+        db.run(con, name, **params.get(name, {}))  # must execute; empty is fine on 4 rows
 
 
 def test_top_senders_and_movement(con):
@@ -140,3 +142,47 @@ def test_malformed_patterns_file_raises(tmp_path, text):
     p.write_text(text, encoding="utf-8")
     with pytest.raises(ValueError):
         patterns.parse_blocks(p)
+
+
+def test_chart_queries_exact_on_fixture(con):
+    h = db.run(con, "explore_amount_hist", fmt="ALL")       # only row 1 is USD to USD
+    assert h[["log10_amount_low", "is_laundering", "n"]].values.tolist() == [[1.0, 0, 1]]
+    assert db.run(con, "explore_amount_hist", fmt="ACH").empty
+
+    d = db.run(con, "explore_degree_hist").set_index(["side", "bucket_low"])["n_accounts"]
+    assert d.to_dict() == {("received", 1): 2, ("received", 2): 1, ("sent", 1): 2, ("sent", 2): 1}
+
+    c = db.run(con, "explore_bank_cumulative")
+    assert c["cum_pct"].tolist() == [50.0, 75.0, 100.0] and c["bank_rank"].tolist() == [1, 2, 3]
+
+    day1 = db.run(con, "explore_day1_hourly").iloc[0]      # rows 1-3 are on day 1, all at hour 0
+    assert (day1["hour"], day1["n_reinvestment"], day1["n_other"]) == (0, 1, 2)
+
+    a = db.run(con, "explore_ach_rate_by_currency").set_index("payment_currency")
+    assert a.loc["Euro", "n_ach"] == 2 and a.loc["Euro", "pct_laundering_in_ach"] == 100.0
+    assert a.loc["US Dollar", "n_ach"] == 0 and a["pct_laundering_in_ach"].isna()["US Dollar"]
+
+    s = db.run(con, "explore_bank_senders", bank="021174").iloc[0]
+    assert (s["account"], s["n_sent"], s["n_laundering"], s["currency"]) == ("8007B", 2, 2, "Euro")
+
+
+def test_summary_table_and_pick_example():
+    row = lambda t, s, r: [t, "01", s, "02", r, "1", "Euro", "1", "Euro", "ACH", "1"]  # noqa: E731
+    blocks = [("FAN-OUT", [row("2022/09/01 00:00", "S", "A"), row("2022/09/01 00:01", "S", "B")]),
+              ("FAN-OUT", [row("2022/09/02 00:00", "S", "A")]),
+              ("CYCLE", [row("2022/09/03 00:00", "X", "Y"), row("2022/09/03 00:01", "Y", "X")])]
+    t = patterns.summary_table(patterns.to_frame(blocks))
+    assert t.loc["FAN-OUT", ["attempts", "transactions", "min_per_attempt", "max_per_attempt"]].tolist() == [2, 3, 1, 2]
+    assert t.loc["CYCLE", "median_per_attempt"] == 2
+    assert len(patterns.pick_example(blocks, "FAN-OUT", target_edges=1)) == 1
+    assert len(patterns.pick_example(blocks, "FAN-OUT", target_edges=9)) == 2
+    with pytest.raises(ValueError):
+        patterns.pick_example(blocks, "STACK", 3)
+
+
+def test_sample_rows_amount_by_label_and_touching_accounts(con):
+    assert len(db.run(con, "explore_sample_rows")) == 4
+    q = db.run(con, "explore_amount_by_label", fmt="ALL")     # only the USD-to-USD row 1
+    assert q[["is_laundering", "n", "p50"]].values.tolist() == [[0, 1, 10.5]]
+    t = db.run(con, "explore_accounts_touching_laundering").iloc[0]
+    assert (t["n_accounts"], t["n_touching_laundering"], t["pct"]) == (5, 2, 40.0)

@@ -19,18 +19,23 @@ pd.set_option("display.width", 220, "display.max_columns", 50, "display.max_rows
 db_path = sys.argv[1] if len(sys.argv) > 1 else db.DEFAULT_DB_PATH
 con = db.connect(db_path, read_only=True)
 
-QUERIES = [
-    "explore_amount_by_currency", "explore_amount_by_label", "explore_format_by_label",
-    "explore_currency_by_label", "explore_format_vs_selftransfer", "explore_bitcoin_crosstab",
-    "explore_fx_ratio", "explore_banks", "explore_bank_concentration",
-    "explore_txn_per_account", "explore_account_roles", "explore_account_multi_bank",
-    "explore_hour_of_day", "explore_midnight_spike", "explore_midnight_by_format", "explore_hour0_by_day",
-    "explore_top_senders", "explore_format_by_day", "explore_bank_id_padding", "explore_fx_spread",
-    "explore_movement_by_label",
+QUERIES = [  # (query file, parameters)
+    ("explore_amount_by_currency", {}), ("explore_amount_by_label", {"fmt": "ALL"}),
+    ("explore_amount_by_label", {"fmt": "ACH"}), ("explore_format_by_label", {}),
+    ("explore_currency_by_label", {}), ("explore_ach_rate_by_currency", {}),
+    ("explore_format_vs_selftransfer", {}), ("explore_bitcoin_crosstab", {}),
+    ("explore_fx_ratio", {}), ("explore_fx_spread", {}), ("explore_movement_by_label", {}),
+    ("explore_banks", {}), ("explore_bank_concentration", {}), ("explore_bank_id_padding", {}),
+    ("explore_txn_per_account", {}), ("explore_top_senders", {}),
+    ("explore_bank_senders", {"bank": "070"}), ("explore_account_roles", {}),
+    ("explore_account_multi_bank", {}), ("explore_accounts_touching_laundering", {}),
+    ("explore_hour_of_day", {}), ("explore_midnight_spike", {}),
+    ("explore_midnight_by_format", {}), ("explore_hour0_by_day", {}),
+    ("explore_day1_hourly", {}), ("explore_format_by_day", {}),
 ]
-for q in QUERIES:
-    print(f"== {q} ==")
-    print(db.run(con, q).to_string(index=False), "\n")
+for q, kw in QUERIES:
+    print(f"== {q} {kw or ''} ==")
+    print(db.run(con, q, **kw).to_string(index=False), "\n")
 
 if len(sys.argv) > 2:
     # Direction check: in fan-out blocks one account should send to many; in fan-in the reverse.

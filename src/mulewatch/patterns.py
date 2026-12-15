@@ -87,3 +87,23 @@ def tag_laundering(laundering: pd.DataFrame, pattern_rows: pd.DataFrame) -> pd.D
     return laundering.astype({"is_laundering": int}).merge(
         pattern_rows, on=COLUMNS, how="left", validate="many_to_one"
     )
+
+
+def summary_table(frame: pd.DataFrame) -> pd.DataFrame:
+    """Per typology: attempts, transactions, and transactions per attempt (min/median/max)."""
+    sizes = frame.groupby(["typology", "attempt_id"]).size().rename("n").reset_index()
+    out = sizes.groupby("typology")["n"].agg(
+        attempts="size", transactions="sum", min_per_attempt="min",
+        median_per_attempt="median", max_per_attempt="max",
+    )
+    return out.astype({"transactions": int, "min_per_attempt": int, "max_per_attempt": int})
+
+
+def pick_example(blocks: list[tuple[str, list[list[str]]]], typology: str,
+                 target_edges: int) -> list[list[str]]:
+    """The attempt of this typology whose size is closest to target_edges (first one on ties)."""
+    same = [rows for typ, rows in blocks if typ == typology]
+    if not same:
+        raise ValueError(f"no attempts of type {typology!r}")
+    return min(same, key=lambda rows: abs(len(rows) - target_edges))
+
