@@ -94,3 +94,49 @@ def test_explore_queries_run_on_small_table(con):
         db.run(con, q)  # must execute without error
     roles = db.run(con, "explore_account_roles").iloc[0]
     assert roles["sender_only"] + roles["receiver_only"] + roles["both"] == 5  # 8000A + 4 others
+
+
+def test_all_explore_sql_files_run(con):
+    """Picks up every explore_*.sql, so a new query cannot be added without being run here."""
+    names = sorted(f.stem for f in db.SQL_DIR.glob("explore_*.sql"))
+    assert names
+    for name in names:
+        db.run(con, name)  # must execute; an empty result is fine on a 4-row table
+
+
+def test_top_senders_and_movement(con):
+    top = db.run(con, "explore_top_senders").iloc[0]
+    assert (top["account"], top["n_sent"], top["distinct_receivers"]) == ("8007B", 2, 1)
+    moves = db.run(con, "explore_movement_by_label").set_index("is_laundering")
+    assert moves.loc[0, ["cross_bank", "cross_currency", "self_transfers"]].tolist() == [1, 1, 1]
+    assert moves.loc[1, ["cross_bank", "cross_currency", "self_transfers"]].tolist() == [2, 0, 0]
+
+
+def test_bank_ids_would_merge_if_numeric(tmp_path):
+    csv = tmp_path / "b.csv"
+    csv.write_text(HEADER + "2022/09/01 00:00,010,A,0010,B,1,Euro,1,Euro,ACH,0\n", encoding="utf-8")
+    c = db.connect(":memory:")
+    db.load_transactions(c, csv)
+    r = db.run(c, "explore_bank_id_padding").iloc[0]
+    assert (r["n_bank_ids"], r["n_if_numeric"]) == (2, 1)
+
+
+def test_tag_laundering_matches_and_leaves_others_missing(con):
+    blocks = [("FAN-OUT", [ROWS[1].split(",")])]
+    tagged = patterns.tag_laundering(db.run(con, "laundering_rows"), patterns.to_frame(blocks))
+    assert tagged["typology"].tolist() == ["FAN-OUT", "FAN-OUT"]  # both exact duplicates match
+    other = [("CYCLE", [ROWS[1].replace("20.00", "21.00").split(",")])]
+    tagged = patterns.tag_laundering(db.run(con, "laundering_rows"), patterns.to_frame(other))
+    assert tagged["typology"].isna().all()
+
+
+@pytest.mark.parametrize("text", [
+    "BEGIN LAUNDERING ATTEMPT - CYCLE\nrow\n",
+    "stray line\n",
+    "BEGIN LAUNDERING ATTEMPT - CYCLE\nBEGIN LAUNDERING ATTEMPT - STACK\n",
+])
+def test_malformed_patterns_file_raises(tmp_path, text):
+    p = tmp_path / "p.txt"
+    p.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError):
+        patterns.parse_blocks(p)

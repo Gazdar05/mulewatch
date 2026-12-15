@@ -25,7 +25,8 @@ QUERIES = [
     "explore_fx_ratio", "explore_banks", "explore_bank_concentration",
     "explore_txn_per_account", "explore_account_roles", "explore_account_multi_bank",
     "explore_hour_of_day", "explore_midnight_spike", "explore_midnight_by_format", "explore_hour0_by_day",
-    "explore_top_senders",
+    "explore_top_senders", "explore_format_by_day", "explore_bank_id_padding", "explore_fx_spread",
+    "explore_movement_by_label",
 ]
 for q in QUERIES:
     print(f"== {q} ==")
@@ -34,10 +35,15 @@ for q in QUERIES:
 if len(sys.argv) > 2:
     # Direction check: in fan-out blocks one account should send to many; in fan-in the reverse.
     stats = defaultdict(list)
-    for typ, rows in patterns.parse_blocks(sys.argv[2]):
+    blocks = patterns.parse_blocks(sys.argv[2])
+    for typ, rows in blocks:
         stats[typ].append(patterns.distinct_endpoints(rows))
     print("== pattern blocks: (distinct senders, distinct receivers) per block ==")
     for typ, v in sorted(stats.items()):
         s = pd.DataFrame(v, columns=["senders", "receivers"])
         print(f"{typ:15s} blocks={len(s):3d}  senders min/max={s.senders.min()}/{s.senders.max()}"
               f"  receivers min/max={s.receivers.min()}/{s.receivers.max()}")
+
+    tagged = patterns.tag_laundering(db.run(con, "laundering_rows"), patterns.to_frame(blocks))
+    print("\n== laundering rows by typology (missing = in no listed attempt) ==")
+    print(tagged.groupby(["typology", "payment_format"], dropna=False).size().to_string())
