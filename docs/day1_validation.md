@@ -38,8 +38,9 @@ We use the measured count. Positive rate: 0.1019% of transactions.
   received != paid; 72,170 cross-currency rows. 591,212 self-transfers (same bank and account).
 - Patterns file: 370 attempts, 3,209 transaction lines (FAN-OUT 342, CYCLE 287,
   GATHER-SCATTER 716, STACK 466, RANDOM 191, BIPARTITE 263, FAN-IN 318, SCATTER-GATHER 626)
-  against 5,177 laundering rows. The patterns file does not cover every laundering row; how
-  the two relate is open (Day 3).
+  against 5,177 laundering rows. The patterns file does not cover every laundering row. Resolved on
+  2026-12-16: all 3,209 lines match a laundering row, 1,968 laundering rows are in no listed
+  attempt (see docs/data_dictionary.md).
 
 ## Issue for Day 4 (temporal split)
 Volume is very uneven by day. 2022-09-01 to 09-10 hold almost all rows (207K to 1.11M per day);

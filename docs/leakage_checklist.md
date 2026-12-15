@@ -4,6 +4,8 @@
 - [ ] Every feature uses only transactions at or before its cut-off
 - [ ] Two-hop features respect the same cut-off
 - [ ] No feature built from the laundering flag or pattern type of the row being scored
+- [ ] Day 2 exploration looked at labels over the WHOLE period, including what will become the test window. Any modelling choice it suggested (e.g. using payment format) must be re-justified on train only
+- [ ] The sparse days 2022-09-11 to 09-18 (all ACH, 59% laundering) are handled by a written rule; "late date" must not become a shortcut feature
 - [ ] Scalers/encoders/thresholds fit on train only; tuning on validation only
 - [ ] Test window touched once for the final table
 - [ ] GNN: neighbour sampling and message passing must only use edges with timestamps at or before each cut-off; the GNN uses the same split and labels as the baseline.
