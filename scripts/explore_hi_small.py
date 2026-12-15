@@ -1,0 +1,43 @@
+"""Day 2: print the exploration queries on the already-loaded HI-Small table.
+
+Usage: python -I scripts/explore_hi_small.py [db_path] [Patterns.txt]
+Needs the table from scripts/validate_hi_small.py.
+"""
+
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from mulewatch import db, patterns  # noqa: E402
+
+pd.set_option("display.width", 220, "display.max_columns", 50, "display.max_rows", 100)
+
+db_path = sys.argv[1] if len(sys.argv) > 1 else db.DEFAULT_DB_PATH
+con = db.connect(db_path, read_only=True)
+
+QUERIES = [
+    "explore_amount_by_currency", "explore_amount_by_label", "explore_format_by_label",
+    "explore_currency_by_label", "explore_format_vs_selftransfer", "explore_bitcoin_crosstab",
+    "explore_fx_ratio", "explore_banks", "explore_bank_concentration",
+    "explore_txn_per_account", "explore_account_roles", "explore_account_multi_bank",
+    "explore_hour_of_day", "explore_midnight_spike", "explore_midnight_by_format", "explore_hour0_by_day",
+    "explore_top_senders",
+]
+for q in QUERIES:
+    print(f"== {q} ==")
+    print(db.run(con, q).to_string(index=False), "\n")
+
+if len(sys.argv) > 2:
+    # Direction check: in fan-out blocks one account should send to many; in fan-in the reverse.
+    stats = defaultdict(list)
+    for typ, rows in patterns.parse_blocks(sys.argv[2]):
+        stats[typ].append(patterns.distinct_endpoints(rows))
+    print("== pattern blocks: (distinct senders, distinct receivers) per block ==")
+    for typ, v in sorted(stats.items()):
+        s = pd.DataFrame(v, columns=["senders", "receivers"])
+        print(f"{typ:15s} blocks={len(s):3d}  senders min/max={s.senders.min()}/{s.senders.max()}"
+              f"  receivers min/max={s.receivers.min()}/{s.receivers.max()}")

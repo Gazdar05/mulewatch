@@ -69,3 +69,28 @@ def test_parse_patterns(tmp_path):
     rows = patterns.parse_patterns(p)
     assert rows == [("FAN-OUT", "rowA"), ("FAN-OUT", "rowB"), ("CYCLE", "rowC")]
     assert patterns.summarise(rows) == {"FAN-OUT": 2, "CYCLE": 1}
+
+
+def test_parse_blocks_and_endpoints(tmp_path):
+    p = tmp_path / "p.txt"
+    p.write_text(
+        "BEGIN LAUNDERING ATTEMPT - FAN-OUT:  Max 2-degree Fan-Out\n"
+        "2022/09/01 00:06,01,S1,02,R1,1,US Dollar,1,US Dollar,ACH,1\n"
+        "2022/09/01 00:07,01,S1,03,R2,1,US Dollar,1,US Dollar,ACH,1\n"
+        "END LAUNDERING ATTEMPT - FAN-OUT\n"
+    )
+    blocks = patterns.parse_blocks(p)
+    assert len(blocks) == 1 and blocks[0][0] == "FAN-OUT" and len(blocks[0][1]) == 2
+    assert patterns.distinct_endpoints(blocks[0][1]) == (1, 2)
+
+
+def test_explore_queries_run_on_small_table(con):
+    for q in ["explore_amount_by_currency", "explore_amount_by_label", "explore_format_by_label",
+              "explore_currency_by_label", "explore_format_vs_selftransfer",
+              "explore_bitcoin_crosstab", "explore_fx_ratio", "explore_banks",
+              "explore_bank_concentration", "explore_txn_per_account", "explore_account_roles",
+              "explore_account_multi_bank", "explore_hour_of_day", "explore_midnight_spike",
+              "explore_midnight_by_format", "explore_top_senders", "explore_hour0_by_day"]:
+        db.run(con, q)  # must execute without error
+    roles = db.run(con, "explore_account_roles").iloc[0]
+    assert roles["sender_only"] + roles["receiver_only"] + roles["both"] == 5  # 8000A + 4 others
