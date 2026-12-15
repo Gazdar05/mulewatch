@@ -8,14 +8,14 @@ Exit test: row counts match the paper's table (done, except the paper's inconsis
 - Day 1 (DONE 2026-12-15): venv, dependencies, HI-Small downloaded, loaded into DuckDB, columns/types/duplicates/timestamps validated, row counts compared with the paper. See docs/day1_validation.md. Still open from the original day 1 text: WSL2 (needed only from Phase 3, to be approved then).
 
 ## Phase 1: Understand the data
-Exit test: written leakage checklist; split saved.
+Exit test: written leakage checklist; split saved. Preprocessing plan: docs/preprocessing_plan.md.
 - Day 2 (DONE 2026-12-16): Schema, data dictionary, distributions (amounts, currencies, formats, banks, transactions per account, rows per day), data card draft. Main output: notebooks/02_eda_hi_small.ipynb.
-- Day 3: Laundering rate re-count (done once on day 1: 5,177). Define the account label rule (e.g. positive if it sends or receives a laundering transaction in the window). Decide the account key and how to report the 1,968 laundering rows that are in no listed attempt (patterns file reconciled on day 2). Save the label rule in a loadable form.
+- Day 3: Define what we predict (label rule), the account key, the duplicate decision, and finalise docs/preprocessing_plan.md (first version written 2026-12-16). Day 3 is NOT model preprocessing: most preprocessing happens on days 6 to 9, after the day 4 split, and anything that learns from data is fitted on TRAIN only. To confirm with Zayyan: account key = (bank, account id); the exact label rule (it must respect the time cut-off); how to report the 1,968 laundering rows in no listed attempt (suggested: an "unlisted" group). Save the label rule in a loadable form.
 - Day 4: Temporal split (train/validation/test) chosen by row and positive counts, not equal calendar days (see day 1 finding). Saved to disk as row IDs per split, loadable by both models. Fill docs/leakage_checklist.md.
 - Day 5: Majority-class and simple rule-based scores. Metric module: PR-AUC, minority F1, precision/recall at alert budget K. Unit tests for metrics.
 
 ## Phase 2: Baseline
-Exit test: reproducible results table.
+Exit test: reproducible results table. Preprocessing that learns from data happens here, on TRAIN only (see docs/preprocessing_plan.md).
 - Day 6: Features 1: in/out degree, counts and amounts in/out, in/out ratio, cut-off aware.
 - Day 7: Features 2: receipt-to-onward-transfer time, counterparty diversity, cross-bank and cross-currency share, burstiness.
 - Day 8: Features 3: two-hop fan-in/fan-out. Leakage tests (feature at time t unchanged if future rows are deleted).
