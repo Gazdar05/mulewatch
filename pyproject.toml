@@ -3,7 +3,19 @@ name = "mulewatch"
 version = "0.0.1"
 description = "Graph-based money-mule detector on the IBM AMLworld synthetic benchmark"
 requires-python = ">=3.11"
-dependencies = []  # add per phase, with Zayyan's approval
+# Add per phase, with Zayyan's approval. Versions are those installed and tested on Day 1.
+dependencies = [
+    "duckdb>=2.0.1",
+    "pandas>=3.1.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2.0",
+    "kaggle>=2.2.5",  # dataset download only
+    "six>=1.17",  # imported by kaggle 2.2.5 but not declared by it
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
