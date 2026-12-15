@@ -21,6 +21,7 @@ Graph-based money-mule detector on the IBM AMLworld HI-Small synthetic benchmark
 11. Never choose a scope, mode, or plan on Zayyan's behalf. If the brief offers options, ask Zayyan.
 12. The GNN is never silently dropped or shrunk. If it does not fit the hardware, report the numbers and ask.
 13. The tree baseline and the GNN must use the same saved split (row IDs per split), the same label rule and the same test window, so the comparison is fair.
+14. Preprocessing that learns from data is fitted on TRAIN only, after the split. See docs/preprocessing_plan.md.
 
 ## Stack
 Installed (Day 1): Python 3.12 venv (project requires >=3.11), DuckDB, pandas, pytest; kaggle and six as dev-only extras (download).
@@ -46,3 +47,4 @@ Phase 0: row counts match paper; Phase 1: written leakage checklist + saved spli
 ## Decisions log
 - 2026-12-16: Full plan chosen by Zayyan, not lean. Earlier lean default was an assumption, now reversed.
 - 2026-12-16: Database: DuckDB kept; all DB access in src/mulewatch/db.py with SQL in src/mulewatch/sql/ so a later switch stays contained.
+- 2026-12-16: Preprocessing is planned explicitly in two kinds (docs/preprocessing_plan.md). Steps that learn nothing may run before the split; steps that learn from data are fitted on TRAIN only, after Day 4. SMOTE is not used by default. Day 3 is labels, account key and duplicates, not model preprocessing.

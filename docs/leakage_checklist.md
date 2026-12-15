@@ -7,6 +7,8 @@
 - [ ] Day 2 exploration looked at labels over the WHOLE period, including what will become the test window. Any modelling choice it suggested (e.g. using payment format) must be re-justified on train only
 - [ ] The sparse days 2022-09-11 to 09-18 (all ACH, 59% laundering) are handled by a written rule; "late date" must not become a shortcut feature
 - [ ] Scalers/encoders/thresholds fit on train only; tuning on validation only
+- [ ] Every learning preprocessing step (scaling, resampling, encoders, percentiles, thresholds) is fitted on TRAIN only; validation and test are only transformed.
+- [ ] Resampling or class weights are applied to TRAIN only.
 - [ ] Test window touched once for the final table
 - [ ] GNN: neighbour sampling and message passing must only use edges with timestamps at or before each cut-off; the GNN uses the same split and labels as the baseline.
 - [ ] Split is saved as row IDs per split and loaded by both the tree model and the GNN (no re-splitting in model code)
