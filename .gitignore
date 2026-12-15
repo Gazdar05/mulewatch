@@ -7,3 +7,8 @@ __pycache__/
 .env
 .pytest_cache/
 *.onnx
+
+# Secrets: never commit
+KGAT_*
+.env
+.env.*
