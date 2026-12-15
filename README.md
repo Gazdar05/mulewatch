@@ -1,7 +1,9 @@
 # MuleWatch
 
-Graph-based money-mule detection on the IBM AMLworld (HI-Small) synthetic benchmark, with a guard-railed investigator assistant.
+Graph-based money-mule detection on the IBM AMLworld (HI-Small) synthetic benchmark: a feature-based tree baseline, a graph neural network, and a guard-railed investigator assistant.
 
-Status: Phase 0, nothing measured yet. Results, limits and model card will be added only after measurement.
+Status: early build (data loaded and validated; no model results yet). Results, limits and model cards will be added only after measurement.
 
 Evaluated on a public synthetic benchmark; no claim of real-bank performance.
+
+Data: IBM AMLworld synthetic data (CDLA-Sharing-1.0). Raw data is not in this repository.

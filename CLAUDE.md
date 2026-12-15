@@ -1,9 +1,11 @@
 # MuleWatch: rules for Claude Code
 
-Owner: Zayyan Gazdar (final-year CS, HELP University, Kuala Lumpur). Source of truth: MuleWatch Build Brief (15 Dec 2026). Mode: LEAN build (skip GNN, Phase 3) unless Zayyan says otherwise.
+Owner: Zayyan Gazdar (final-year CS, HELP University, Kuala Lumpur). Source of truth: MuleWatch Build Brief (15 Dec 2026). Mode: FULL build (about 34 days, range 28-40+, my estimate from the brief), including Phase 3, the GNN. Decided 2026-12-16.
+
+University restart date: UNKNOWN. Do not assume it.
 
 ## What this is
-Graph-based money-mule detector on the IBM AMLworld HI-Small synthetic benchmark. Pipeline, not a notebook: DuckDB -> features -> XGBoost/LightGBM -> MLflow -> FastAPI in Docker -> drift monitor -> guard-railed LangGraph investigator (local Ollama) -> GitHub Pages demo.
+Graph-based money-mule detector on the IBM AMLworld HI-Small synthetic benchmark. Pipeline, not a notebook: DuckDB -> features -> XGBoost/LightGBM baseline -> GNN (PyTorch Geometric) -> MLflow -> FastAPI in Docker -> drift monitor -> guard-railed LangGraph investigator (local Ollama) -> GitHub Pages demo.
 
 ## Hard rules (never break)
 1. Temporal split only: train earliest, validation next, test latest. Never shuffle across time. Features for any row may use only data timestamped at or before that row's cut-off.
@@ -16,15 +18,31 @@ Graph-based money-mule detector on the IBM AMLworld HI-Small synthetic benchmark
 8. Re-count rows after download; the paper's table is slightly inconsistent (3.6K vs 1 in 981). Confirm column names from the actual files; do not assume.
 9. Stop and ask Zayyan before: downloading data, adding a dependency, any paid service, any step that touches student-pass or client questions.
 10. Zayyan reviews every change. Small commits, one concern each, tests with each module.
+11. Never choose a scope, mode, or plan on Zayyan's behalf. If the brief offers options, ask him.
+12. The GNN is never silently dropped or shrunk. If it does not fit the hardware, report the numbers and ask.
+13. The tree baseline and the GNN must use the same saved split (row IDs per split), the same label rule and the same test window, so the comparison is fair.
 
 ## Stack
-Python 3.11+, DuckDB, pandas, XGBoost or LightGBM, scikit-learn, MLflow, FastAPI, Docker, GitHub Actions, Evidently or custom PSI/KS, LangGraph + Ollama (7B Q4), pytest. Licences for these were not verified in the brief: check each before shipping.
+Installed (Day 1): Python 3.12 venv (project requires >=3.11), DuckDB, pandas, pytest; kaggle and six as dev-only extras (download).
+
+Planned, not installed: XGBoost or LightGBM, scikit-learn, MLflow, FastAPI, Docker, GitHub Actions, Evidently or custom PSI/KS, LangGraph + Ollama (7B Q4).
+
+Planned for Phase 3, not installed (needs Zayyan's approval at the start of Phase 3): PyTorch 2.7+ (CUDA 12.8 / cu128 wheels for the RTX 5060), PyTorch Geometric, WSL2 (PyG is easiest there).
+
+Licences: only the Day 1 packages were checked (duckdb MIT, pandas BSD-3-Clause, kaggle Apache-2.0, pytest MIT, six MIT). PyTorch Geometric's own licence and all other licences are still unverified: check each before shipping.
 
 ## Hardware
-i7-13650HX, 16 GB RAM, RTX 5060 8 GB. Dev under WSL2. Ollama and any GPU training cannot share the GPU at the same time. Budget RM0.
+i7-13650HX, 16 GB RAM, RTX 5060 8 GB. Dev under WSL2 (not set up yet; Day 1 used a native Windows venv). Ollama and GNN training cannot share the 8 GB GPU at the same time. Budget RM0.
 
-## Phases (lean)
-0 Setup (day 1) | 1 Understand data (2-5) | 2 Baseline (6-10) | 4 Service and MLOps | 5 Investigator + guardrail + 30-50 question eval | 6 Ship. See docs/TASKS.md.
+## Open item (from the brief)
+Whether a full-batch or sampled GNN trains within 8 GB VRAM on about 5M edges is UNVERIFIED. Plan for neighbour sampling and mixed precision, and measure memory at the start of Phase 3. If it does not fit, report the numbers and ask Zayyan what to do. Never silently drop the GNN.
+
+## Phases (full plan; day ranges are planning estimates, not measurements)
+0 Setup (day 1) | 1 Understand data (2-5) | 2 Baseline (6-10) | 3 GNN (11-18) | 4 Service and MLOps (19-23) | 5 Investigator, guardrail, evaluation set (24-29) | 6 Ship (30-34). See docs/TASKS.md.
 
 ## Definition of done per phase
 Phase 0: row counts match paper; Phase 1: written leakage checklist + saved split; Phase 2: reproducible results table; later phases per brief section 8.
+
+## Decisions log
+- 2026-12-16: Full plan chosen by Zayyan, not lean. Earlier lean default was an assumption, now reversed.
+- 2026-12-16: Database: DuckDB kept; all DB access in src/mulewatch/db.py with SQL in src/mulewatch/sql/ so a later switch stays contained.
