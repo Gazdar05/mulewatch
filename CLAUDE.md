@@ -18,7 +18,7 @@ Graph-based money-mule detector on the IBM AMLworld HI-Small synthetic benchmark
 8. Re-count rows after download; the paper's table is slightly inconsistent (3.6K vs 1 in 981). Confirm column names from the actual files; do not assume.
 9. Stop and ask Zayyan before: downloading data, adding a dependency, any paid service, any step that touches student-pass or client questions.
 10. Zayyan reviews every change. Small commits, one concern each, tests with each module.
-11. Never choose a scope, mode, or plan on Zayyan's behalf. If the brief offers options, ask him.
+11. Never choose a scope, mode, or plan on Zayyan's behalf. If the brief offers options, ask Zayyan.
 12. The GNN is never silently dropped or shrunk. If it does not fit the hardware, report the numbers and ask.
 13. The tree baseline and the GNN must use the same saved split (row IDs per split), the same label rule and the same test window, so the comparison is fair.
 
