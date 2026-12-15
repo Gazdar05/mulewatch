@@ -1,0 +1,9 @@
+[project]
+name = "mulewatch"
+version = "0.0.1"
+description = "Graph-based money-mule detector on the IBM AMLworld synthetic benchmark"
+requires-python = ">=3.11"
+dependencies = []  # add per phase, with Zayyan's approval
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

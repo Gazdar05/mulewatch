@@ -1,0 +1,9 @@
+data/
+!data/raw/.gitkeep
+mlruns/
+*.duckdb
+__pycache__/
+.venv/
+.env
+.pytest_cache/
+*.onnx
