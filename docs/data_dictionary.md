@@ -1,5 +1,7 @@
 # Data dictionary: HI-Small_Trans.csv
 
+**Main place to read the results: [notebooks/02_eda_hi_small.ipynb](../notebooks/02_eda_hi_small.ipynb)** (charts, plain-language explanations, and a check that every quoted number matches the data). This file is the short reference.
+
 Measured 2026-12-16 on the 5,078,345-row table `transactions` (see docs/day1_validation.md).
 Queries: `src/mulewatch/sql/explore_*.sql` and `laundering_rows.sql`; runner: `scripts/explore_hi_small.py`.
 

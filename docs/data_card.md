@@ -1,6 +1,6 @@
 # Data card (draft): IBM AMLworld HI-Small
 
-Status: DRAFT from Day 2 exploration. Every number below was measured in this repo (see docs/day1_validation.md and docs/data_dictionary.md) unless it cites a source.
+Status: DRAFT from Day 2 exploration. **The full analysis, with charts, is in [notebooks/02_eda_hi_small.ipynb](../notebooks/02_eda_hi_small.ipynb); this card is the short summary.** Every number below was measured in this repo (see docs/day1_validation.md and docs/data_dictionary.md) unless it cites a source.
 
 ## Source
 - Dataset: "IBM Transactions for Anti-Money Laundering (AML)", Kaggle `ealtman2019/ibm-transactions-for-anti-money-laundering-aml`, file `HI-Small_Trans.csv` (475,664,283 bytes) and `HI-Small_Patterns.txt` (323,844 bytes). Downloaded 2026-12-15.
@@ -22,7 +22,7 @@ CDLA-Sharing-1.0, as recorded in the project rules. We have not yet reviewed the
 - Laundering is concentrated in one format: 4,483 of 5,177 laundering rows (86.6%) are ACH, and 0.75% of ACH rows are laundering. Reinvestment and Wire have 0 laundering rows, and all but 1 of the transactions in listed attempts are ACH. A model can score well partly by learning the format; per-pattern and per-format breakdowns are required.
 - Saudi Riyal has a laundering share of 0.42% against 0.10% overall; 361 of its 374 laundering rows are ACH.
 - No laundering row changes currency (0 of 5,177, against 72,170 of 5,073,168 normal rows), and 98.0% cross banks (normal: 86.4%). In this data, cross-currency is a sign of a normal row, which may not hold in reality.
-- Hub accounts: the top two sending accounts (both at bank 070) send 168,672 and 103,018 transactions (3.32% and 2.03% of all rows). Bank 070 sends 8.86% of all rows but receives only 2,892.
+- Hub accounts: the top two sending accounts (both at bank 070) send 168,672 and 103,018 transactions (3.32% and 2.03% of all rows). Bank 070 has exactly 15 sending accounts, one per currency; it sends 8.86% of all rows but receives only 2,892. 633 of the 693 non-ACH laundering rows that are in no listed pattern are sent by these 15 accounts.
 - Reinvestment rows are all self-transfers; 591,212 self-transfers overall.
 - Amounts: heavy tails, not comparable across the 15 currencies; exchange rates are near-constant per currency pair (within 0.5% where both amounts are at least 1).
 - The CSV is not time-sorted; 9 surplus exact-duplicate rows (all label 0).

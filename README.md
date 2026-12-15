@@ -7,3 +7,5 @@ Status: early build (data loaded and validated; no model results yet). Results, 
 Evaluated on a public synthetic benchmark; no claim of real-bank performance.
 
 Data: IBM AMLworld synthetic data (CDLA-Sharing-1.0). Raw data is not in this repository.
+
+Start here: [notebooks/02_eda_hi_small.ipynb](notebooks/02_eda_hi_small.ipynb), an exploratory analysis of the data with charts and plain-language explanations.

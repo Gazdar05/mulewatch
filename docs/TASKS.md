@@ -9,7 +9,7 @@ Exit test: row counts match the paper's table (done, except the paper's inconsis
 
 ## Phase 1: Understand the data
 Exit test: written leakage checklist; split saved.
-- Day 2: Schema, data dictionary, distributions (amounts, currencies, formats, banks, transactions per account, rows per day), data card draft.
+- Day 2 (DONE 2026-12-16): Schema, data dictionary, distributions (amounts, currencies, formats, banks, transactions per account, rows per day), data card draft. Main output: notebooks/02_eda_hi_small.ipynb.
 - Day 3: Laundering rate re-count (done once on day 1: 5,177). Define the account label rule (e.g. positive if it sends or receives a laundering transaction in the window). Decide the account key and how to report the 1,968 laundering rows that are in no listed attempt (patterns file reconciled on day 2). Save the label rule in a loadable form.
 - Day 4: Temporal split (train/validation/test) chosen by row and positive counts, not equal calendar days (see day 1 finding). Saved to disk as row IDs per split, loadable by both models. Fill docs/leakage_checklist.md.
 - Day 5: Majority-class and simple rule-based scores. Metric module: PR-AUC, minority F1, precision/recall at alert budget K. Unit tests for metrics.
