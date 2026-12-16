@@ -1,0 +1,5 @@
+{
+  "enabledPlugins": {
+    "small-business@anthropic-plugin-directory": true
+  }
+}
