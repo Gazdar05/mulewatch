@@ -1,14 +1,17 @@
-# Leakage checklist (fill in during Phase 1, day 4)
-- [ ] Split is by timestamp: train < validation < test, no overlap
-- [x] Account labels derived with a rule that is documented and does not peek past the split cut-off (Day 3: docs/label_definition.md; tests/test_labels.py deletes later rows and checks earlier labels do not change). Still to check on Day 4: no split puts day D's label past its cut-off.
+# Leakage checklist (Day 4 items filled in 2026-12-16; later items are ticked when their day is done)
+- [x] Split is by timestamp: train < validation < test, no overlap (Day 4: whole days; tests/test_splits.py checks order, overlap and the midnight boundary)
+- [x] Account labels derived with a rule that is documented and does not peek past the split cut-off (Day 3: docs/label_definition.md; tests/test_labels.py deletes later rows and checks earlier labels do not change). Day 4: every part is whole days, so no label lies past its part's cut-off.
 - [ ] Every feature uses only transactions at or before its cut-off
 - [ ] Two-hop features respect the same cut-off
 - [ ] No feature built from the laundering flag or pattern type of the row being scored. In the label files, only `label` is a target; `is_hub`, `typology`, `sent_laundering`, `received_laundering`, `pass_through`, `touches_*` and `only_via_hub` are reporting columns and must never be features.
 - [ ] Day 2 exploration looked at labels over the WHOLE period, including what will become the test window. Any modelling choice it suggested (e.g. using payment format) must be re-justified on train only
-- [ ] The sparse days 2022-09-11 to 09-18 (all ACH, 59% laundering) are handled by a written rule; "late date" must not become a shortcut feature
+- [x] The sparse days 2022-09-11 to 09-18 (all ACH, 59% laundering) are handled by a written rule (Day 4: a separate stress part, never in the main score). Still open: "late date" must not become a shortcut feature (no date, day number or account/bank id as inputs).
 - [ ] Scalers/encoders/thresholds fit on train only; tuning on validation only
 - [ ] Every learning preprocessing step (scaling, resampling, encoders, percentiles, thresholds) is fitted on TRAIN only; validation and test are only transformed.
 - [ ] Resampling or class weights are applied to TRAIN only.
-- [ ] Test window touched once for the final table
+- [ ] Test window touched once for the final table (Day 18). Enforced by splits.load_split (needs a reason) and docs/test_unlock_log.md; the log must contain exactly one test line by the end. The Day 10 table shows validation only.
 - [ ] GNN: neighbour sampling and message passing must only use edges with timestamps at or before each cut-off; the GNN uses the same split and labels as the baseline.
-- [ ] Split is saved as row IDs per split and loaded by both the tree model and the GNN (no re-splitting in model code)
+- [x] Split is saved as row IDs per split (data/splits/, checksum in docs/split_manifest.json). Still open: loaded by both the tree model and the GNN (no re-splitting in model code); splits.verify must pass before every run.
+- [ ] The F1 alert threshold and all tuning use VALIDATION rows only (decided Day 4), never train scores and never test.
+- [ ] Results are also reported per test day, with and without the 15 hubs, and for "continuing" vs "other" positives (573 of 1,499 test positives continue an attempt that began before Sep 9).
+- [ ] The stress part (Sep 11-18) is only ever reported as the share of its positives found, never as precision or PR-AUC.

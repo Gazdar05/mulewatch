@@ -11,7 +11,7 @@ Exit test: row counts match the paper's table (done, except the paper's inconsis
 Exit test: written leakage checklist; split saved. Preprocessing plan: docs/preprocessing_plan.md.
 - Day 2 (DONE 2026-12-16): Schema, data dictionary, distributions (amounts, currencies, formats, banks, transactions per account, rows per day), data card draft. Main output: notebooks/02_eda_hi_small.ipynb.
 - Day 3 (DONE 2026-12-16): Labels, account key, duplicates. Decided by Zayyan: account-day detection label (positive if the account sent or received laundering that day), account key (bank, account id), duplicates kept, unlisted and hub tagged for reporting. Saved as Parquet by scripts/build_labels.py. See docs/label_definition.md. Day 3 is NOT model preprocessing: most preprocessing happens on days 6 to 9, after the day 4 split, and anything that learns from data is fitted on TRAIN only.
-- Day 4: Temporal split (train/validation/test) chosen by row and positive counts, not equal calendar days (see day 1 finding). Saved to disk as row IDs per split, loadable by both models. Fill docs/leakage_checklist.md. Findings from Day 3 that the split must handle: the last 8 days (Sep 11-18) hold almost only positive active accounts (922 of 923 active account-days), so they need a written rule; laundering attempts usually cross midnight (305 of 370), so any cut slices through attempts; report results with and without the 15 hubs.
+- Day 4 (DONE 2026-12-16): Temporal split decided by Zayyan from counts only: train Sep 1-6, validation Sep 7-8, test Sep 9-10, Sep 11-18 as a separate stress part. Saved as Parquet by scripts/build_splits.py with a checksum manifest; the test is locked and every unlock is logged. See docs/split_definition.md and the preprocessing schedule in docs/preprocessing_plan.md. Still to do in later days: report every result with and without the 15 hubs, per test day, and "continuing" vs "other" positives.
 - Day 5: Majority-class and simple rule-based scores. Metric module: PR-AUC, minority F1, precision/recall at alert budget K. Unit tests for metrics.
 
 ## Phase 2: Baseline
@@ -20,7 +20,7 @@ Exit test: reproducible results table. Preprocessing that learns from data happe
 - Day 7: Features 2: receipt-to-onward-transfer time, counterparty diversity, cross-bank and cross-currency share, burstiness.
 - Day 8: Features 3: two-hop fan-in/fan-out. Leakage tests (feature at time t unchanged if future rows are deleted).
 - Day 9: XGBoost or LightGBM, imbalance handling, tune on validation only, log to MLflow.
-- Day 10: Alert-budget evaluation, per-pattern breakdown, results table, model card v1.
+- Day 10: Alert-budget evaluation, per-pattern breakdown, results table, model card v1. Validation only: the test rows stay locked until Day 18 (decided on Day 4). The F1 threshold is chosen on validation.
 
 ## Phase 3: GNN (days 11-18)
 Exit test: fair comparison against the baseline on the same test window.
@@ -31,7 +31,7 @@ Start of phase needs approval for: PyTorch 2.7+ (cu128 wheels for the RTX 5060),
 - Day 14-15: GIN or Multi-GNN style layers (edge features, directed message passing); mixed precision; first training runs on validation only.
 - Day 16: Ablations (e.g. layers, sampling size, with/without edge features, with/without baseline features).
 - Day 17: 8 GB memory and time profiling, written up with measured numbers.
-- Day 18: Fair comparison against the baseline on the SAME test window, SAME labels and SAME metrics (PR-AUC, minority F1, precision/recall at alert budget K, per-pattern). Test window touched once. Model card v2.
+- Day 18: Fair comparison against the baseline on the SAME test window, SAME labels and SAME metrics (PR-AUC, minority F1, precision/recall at alert budget K, per-pattern). Test window touched once, for both models together (unlock logged in docs/test_unlock_log.md). Model card v2.
 
 ## Phase 4: Service and MLOps (days 19-23)
 Exit test: CI green; container starts and scores.
