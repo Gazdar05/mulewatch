@@ -5,4 +5,5 @@
 3. Run **Restart** then **Run All**. It takes about 20 seconds and only reads the data.
 4. It needs the loaded database `data/mulewatch.duckdb` and `data/raw/HI-Small_Patterns.txt`, which are not in the repo (see `scripts/validate_hi_small.py`).
 5. `notebooks/03_labels.ipynb` (Day 3: what we predict) works the same way, but first run `.venv/Scripts/python scripts/build_labels.py`; it reads the label files in `data/labels/` (not in the repo).
-6. First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).
+6. `notebooks/04_split.ipynb` (Day 4: which rows are used for what) needs the split files too: run `.venv/Scripts/python scripts/build_splits.py` first. It only reads, and it refuses to open the locked test rows.
+7. First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).
