@@ -62,7 +62,7 @@ Each rule looks only at what the account did that day. One fact is learned from 
 4. **No single rule wins clearly.** The ranges of the four rules overlap.
 5. **At 100 alerts a day, three of the four rules find no listed pattern at all** (fan-out, cycle and so on). The exception, ACH share, has 9,221 accounts tied for first place on Sep 7, so its list is a lottery among them.
 
-**The bar for a model (suggested, not yet decided by Zayyan):** beat PR-AUC 0.0270 overall **and** 0.0255 without hubs. Beating only the first could just mean the model found the hubs.
+**The bar for a model (decided by Zayyan, 2026-12-16):** PR-AUC 0.0270 overall **and** 0.0255 without hubs. Beating only the first could just mean the model found the hubs. These numbers are the minimum, not the goal, because the floor is weak. "Beat" means clearly beating: outside the rules' 95% ranges (the best rule's upper ends are 0.0389 with hubs and 0.0290 without), and always shown as a share of the ceiling as well. Choosing the bar from validation numbers is fine; it is not a test result.
 
 ## What these results do NOT prove
 
