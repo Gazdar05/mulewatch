@@ -18,6 +18,22 @@
     "Yen": 0.009487666033463356,
     "Yuan": 0.14930721446538867
   },
+  "bank_sizes": {
+    "counted_on": "transfers before 2022-09-03 (Sep 1-2): a counting window, not training rows",
+    "bin_edges": [
+      10,
+      100,
+      1000
+    ],
+    "banks": 30528,
+    "banks_per_bin": {
+      "1": 25606,
+      "2": 3817,
+      "3": 1082,
+      "4": 23
+    },
+    "checksum": "66ea93240b89e454ff7a929b328c91ab519f69b430843eee7bca2af74a0df90e"
+  },
   "first_learn_day": "2022-09-03",
   "features": [
     "out_count",
@@ -49,16 +65,100 @@
     "prev_usd_out",
     "prev_usd_in",
     "new_partners",
-    "new_partner_share"
+    "new_partner_share",
+    "best_match_today",
+    "best_match_3d",
+    "match_gap_minutes",
+    "max_in_60min",
+    "median_gap_minutes",
+    "bank_size_bin"
   ],
   "parts": {
     "train": {
       "rows": 1534411,
-      "checksum": "0481ae6a6542cc511e20edee027dcdf62867aeb12b962c02ded981c2104936d6"
+      "checksum": "c094dd1349fea7e2ad3eb7763a151d3cf18d6f58957c84eab0bcc0d1ba0c040a",
+      "day6_checksum": "0481ae6a6542cc511e20edee027dcdf62867aeb12b962c02ded981c2104936d6",
+      "column_checksums": {
+        "out_count": "8527e6b4dbb19c3c24f64e9e33a7128c91b68f896d1c74a63207807e6147ff3c",
+        "in_count": "552fed31d69fd539628d83aedd6546fd609cd2e948edb2c4dca645ece7b92b87",
+        "self_count": "ed8ac68ea30caa9a5defa7af34a34f2ef1c3ca47a060992f15f7d0b3fdff28df",
+        "partners": "08c756733c304a3acbac4d7e34041527a19cfccd3884664507b428b2c4c44e8a",
+        "out_partners": "b2b12a4e7d890d0f52c6e9101d44db4c97228943de9030413c3d8c5bbcb0fdd9",
+        "in_partners": "936824ad1f2dca2230366658f51c950ce27bcfded55b27ec8abc1c9f93dfd772",
+        "partner_banks": "337f7233b36f5d875cd515e260840631caba65d06567bd7d364e6abbfa33601f",
+        "ach_out": "f9702b24f9688bdae9bcd34eccf94767f870904866409b232226540c83e14db6",
+        "ach_in": "e1e9d2c06f58eb71618eedb19ad30eb1c3dc3c8c0c2d1d4b83ee0131c9cb28a2",
+        "ach_share": "f5566a7a20fb3d663c4a2e5deeb82d5c5c45001a7e1191b9e5dc78d9e96248fb",
+        "cheque_count": "23bd1c8d509e63a834eaf98af85d78193f3244c75a76dc8ef7be712dc8972ccb",
+        "credit_card_count": "d26fe1d5ccd063135a3ed276fdece007c45b4e4525f275fcb55dc8d9a7aaeafc",
+        "cash_count": "9aa0aa9935f892d54f6949980cc445fa5a883126fb624914a5f701f0101d5687",
+        "wire_count": "6fd88fe73ddeb8a8373cb61cdc19d630d98618887440701e4937d5fc44c0fa8e",
+        "bitcoin_count": "f76c082e3a54c436b5e9aa5a1d822b1ab4b9a458341996166c3ab36e79a5d709",
+        "usd_out": "b2f0c6d76732ea0e5181efd7f8797c9e9497d569b686546b2c35261273dee3eb",
+        "usd_in": "823ea3e4cde931686fc8ff01ac08fcc76b6c43940b51a68132b14a832f576be7",
+        "max_usd_out": "28a2d7a93c634a8b230426724ef5e7abadf9fbd818681f546840d5b03536a0e7",
+        "max_usd_in": "2d050d369596406fe6e2d6cf8312704749f26f840aab00e29d33bd58703d3ff8",
+        "max_usd_ach": "833d65842500dd8e42f50c9cd96bb7b57677bcc37e7fa343c124f0d385151786",
+        "max_match": "8d6426c2032f1bf38f0b37e4e29a81cd3b5260c369b2c9040530c755d08ddc92",
+        "total_match": "b5b90bcfa8feb8598d6e6d628ada3a64e2e4e9d7b2bcb702bf0279ac224e1ac9",
+        "prev_out_count": "e262f6cbd64cc97eb2e78d65a16b9278fb45bdb12bab24e67396d0801aa8a956",
+        "prev_in_count": "5460b7ecbb5d18a5e2b0dbcd42e6cbe7bb7a7f3238d664d3574f522387139625",
+        "prev_partners": "2dba57904cc0711e12d5d325a7c0561bdf1191f6d8925d45ee221840e7e86225",
+        "prev_ach_count": "22cc3624e792eb6079a7839754b3db359257af26db483c8d4159955b99eaa95b",
+        "prev_usd_out": "8b3d4b09b900087538935b2712be90fbcac83e6c082f742b52da7720c63f2b44",
+        "prev_usd_in": "c26cc0d5ffb068528cead7d923c2c2c326635f8a381256c3b2673b8a0df8afd1",
+        "new_partners": "9196f9914d25f5e68bdceb918e6b6f1da52d14893e073deb61458d35b004d5a8",
+        "new_partner_share": "1d67eb0933e3e6826384d211046f7db6f4b67923d83f3d50984fb1217bda5b00",
+        "best_match_today": "2028472b326e1530a24b33020c2080ecf72bfb923276e4d01656311e10fee67a",
+        "best_match_3d": "df582c7b342c7e10b22237830fce36bb8d63b0ef96e8c1cb4153e826c317f377",
+        "match_gap_minutes": "56bd9fc0bf5ca99e951f6d831331da16989941f12fc5ce886f3c22a50e9ec522",
+        "max_in_60min": "6aa9f77053ddda34e84237f54e3ef01b04f71992874bf0afac70412e2024d5c6",
+        "median_gap_minutes": "b8287e8f91c7f2ece7e3e04fcd0588ab73bd193edd7cfcdd18dfef45cdc79d54",
+        "bank_size_bin": "398235079b79efc1644f8d4fd4f1ff2afb95e36a116d6cd51a17719f03fa7442"
+      }
     },
     "validation": {
       "rows": 450244,
-      "checksum": "82227b034ff1deecaed56c22d0ad1dda38c92b4c6cdedf41ed55cdd7f3fa0507"
+      "checksum": "dc9e153ba15a8fe93ac60b49e78a131611cbd10c4a427e0c5d718b976b789e1b",
+      "day6_checksum": "82227b034ff1deecaed56c22d0ad1dda38c92b4c6cdedf41ed55cdd7f3fa0507",
+      "column_checksums": {
+        "out_count": "4e3730e004a4c62843d3d64dd41e9ed64b8d6615657be5cb833bd4d9cd88508e",
+        "in_count": "85a7dd267bc1320b609e909803c414f910c2073ca0b08ee142e14469acbd70c6",
+        "self_count": "7f50ebe834f8fcea44a2d61b13d7271edb943e6c99498ea5120d4b46a2ddc60d",
+        "partners": "77f6f6294e0af8317459cb93fbf66f1f3200ddb4d260ec3c163fa6d4ccd911c5",
+        "out_partners": "6014416333b6728f9c83053d38a993a664c2b3f434478f050043f99a200217d1",
+        "in_partners": "12ddee4a3afd5a9b3334ad659a26568d0ef7961801fbb5b2ed3813a8c6336c1c",
+        "partner_banks": "705ac8704bda43c2ca07aaca386df792082907819bdbf9d52f0428ca1ff3662f",
+        "ach_out": "478cd730777497e2ef1eebd537a6052ce29f3e5ecb3591449a543eab6fc46850",
+        "ach_in": "8e6f55cf08a06f9d5939d450bb5267bb5b081954bf3c7c02f6127d3277e870e5",
+        "ach_share": "3eaea1615d501836a16348e819e0a449ba14d3953286be6e43468ea65e020789",
+        "cheque_count": "ac82020032a5d26dbf35150c24a3f4bbfebe0832843ae2e1b86317239f4385c5",
+        "credit_card_count": "0744c8475902644cd7d84cdf6aa5a7abb41f824dd758c252290ca6c5c82bbedd",
+        "cash_count": "dc3844ac16b83340ae81d7b398ef9fdc7e6273f3aa4df14fd098d5edc25137dd",
+        "wire_count": "b4abd072cbf17c3c074c15670cc788dec0a7ecb362681c48c9c9118a9569e01d",
+        "bitcoin_count": "3150082b28b10e2433ffd008c25bff975fd34f8b80a9567401b3faef70354935",
+        "usd_out": "9ec8ff33520df70dba4740c1317429bb989c5b3d42b0bd829037b7772edab0d0",
+        "usd_in": "0539da6988adb1332233f21b6a14e0ec5fbf5e8a06630f08365a24de7599fea2",
+        "max_usd_out": "0c372669aff26b652891734fc623a59a6094525ff9e2aa265de1160152822f84",
+        "max_usd_in": "7bcab7d34f731f7ca0703baed1899b89ea0361dda4fd3b7d1ef1cd6c3bbfd095",
+        "max_usd_ach": "d0a0eb79a5b3967934c36704c1eb3acb27e42646f0f6a5b41f49f587aef74985",
+        "max_match": "8560478641ed88be8e9ccbdc350ecf96c2285703b85044b7410bdb90ac6fe3b8",
+        "total_match": "27f0f3fe6cb25976c2a607db920528db1e31300aed836656a2b8ed34b51a2504",
+        "prev_out_count": "9bcfd9f7ae1d10efc17348c85ce5e92d2f072a988310fe4c91400f29e6400aff",
+        "prev_in_count": "d8f9fdd536901b78134ae77710f90c16b3bd0e2a7a94f2e2b0d0329d59b6ffa8",
+        "prev_partners": "3ef4a1124131727f7e3446856be2a5d662173a62de982310bb1190ff27bd4f4c",
+        "prev_ach_count": "f461a55a69f88a87988a7a70cd8db75085d7cc941e0f53874b85eff7b799de1c",
+        "prev_usd_out": "9691ccf369ebe705937ebbc68bae6ffc8da6f5f9363201c6d47883074b0c11c2",
+        "prev_usd_in": "d735050fe4eb9d12787cb1ffab3e1ad7a3a0d36de772a6bf7554fb46cf2e4eff",
+        "new_partners": "bd7a1d48e5f920871650439b011cc72ec2356d27ac04424d9190ca8e6b705f87",
+        "new_partner_share": "8ef1971db2f8be8fc2dccc9a7159f253486fcb348e27f13da5eb9165185419a1",
+        "best_match_today": "97754eb3ae9244edc9cc5d2f8394312343270ed21e0403018d5b3ced05606e64",
+        "best_match_3d": "cf5eda06b6feda58d0e9d9a08fffcc24c4caeb0edd917757678c04718f982d9e",
+        "match_gap_minutes": "84d683bbc3e6063fd4730bdedd29d5ecd0d268182576d8fd924e53b5307c3049",
+        "max_in_60min": "7fc25d118dcad787fb3ea1a016bf2e4529f2414ad1aa3db8932f1dac702c856c",
+        "median_gap_minutes": "438855f5c7c2fbf7d8b6d4e0e9c29b8c9660ea60ba4ba7e5cc0f8caec17d2c3f",
+        "bank_size_bin": "83a1b73a4b5811fe929955757ff451de23fb4e8bf8957813ebfecc49439c7f8f"
+      }
     }
   }
 }
