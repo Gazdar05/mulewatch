@@ -2,12 +2,15 @@
 -- before it. Definitions are in docs/feature_definition.md.
 -- Leakage: "today" groups by the transfer's own day; "before" only ever moves a day FORWARD by
 -- 1 or 2, so a row for D can receive D-1 and D-2 and never D+1.
+-- Day 7 adds six columns at the end (matched amounts, bursts, bank size). "Strictly later" means a
+-- later whole minute (timestamps are whole minutes); a receipt and a send in the same minute never
+-- pair. Sends come from day D only; receipts from D-2 to D. A burst never leaves its own day.
 -- Reads no label, typology or hub tag. Needs registered tables wanted_account_days
--- (node_id, day) and fx_rates (currency, usd).
+-- (node_id, day), fx_rates (currency, usd) and bank_sizes (bank, size_bin).
 WITH span AS (
     SELECT min(CAST(day AS DATE)) AS first_day, max(CAST(day AS DATE)) AS last_day FROM wanted_account_days
 ), tx AS (
-    SELECT CAST(t.ts AS DATE) AS day, f.node_id AS from_node, r.node_id AS to_node,
+    SELECT CAST(t.ts AS DATE) AS day, t.ts AS ts, f.node_id AS from_node, r.node_id AS to_node,
            t.from_bank, t.to_bank, t.payment_format,
            -- whole cents per transfer, so totals do not depend on the order of adding
            CAST(CASE WHEN x.usd IS NULL THEN error('no TRAIN rate for currency ' || t.payment_currency)
@@ -19,10 +22,10 @@ WITH span AS (
     LEFT JOIN fx_rates x ON x.currency = t.payment_currency
 ), ends AS (  -- each transfer seen from both accounts; a self-transfer once, with role 'self'
     SELECT day, from_node AS node_id, to_node AS partner, to_bank AS partner_bank, payment_format, usd,
-           CASE WHEN from_node = to_node THEN 'self' ELSE 'out' END AS role
+           CASE WHEN from_node = to_node THEN 'self' ELSE 'out' END AS role, ts
     FROM tx
     UNION ALL
-    SELECT day, to_node, from_node, from_bank, payment_format, usd, 'in' FROM tx WHERE from_node <> to_node
+    SELECT day, to_node, from_node, from_bank, payment_format, usd, 'in', ts FROM tx WHERE from_node <> to_node
 ), today AS (
     SELECT node_id, day,
            count(*) FILTER (role = 'out') AS out_count,
@@ -61,15 +64,40 @@ WITH span AS (
     SELECT p.node_id, p.day, count(*) AS new_partners
     FROM pairs p ANTI JOIN pairs_before b ON b.node_id = p.node_id AND b.partner = p.partner AND b.day = p.day
     GROUP BY 1, 2
+), events AS (  -- partner transfers only, on a whole-minute clock
+    SELECT node_id, day, role, usd, (epoch(ts) // 60)::BIGINT AS m FROM ends WHERE role <> 'self'
+), busy AS (
+    SELECT node_id, day,
+           count(*) OVER (PARTITION BY node_id, day ORDER BY m RANGE BETWEEN 59 PRECEDING AND CURRENT ROW) AS in_hour,
+           m - lag(m) OVER (PARTITION BY node_id, day ORDER BY m) AS gap
+    FROM events
+), bursts AS (
+    SELECT node_id, day, max(in_hour) AS burst, median(gap) AS median_gap FROM busy GROUP BY 1, 2
+), pairs_all AS (  -- every (earlier receipt, later send) of one account; exact, nothing sampled or capped
+    SELECT s.node_id, s.day, s.m - r.m AS gap, r.day = s.day AS same_day,
+           least(s.usd, r.usd)::DOUBLE / nullif(greatest(s.usd, r.usd)::DOUBLE, 0) AS match
+    FROM events s
+    JOIN events r ON r.node_id = s.node_id AND r.role = 'in' AND r.day BETWEEN s.day - 2 AND s.day AND r.m < s.m
+    WHERE s.role = 'out' AND s.day >= (SELECT first_day FROM span)
+), matches AS (  -- best = highest match; among equal matches the shortest gap
+    SELECT node_id, day, max(match) FILTER (WHERE same_day) AS best_today,
+           max(struct_pack(m := match, g := -gap)) AS best_3d
+    FROM pairs_all WHERE match IS NOT NULL GROUP BY 1, 2
 ), filled AS (  -- full: both days before exist in the data; otherwise history is left empty
     SELECT w.node_id AS wanted_node, w.day AS wanted_day, t.*,
            CAST(w.day AS DATE) - 2 >= CAST($data_start AS DATE) AS is_full,
-           b.*  EXCLUDE (node_id, day), q.prev_partners, n.new_partners
+           b.*  EXCLUDE (node_id, day), q.prev_partners, n.new_partners,
+           mt.best_today AS bm_today, mt.best_3d.m AS bm_3d, -mt.best_3d.g AS bm_gap,
+           bu.burst AS burst_raw, bu.median_gap AS median_gap_raw, bz.size_bin AS bank_bin
     FROM wanted_account_days w
     JOIN today t ON t.node_id = w.node_id AND t.day = CAST(w.day AS DATE)
     LEFT JOIN before b ON b.node_id = w.node_id AND b.day = CAST(w.day AS DATE)
     LEFT JOIN partners_before q ON q.node_id = w.node_id AND q.day = CAST(w.day AS DATE)
     LEFT JOIN fresh n ON n.node_id = w.node_id AND n.day = CAST(w.day AS DATE)
+    LEFT JOIN matches mt ON mt.node_id = w.node_id AND mt.day = CAST(w.day AS DATE)
+    LEFT JOIN bursts bu ON bu.node_id = w.node_id AND bu.day = CAST(w.day AS DATE)
+    LEFT JOIN accounts ac ON ac.node_id = w.node_id
+    LEFT JOIN bank_sizes bz ON bz.bank = ac.bank
 )
 SELECT wanted_node AS node_id, wanted_day AS day,
        out_count, in_count, self_count, partners, out_partners, in_partners, partner_banks,
@@ -86,5 +114,11 @@ SELECT wanted_node AS node_id, wanted_day AS day,
        CASE WHEN is_full THEN coalesce(prev_usd_out, 0) END AS prev_usd_out,
        CASE WHEN is_full THEN coalesce(prev_usd_in, 0) END AS prev_usd_in,
        CASE WHEN is_full THEN coalesce(new_partners, 0) END AS new_partners,
-       CASE WHEN is_full THEN coalesce(new_partners, 0) / nullif(partners, 0) END AS new_partner_share
+       CASE WHEN is_full THEN coalesce(new_partners, 0) / nullif(partners, 0) END AS new_partner_share,
+       bm_today AS best_match_today,
+       CASE WHEN is_full THEN bm_3d END AS best_match_3d,
+       CASE WHEN is_full THEN bm_gap END AS match_gap_minutes,
+       coalesce(burst_raw, 0) AS max_in_60min,
+       median_gap_raw AS median_gap_minutes,
+       bank_bin AS bank_size_bin
 FROM filled ORDER BY wanted_day, wanted_node;

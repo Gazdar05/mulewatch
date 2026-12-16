@@ -53,9 +53,10 @@ class Built:
         splits.write_manifest(self.con, manifest)
         self.files = dict(out_dir=out, manifest_path=manifest, log_path=self.log)
         self.rates = features.fit_rates(self.con, **self.files)
+        self.banks = features.fit_bank_sizes(self.con, **self.files)
 
     def features(self, part="validation", **kw):
-        return features.build_features(self.con, part, self.rates, **self.files, **kw)
+        return features.build_features(self.con, part, self.rates, self.banks, **self.files, **kw)
 
     def account(self, letter, part="validation", day=None):
         ids = self.con.execute("SELECT node_id FROM accounts WHERE account = ?", [letter]).df().iloc[0, 0]
@@ -65,7 +66,7 @@ class Built:
 
     def save(self):
         frames = {p: self.features(p) for p in features.BUILT_PARTS}
-        features.save_features(self.con, frames, self.rates, "split-checksum", self.dir, self.manifest)
+        features.save_features(self.con, frames, self.rates, self.banks, "split-checksum", self.dir, self.manifest)
         return dict(features_dir=self.dir, manifest_path=self.manifest)
 
 
@@ -143,7 +144,7 @@ def test_a_day_does_not_see_the_next_day_inside_the_same_part(tmp_path):
 
 def test_only_the_approved_columns_and_no_banned_name(b):
     assert list(b.features().columns) == ["node_id", "day", *features.FEATURES]
-    assert len(features.FEATURES) == 30
+    assert len(features.FEATURES) == 36 and features.FEATURES[:30] == features.DAY6_FEATURES
     banned = {"label", "is_hub", "typology", "sent_laundering", "received_laundering", "pass_through",
               "touches_listed", "touches_unlisted", "only_via_hub", "continuing", "part", "ts",
               "bank", "account", "account_key", "node_id", "day"}
@@ -154,7 +155,7 @@ def test_an_extra_column_cannot_be_saved(b):
     frames = {p: b.features(p) for p in features.BUILT_PARTS}
     frames["train"]["label"] = 1
     with pytest.raises(ValueError, match="approved"):
-        features.save_features(b.con, frames, b.rates, "x", b.dir, b.manifest)
+        features.save_features(b.con, frames, b.rates, b.banks, "x", b.dir, b.manifest)
 
 
 def test_labels_typology_and_hub_tag_are_never_read(b):
@@ -191,14 +192,14 @@ def test_locked_part_can_be_built_later_but_never_saved(b):
     f = b.features("test", unlock_reason="unit test on fake rows")
     assert f["out_count"].sum() == 1 and "unit test on fake rows" in b.log.read_text(encoding="utf-8")
     with pytest.raises(ValueError, match="train and validation"):
-        features.save_features(b.con, {"test": f}, b.rates, "x", b.dir, b.manifest)
+        features.save_features(b.con, {"test": f}, b.rates, b.banks, "x", b.dir, b.manifest)
     with pytest.raises(splits.TestLocked):
         features.load_features("test", b.dir, b.manifest)
 
 
 def test_no_locked_feature_file_exists_in_this_project():
     folder = Path(__file__).resolve().parents[1] / "data" / "features"
-    assert not [p.name for p in folder.glob("*") if p.stem not in features.BUILT_PARTS]
+    assert not [p.name for p in folder.glob("*") if p.stem not in (*features.BUILT_PARTS, "bank_sizes")]
 
 
 # --- saving and loading ---
