@@ -1,5 +1,5 @@
 # MuleWatch task list: FULL plan (includes the GNN), days 1 to 34
-Decided by Zayyan on 2026-12-16. All day counts and ranges are planning estimates from the brief (about 34 days, range 28-40+), not measurements. Installs, downloads and paid services always need Zayyan's approval first. Exit tests are from section 8 of the brief.
+Decided by Zayyan on 2026-12-16. All day counts and ranges are planning estimates from the brief (about 34 days, range 28-40+), not measurements. Downloads, paid services and the Phase 3 packages (PyTorch, PyTorch Geometric, WSL2) always need Zayyan's approval first; basic free packages may be installed and reported afterwards (CLAUDE.md rule 9). Exit tests are from section 8 of the brief.
 
 Design rule from day 1: the label rule (day 3) and the split (day 4) are saved as files of row IDs / account IDs that BOTH the tree model and the GNN load, so the Phase 3 comparison uses the same split, labels and test window.
 
