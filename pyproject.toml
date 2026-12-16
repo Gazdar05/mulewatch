@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 # Add per phase, with Zayyan's approval. Versions are those installed and tested on Day 1.
 dependencies = [
     "duckdb>=2.0.1",
-    "numpy>=2.5.5",  # used directly by metrics.py (already came with pandas)
+    "numpy>=2.0.2",  # same floor as pandas; tested with 2.5.5, which needs Python 3.12
     "pandas>=3.1.2",
 ]
 
