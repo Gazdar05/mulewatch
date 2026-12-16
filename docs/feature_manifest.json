@@ -1,0 +1,64 @@
+{
+  "split_checksum": "671f1102e600301fbef9411abe950eccf6452ab3d729d3a52ee036da01148738",
+  "learned_from": "train rows only",
+  "usd_rates": {
+    "Australian Dollar": 0.7078142693792624,
+    "Bitcoin": 11882.016845221848,
+    "Brazil Real": 0.17710085893000158,
+    "Canadian Dollar": 0.7579777154062619,
+    "Euro": 1.1717834544427335,
+    "Mexican Peso": 0.04729675402301632,
+    "Ruble": 0.012852809624071317,
+    "Rupee": 0.013615816131918744,
+    "Saudi Riyal": 0.2665884679898773,
+    "Shekel": 0.2961208172722587,
+    "Swiss Franc": 1.0928961746068475,
+    "UK Pound": 1.291655902625328,
+    "US Dollar": 1.0,
+    "Yen": 0.009487666033463356,
+    "Yuan": 0.14930721446538867
+  },
+  "first_learn_day": "2022-09-03",
+  "features": [
+    "out_count",
+    "in_count",
+    "self_count",
+    "partners",
+    "out_partners",
+    "in_partners",
+    "partner_banks",
+    "ach_out",
+    "ach_in",
+    "ach_share",
+    "cheque_count",
+    "credit_card_count",
+    "cash_count",
+    "wire_count",
+    "bitcoin_count",
+    "usd_out",
+    "usd_in",
+    "max_usd_out",
+    "max_usd_in",
+    "max_usd_ach",
+    "max_match",
+    "total_match",
+    "prev_out_count",
+    "prev_in_count",
+    "prev_partners",
+    "prev_ach_count",
+    "prev_usd_out",
+    "prev_usd_in",
+    "new_partners",
+    "new_partner_share"
+  ],
+  "parts": {
+    "train": {
+      "rows": 1534411,
+      "checksum": "0481ae6a6542cc511e20edee027dcdf62867aeb12b962c02ded981c2104936d6"
+    },
+    "validation": {
+      "rows": 450244,
+      "checksum": "82227b034ff1deecaed56c22d0ad1dda38c92b4c6cdedf41ed55cdd7f3fa0507"
+    }
+  }
+}
