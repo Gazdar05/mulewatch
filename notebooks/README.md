@@ -7,4 +7,5 @@
 5. `notebooks/03_labels.ipynb` (Day 3: what we predict) works the same way, but first run `.venv/Scripts/python scripts/build_labels.py`; it reads the label files in `data/labels/` (not in the repo).
 6. `notebooks/04_split.ipynb` (Day 4: which rows are used for what) needs the split files too: run `.venv/Scripts/python scripts/build_splits.py` first. It only reads, and it refuses to open the locked test rows.
 7. `notebooks/05_metrics_and_floor.ipynb` (Day 5: how we score, and the simple rules to beat) needs the database and the split files. It scores validation only.
-8. First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).
+8. `notebooks/06_features.ipynb` (Day 6: the first features) needs the feature files: run `.venv/Scripts/python scripts/build_features.py` first.
+9. First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).
