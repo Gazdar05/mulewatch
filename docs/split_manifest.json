@@ -1,0 +1,65 @@
+{
+  "cut_days": {
+    "train_end": "2022-09-06",
+    "validation_end": "2022-09-08",
+    "test_end": "2022-09-10"
+  },
+  "parts": {
+    "train": {
+      "first_day": "2022-09-01",
+      "last_day": "2022-09-06",
+      "n_days": 6,
+      "transfers": 3248921,
+      "laundering_transfers": 2530,
+      "active_account_days": 1534411,
+      "positive_account_days": 4003,
+      "positive_accounts": 3471,
+      "hub_account_days": 90,
+      "hub_positive_days": 69,
+      "continuing_positive_account_days": 0
+    },
+    "validation": {
+      "first_day": "2022-09-07",
+      "last_day": "2022-09-08",
+      "n_days": 2,
+      "transfers": 965524,
+      "laundering_transfers": 1036,
+      "active_account_days": 450244,
+      "positive_account_days": 1629,
+      "positive_accounts": 1497,
+      "hub_account_days": 30,
+      "hub_positive_days": 27,
+      "continuing_positive_account_days": 603
+    },
+    "test": {
+      "first_day": "2022-09-09",
+      "last_day": "2022-09-10",
+      "n_days": 2,
+      "transfers": 862792,
+      "laundering_transfers": 956,
+      "active_account_days": 494707,
+      "positive_account_days": 1499,
+      "positive_accounts": 1397,
+      "hub_account_days": 30,
+      "hub_positive_days": 21,
+      "continuing_positive_account_days": 573
+    },
+    "stress": {
+      "first_day": "2022-09-11",
+      "last_day": "2022-09-18",
+      "n_days": 8,
+      "transfers": 1108,
+      "laundering_transfers": 655,
+      "active_account_days": 923,
+      "positive_account_days": 922,
+      "positive_accounts": 715,
+      "hub_account_days": 0,
+      "hub_positive_days": 0,
+      "continuing_positive_account_days": 910
+    }
+  },
+  "fingerprint": {
+    "transactions": "678f983e3cb1b103d99ca751f452eaead1575c80cb8526fc54cafcfc697ef653",
+    "account_days": "671f1102e600301fbef9411abe950eccf6452ab3d729d3a52ee036da01148738"
+  }
+}
