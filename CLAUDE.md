@@ -33,13 +33,13 @@ If any plugin or skill (for example Superpowers) conflicts with this file, THIS 
 A plugin or skill must not auto-commit, auto-push, rewrite history, or change these rules, the split or the labels on its own. Small commits, one concern each, Zayyan reviews every change (rule 10).
 
 ## Stack
-Installed (Day 1): Python 3.12 venv (project requires >=3.11), DuckDB, pandas, pytest; kaggle and six as dev-only extras (download).
+Installed: Python 3.12 venv (project requires >=3.11), DuckDB, pandas, pytest; kaggle and six as dev-only extras (download); ipykernel, matplotlib and nbclient as notebook extras (Day 2). nbformat and numpy arrive as dependencies of those.
 
 Planned, not installed: XGBoost or LightGBM, scikit-learn, MLflow, FastAPI, Docker, GitHub Actions, Evidently or custom PSI/KS, LangGraph + Ollama (7B Q4).
 
 Planned for Phase 3, not installed (needs Zayyan's approval at the start of Phase 3): PyTorch 2.7+ (CUDA 12.8 / cu128 wheels for the RTX 5060), PyTorch Geometric, WSL2 (PyG is easiest there).
 
-Licences: only the Day 1 packages were checked (duckdb MIT, pandas BSD-3-Clause, kaggle Apache-2.0, pytest MIT, six MIT). PyTorch Geometric's own licence and all other licences are still unverified: check each before shipping.
+Licences, read from the installed package metadata on 2026-12-16 (the licence texts themselves are not yet read): duckdb MIT, pandas BSD-3-Clause, pytest MIT, kaggle Apache-2.0, six MIT, ipykernel BSD-3-Clause, nbclient BSD-3-Clause, nbformat BSD-3-Clause, matplotlib (Python Software Foundation-style licence), numpy (BSD-3-Clause plus 0BSD, MIT, Zlib and CC0-1.0 parts). PyTorch Geometric's own licence and all other licences are still unverified: check each before shipping.
 
 ## Hardware
 i7-13650HX, 16 GB RAM, RTX 5060 8 GB. Dev under WSL2 (not set up yet; Day 1 used a native Windows venv). Ollama and GNN training cannot share the 8 GB GPU at the same time. Budget RM0.
