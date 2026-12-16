@@ -42,3 +42,19 @@ def export_parquet(con: duckdb.DuckDBPyConnection, table: str, path: str | Path,
         raise ValueError(f"table {table!r} is not in the allowed list {allowed}")
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     con.execute(read_sql("labels_export").format(table=table), {"path": str(path)})
+
+
+def run_arrays(con: duckdb.DuckDBPyConnection, name: str, **params: object) -> dict:
+    """Run one named SQL file and return its columns as arrays (used to fingerprint big tables)."""
+    return con.execute(read_sql(name), params or None).fetchnumpy()
+
+
+def open_parquet(files: dict[str, str | Path]) -> duckdb.DuckDBPyConnection:
+    """A fresh in-memory connection with one view per Parquet file: {view name: file path}."""
+    con = duckdb.connect(":memory:")
+    for view, path in files.items():
+        if not view.isidentifier():
+            raise ValueError(f"bad view name {view!r}")
+        quoted = Path(path).as_posix().replace("'", "''")  # a view cannot take a bound parameter
+        con.execute(f"CREATE VIEW {view} AS SELECT * FROM read_parquet('{quoted}')")
+    return con
