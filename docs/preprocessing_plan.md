@@ -27,7 +27,7 @@ The test period stands in for "the future". If a step looks at the test rows to 
 | 15 hub accounts at bank 070 | Keep them (they are part of the network). Use log counts; compare scores with and without them | features, evaluation | 6, 10 | They are real parts of the money network, so deleting them would break flows; log counts stop them drowning small accounts, and the comparison shows whether they drive the results. |
 | 38% of laundering rows in no listed pattern | Still labelled laundering; report as a separate "unlisted" group | labelling | 3 | Dropping them would silently remove 1,968 positives, so we keep them and report them as their own group. |
 | 15 currencies | Convert to one currency using the fixed rates (no learning, safe before split), or per-currency ranks (TRAIN only). Compare and ask me | before split / after split | 6 | The fixed rates are a formula (measured as near-constant per currency pair), so they leak nothing; ranks are worked out from the data, so they must come from TRAIN only. |
-| 9 duplicates, unsorted file, 8 ids under two banks | Decide drop-or-keep for duplicates; always sort by ts then row_id; account key = (bank, account id), pending my confirmation | before split | 3 | These are definitions and fixed rules, not things learned; the 9 surplus duplicate rows are all label 0, so keeping or dropping them is unlikely to matter much (GUESS until tested). |
+| 9 duplicates, unsorted file, 8 ids under two banks | Decide drop-or-keep for duplicates; always sort by ts then row_id; account key = (bank, account id) and duplicates kept (decided 2026-12-16) | before split | 3 | These are definitions and fixed rules, not things learned; the 9 surplus duplicate rows are all label 0, so keeping or dropping them is unlikely to matter much (GUESS until tested). |
 | Missing values | None found, nothing to do | n/a | done | The notebook counts 0 empty cells in the 11 raw columns. |
 | Categorical columns (payment format, currency) | Trees take them directly; the GNN needs one-hot or embeddings | after split | 9, 12 | An encoder learns its list of categories from data, so it is fitted on TRAIN (here there are only 7 formats and 15 currencies, so the risk is small, but we follow the rule). |
 | Huge amounts, heavy tail | Log transform; scaling only for the GNN, fitted on TRAIN | after split | 6, 12 | A log is a fixed formula and would be safe even before the split; a scaler learns a mean and a spread, so it is TRAIN only. We apply both in the feature step, after the split. |
@@ -44,8 +44,7 @@ If SMOTE is ever tried, it is a single comparison run on TRAIN only, and only if
 
 ## Open questions (Zayyan decides; nothing is assumed)
 
-- Account key: (bank, account id) is the recommendation, not yet confirmed.
-- Duplicates: drop or keep (Day 3).
+- Decided 2026-12-16 (Day 3): account key = (bank, account id); the 9 duplicates are kept. See docs/label_definition.md.
 - Currencies: fixed-rate conversion or per-currency ranks. We compare both and ask (Day 6).
 - The rule for the sparse last 8 days (Day 4).
 - Whether any SMOTE comparison is wanted (not planned).

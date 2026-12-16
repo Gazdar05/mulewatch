@@ -1,9 +1,9 @@
 # Leakage checklist (fill in during Phase 1, day 4)
 - [ ] Split is by timestamp: train < validation < test, no overlap
-- [ ] Account labels derived with a rule that is documented and does not peek past the split cut-off
+- [x] Account labels derived with a rule that is documented and does not peek past the split cut-off (Day 3: docs/label_definition.md; tests/test_labels.py deletes later rows and checks earlier labels do not change). Still to check on Day 4: no split puts day D's label past its cut-off.
 - [ ] Every feature uses only transactions at or before its cut-off
 - [ ] Two-hop features respect the same cut-off
-- [ ] No feature built from the laundering flag or pattern type of the row being scored
+- [ ] No feature built from the laundering flag or pattern type of the row being scored. In the label files, only `label` is a target; `is_hub`, `typology`, `sent_laundering`, `received_laundering`, `pass_through`, `touches_*` and `only_via_hub` are reporting columns and must never be features.
 - [ ] Day 2 exploration looked at labels over the WHOLE period, including what will become the test window. Any modelling choice it suggested (e.g. using payment format) must be re-justified on train only
 - [ ] The sparse days 2022-09-11 to 09-18 (all ACH, 59% laundering) are handled by a written rule; "late date" must not become a shortcut feature
 - [ ] Scalers/encoders/thresholds fit on train only; tuning on validation only

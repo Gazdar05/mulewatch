@@ -24,11 +24,9 @@ Meaning labels: **CONFIRMED** = checked against the data in this repo. **GUESS**
 
 ## Accounts
 There is no account table in what we downloaded (the HI-Small accounts file was not fetched). An account key is (bank, account id).
-- 515,080 distinct account ids; 515,088 distinct (bank, account) pairs. 8 account ids appear under two bank ids (4 pairs of bank ids, e.g. `0027755` and `0028248`, each shared by two accounts). Day 3 must pick the account key; the difference is negligible in size but must be decided and written down.
+- 515,080 distinct account ids; 515,088 distinct (bank, account) pairs. 8 account ids appear under two bank ids (4 pairs of bank ids, e.g. `0027755` and `0028248`, each shared by two accounts). Decided on Day 3 (2026-12-16): the account key is (bank, account id); the difference is negligible in size.
 - Roles by (bank, account): 94,448 only send, 18,089 only receive, 402,551 do both.
 
 ## Things that need a decision or more checking
-- Account key (id vs bank+account): Day 3.
-- How to report the 1,968 laundering rows with no typology in the per-pattern breakdown (suggested: their own "unlisted" group): Day 3.
-- Duplicate rows (9 surplus rows, all label 0): kept so far.
+- Decided on Day 3 (docs/label_definition.md): account key = (bank, account id); the 1,968 laundering rows with no typology are reported as their own `UNLISTED` group; the 9 surplus duplicate rows (all label 0) are kept.
 - Time zone: unknown. The day-1 burst is mostly Reinvestment rows, which exist only on that day; that it is simulator start-up is a GUESS.
