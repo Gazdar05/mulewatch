@@ -1,10 +1,10 @@
 # Preprocessing plan
 
-Status: PLAN written 2026-12-16 (decided by Zayyan). Nothing here is implemented yet. Numbers are measured in notebooks/02_eda_hi_small.ipynb; anything not measured is marked GUESS.
+Status: PLAN written 2026-12-16 (decided by Zayyan). Days 3 to 5 are done; the feature and model steps are not implemented yet. Numbers are measured in notebooks/02_eda_hi_small.ipynb; anything not measured is marked GUESS.
 
 ## The rule
 
-**Steps that learn nothing from the data may happen before the split. Steps that learn from data (scaling, resampling, per-currency percentiles, thresholds, encoders) are fitted on the TRAIN split only, after Day 4.** Validation and test are only transformed with what TRAIN taught.
+**Steps that learn nothing from the data may happen before the split. Steps that learn from data (scaling, resampling, per-currency percentiles, encoders) are fitted on the TRAIN split only, after Day 4.** Validation and test are only transformed with what TRAIN taught. One exception, decided on Day 4: the alert threshold is chosen on VALIDATION, then frozen. It is never chosen on test.
 
 ## Why there is a rule
 
@@ -15,7 +15,8 @@ The test period stands in for "the future". If a step looks at the test rows to 
 | Kind | What it does | Examples here | Allowed |
 |---|---|---|---|
 | Learns nothing | Applies a fixed rule that does not depend on the values in any split | Sorting by time; defining the account key; converting currencies with the fixed exchange rates; a log of an amount | Before the split |
-| Learns from data | Works out numbers (a mean, a spread, a list of categories, a percentile, a threshold, a class balance) from the rows it sees | Scaling; resampling; per-currency percentiles; one-hot encoders; the alert threshold | After the split, fitted on TRAIN only; validation and test are only transformed |
+| Learns from data | Works out numbers (a mean, a spread, a list of categories, a percentile, a class balance) from the rows it sees | Scaling; resampling; per-currency percentiles; one-hot encoders | After the split, fitted on TRAIN only; validation and test are only transformed |
+| Tuned, not fitted | Picks a setting by comparing scores | Model settings; the alert threshold for F1 | On VALIDATION only, then frozen for the test |
 
 ## The plan
 
@@ -38,7 +39,7 @@ The test period stands in for "the future". If a step looks at the test rows to 
 
 | Day | Step | What it learns | Notes |
 |---|---|---|---|
-| 5 | Metrics (PR-AUC, F1, precision/recall at 100 alerts a day) and simple rule scores | Nothing | Validation only. |
+| 5 (done) | Metrics (PR-AUC, F1, precision/recall at 100 alerts a day) and simple rule scores | Which payment format is riskiest: ACH (from TRAIN) | Scored on validation only. Each rule's F1 cut-off is chosen on validation. See docs/metrics_definition.md. |
 | 6 | Sort by time, then row_id | Nothing | Fixed rule. |
 | 6 | Currency: convert with fixed rates, or per-currency ranks | Rates or ranks (from TRAIN) | **Zayyan decides on Day 6.** 9 of 172 currency pairs never occur in train, so conversion would go through US dollars. Rates were near-constant per pair across train and later days (largest gap 0.003%, measured on the pairs seen in both; amounts above 100 only). |
 | 6 | Log of amounts and counts | Nothing | No zero or negative amounts exist (0 of 5,078,345). |
