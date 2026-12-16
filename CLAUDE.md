@@ -16,7 +16,7 @@ Graph-based money-mule detector on the IBM AMLworld HI-Small synthetic benchmark
 6. Do not claim to beat published results unless split, label rule and metric are identical.
 7. Accuracy is meaningless at ~0.10% positives. Report PR-AUC, minority-class F1, and precision/recall at a fixed alert budget (e.g. top 100 accounts/day), plus per-pattern breakdown.
 8. Re-count rows after download; the paper's table is slightly inconsistent (3.6K vs 1 in 981). Confirm column names from the actual files; do not assume.
-9. Stop and ask Zayyan before: downloading data, any paid service, any step that touches student-pass or client questions, and the Phase 3 packages (PyTorch, PyTorch Geometric, WSL2). Basic free packages that the current day needs may be installed without asking (Zayyan, 2026-12-16): tell him the name, version and licence afterwards, and add them to pyproject.toml.
+9. Stop and ask Zayyan before: downloading data, any paid service, any step that touches student-pass or client questions, and the Phase 3 packages (PyTorch, PyTorch Geometric, WSL2). Basic free packages that the current day needs may be installed without asking (Zayyan, 2026-12-16): tell Zayyan the name, version and licence afterwards, and add them to pyproject.toml.
 10. Zayyan reviews every change. Small commits, one concern each, tests with each module.
 11. Never choose a scope, mode, or plan on Zayyan's behalf. If the brief offers options, ask Zayyan.
 12. The GNN is never silently dropped or shrunk. If it does not fit the hardware, report the numbers and ask.
