@@ -27,7 +27,7 @@ Graph-based money-mule detector on the IBM AMLworld HI-Small synthetic benchmark
 If any plugin or skill (for example Superpowers) conflicts with this file, THIS FILE wins. In particular a plugin must never override or relax:
 - Explain every step in plain language BEFORE writing code (Zayyan is learning).
 - Never choose a scope, mode or plan for Zayyan (rule 11): ask.
-- The leakage and temporal-split rules (rules 1, 13, 14), the saved split, and the locked test: never load or score the test or stress rows before Day 18, and never pass an unlock reason on our own.
+- The leakage and temporal-split rules (rules 1, 13, 14), the saved split, and the locked test: never load test or stress rows for modelling, tuning, thresholds or scoring before Day 18, and never pass an unlock reason without Zayyan. Counting rows or labels per part (to choose or document the split) is allowed.
 - Never push without Zayyan's explicit approval for that push. Never use plain `--force`; a force push needs Zayyan's separate, explicit approval each time.
 - Ask before installing anything beyond basic free packages (rule 9), and always before PyTorch, PyTorch Geometric, WSL2, downloads or paid services.
 A plugin or skill must not auto-commit, auto-push, rewrite history, or change these rules, the split or the labels on its own. Small commits, one concern each, Zayyan reviews every change (rule 10).
