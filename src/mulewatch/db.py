@@ -33,3 +33,12 @@ def load_transactions(con: duckdb.DuckDBPyConnection, csv_path: str | Path) -> i
     """(Re)create the `transactions` table from the raw CSV. Returns the row count."""
     run(con, "load_transactions", csv_path=str(csv_path))
     return int(run(con, "row_count")["n_rows"].iloc[0])
+
+
+def export_parquet(con: duckdb.DuckDBPyConnection, table: str, path: str | Path,
+                   allowed: tuple[str, ...]) -> None:
+    """Write one table to a Parquet file. `table` must be one of `allowed` (never user text)."""
+    if table not in allowed:
+        raise ValueError(f"table {table!r} is not in the allowed list {allowed}")
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    con.execute(read_sql("labels_export").format(table=table), {"path": str(path)})
