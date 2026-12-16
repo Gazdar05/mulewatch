@@ -1,0 +1,157 @@
+"""Day 6: the first features. Plain-language definitions are in docs/feature_definition.md.
+
+One row per active account-day D. A feature may use transfers of D and of the 2 days before it,
+never a later one. The only thing learned from data is the US dollar value of each currency, and
+it is learned from TRAIN rows only. Labels, typology and the hub tag are never read here.
+
+Only train and validation are ever saved. Test and stress can be built in memory on Day 18, with
+a logged unlock reason (see splits.load_split).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from mulewatch import db, metrics, splits
+
+GROUPS = {
+    "activity today": ("out_count", "in_count", "self_count", "partners", "out_partners",
+                       "in_partners", "partner_banks"),
+    "payment type today": ("ach_out", "ach_in", "ach_share", "cheque_count", "credit_card_count",
+                           "cash_count", "wire_count", "bitcoin_count"),
+    "dollars today": ("usd_out", "usd_in", "max_usd_out", "max_usd_in", "max_usd_ach",
+                      "max_match", "total_match"),
+    "two days before": ("prev_out_count", "prev_in_count", "prev_partners", "prev_ach_count",
+                        "prev_usd_out", "prev_usd_in"),
+    "new partners": ("new_partners", "new_partner_share"),
+}
+FEATURES = tuple(name for group in GROUPS.values() for name in group)  # the ONLY allowed model inputs
+KEY = ("node_id", "day")  # for joining only, never a model input
+
+DATA_START = "2022-09-01"
+FIRST_LEARN_DAY = "2022-09-03"  # Sep 1-2 lack a full history, so models do not learn from them
+BUILT_PARTS = ("train", "validation")
+ALARM = 0.10  # a single feature scoring above this on TRAIN must be investigated
+DEFAULT_DIR = Path("data") / "features"
+DEFAULT_MANIFEST = Path("docs") / "feature_manifest.json"
+
+
+class FeatureMismatch(Exception):
+    """A saved feature file no longer matches the manifest."""
+
+
+def fit_rates(con, **load) -> dict[str, float]:
+    """{currency: value of one unit in US dollars}, learned from TRAIN rows only."""
+    con.register("train_transactions", splits.load_split("train", **load)["transactions"])
+    try:
+        r = db.run(con, "features_fx_rates")
+    finally:
+        con.unregister("train_transactions")
+    return {c: float(v) for c, v in zip(r["currency"], r["usd"])}
+
+
+def build_features(con, part: str, rates: dict[str, float], **load) -> pd.DataFrame:
+    """node_id, day and the approved features for every account-day of `part`.
+
+    Pass the saved TRAIN rates. load: out_dir, manifest_path, unlock_reason, log_path."""
+    wanted = splits.load_split(part, **load)["account_days"]
+    con.register("wanted_account_days", wanted)
+    con.register("fx_rates", pd.DataFrame({"currency": list(rates), "usd": list(rates.values())}))
+    try:
+        out = db.run(con, "features_account_day", data_start=DATA_START)
+    finally:
+        con.unregister("wanted_account_days")
+        con.unregister("fx_rates")
+    if len(out) != len(wanted):
+        raise ValueError(f"{len(out)} rows for {len(wanted)} account-days: database and split differ")
+    out[list(FEATURES)] = out[list(FEATURES)].astype("float64")  # one number type; empty = NaN
+    _check_columns(out)
+    return out
+
+
+def _check_columns(frame: pd.DataFrame) -> None:
+    if list(frame.columns) != [*KEY, *FEATURES]:
+        extra = set(frame.columns) ^ {*KEY, *FEATURES}
+        raise ValueError(f"columns are not exactly the approved list: {sorted(extra) or 'wrong order'}")
+
+
+def _checksum(frame: pd.DataFrame) -> str:
+    h = hashlib.sha256()
+    h.update(frame["node_id"].to_numpy("int64").tobytes())
+    h.update(frame["day"].to_numpy("datetime64[D]").astype("int64").tobytes())
+    for name in FEATURES:
+        h.update(name.encode())
+        h.update(frame[name].to_numpy("float64").tobytes())
+    return h.hexdigest()
+
+
+def _read(features_dir: str | Path, part: str) -> pd.DataFrame:
+    return db.run(db.open_parquet({"features": Path(features_dir) / f"{part}.parquet"}), "features_load")
+
+
+def save_features(con, frames: dict[str, pd.DataFrame], rates: dict[str, float], split_checksum: str,
+                  features_dir: str | Path = DEFAULT_DIR, manifest_path: str | Path = DEFAULT_MANIFEST) -> dict:
+    """Write one Parquet file per part plus the manifest (rates, feature list, checksums)."""
+    if set(frames) != set(BUILT_PARTS):
+        raise ValueError("only train and validation features are saved, always together")
+    for frame in frames.values():
+        _check_columns(frame)
+    parts = {}
+    for part in BUILT_PARTS:
+        con.register("features_out", frames[part])
+        try:
+            db.export_parquet(con, "features_out", Path(features_dir) / f"{part}.parquet", ("features_out",))
+        finally:
+            con.unregister("features_out")
+        parts[part] = {"rows": len(frames[part]), "checksum": _checksum(_read(features_dir, part))}
+    manifest = {"split_checksum": split_checksum, "learned_from": "train rows only", "usd_rates": rates,
+                "first_learn_day": FIRST_LEARN_DAY, "features": list(FEATURES), "parts": parts}
+    Path(manifest_path).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+def load_features(part: str, features_dir: str | Path = DEFAULT_DIR,
+                  manifest_path: str | Path = DEFAULT_MANIFEST, short_history: bool = False) -> pd.DataFrame:
+    """The saved features of train or validation, after checking the checksum.
+
+    Train leaves out Sep 1-2 (no full history) unless short_history=True. Both models must use
+    the same choice (CLAUDE.md rule 13).
+    """
+    if part in splits.LOCKED_PARTS:
+        raise splits.TestLocked(f"{part!r} features are never saved; they are built on Day 18")
+    if part not in BUILT_PARTS:
+        raise ValueError(f"part must be one of {BUILT_PARTS}")
+    expected = json.loads(Path(manifest_path).read_text(encoding="utf-8"))["parts"][part]["checksum"]
+    frame = _read(features_dir, part)
+    _check_columns(frame)
+    if _checksum(frame) != expected:
+        raise FeatureMismatch(f"saved {part} features differ from {manifest_path}")
+    if part == "train" and not short_history:
+        frame = frame[frame["day"] >= FIRST_LEARN_DAY].reset_index(drop=True)
+    return frame
+
+
+def single_feature_scores(frame: pd.DataFrame, labels, alarm: float = ALARM) -> pd.DataFrame:
+    """PR-AUC of each feature used alone, high-first and low-first (empty counts as lowest).
+
+    For TRAIN only. A score above `alarm` is too good to be true until someone has explained it.
+    """
+    rows = []
+    for name in (c for c in frame.columns if c not in KEY):
+        s = frame[name].to_numpy("float64")
+        s = np.where(np.isnan(s), np.nanmin(s) - 1, s)
+        high, low = metrics.pr_auc(labels, s), metrics.pr_auc(labels, -s)
+        rows.append({"feature": name, "pr_auc": high, "pr_auc_low_first": low, "alarm": max(high, low) > alarm})
+    return pd.DataFrame(rows)
+
+
+def daily_profile(frame: pd.DataFrame) -> pd.DataFrame:
+    """Per feature and day: median, mean and share of empty values, to see drift."""
+    long = frame.melt(id_vars=list(KEY), var_name="feature")
+    g = long.groupby(["feature", "day"], sort=False)["value"]
+    return g.agg(median="median", mean="mean", empty_share=lambda v: v.isna().mean()).reset_index()
