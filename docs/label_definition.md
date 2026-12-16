@@ -56,5 +56,5 @@ Both models load these same files (CLAUDE.md rule 13). `node_id` is numbered by 
 - The labels come from the simulator, not from investigators.
 - 3,187 positive accounts (about half) are positive only through unlisted rows, whose shape we do not know.
 - A laundering attempt usually runs longer than a day (305 of 370 attempts cross midnight), so a time split will cut through attempts.
-- The last 8 days are sparse: 715 of the 716 active accounts there are positive, so daily ranking on those days is not meaningful. Day 4 must write a rule for them.
+- The last 8 days (Sep 11 to 18) are sparse: 922 of the 923 active account-days there are positive (715 of the 716 distinct accounts), so ranking active accounts on those days is not meaningful. Day 4 must write a rule for them.
 - `pass_through` only sees the same day.
