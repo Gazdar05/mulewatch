@@ -16,8 +16,8 @@ Exit test: written leakage checklist; split saved. Preprocessing plan: docs/prep
 
 ## Phase 2: Baseline
 Exit test: reproducible results table. Preprocessing that learns from data happens here, on TRAIN only (see docs/preprocessing_plan.md).
-- Day 6: Features 1: in/out degree, counts and amounts in/out, in/out ratio, cut-off aware.
-- Day 7: Features 2: receipt-to-onward-transfer time, counterparty diversity, cross-bank and cross-currency share, burstiness.
+- Day 6 (DONE 2026-12-17): 30 features from today and the 2 days before: activity, payment types, US dollars (TRAIN rates), history, new partners. Built for train and validation by scripts/build_features.py; test and stress wait for Day 18. Sep 1-2 are not learned from. No feature passed the 0.10 "too good to be true" alarm. See docs/feature_definition.md.
+- Day 7: Features 2: receipt-to-onward-transfer time, bursts and hour of day, bank size, cross-bank and cross-currency share (no laundering transfer in TRAIN changes currency: probably a simulator habit). Counterparty diversity was done on Day 6.
 - Day 8: Features 3: two-hop fan-in/fan-out. Leakage tests (feature at time t unchanged if future rows are deleted).
 - Day 9: XGBoost or LightGBM, imbalance handling, tune on validation only, log to MLflow.
 - Day 10: Alert-budget evaluation, per-pattern breakdown, results table, model card v1. Validation only: the test rows stay locked until Day 18 (decided on Day 4). The F1 threshold is chosen on validation.
