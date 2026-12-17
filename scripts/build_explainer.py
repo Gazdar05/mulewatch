@@ -1,0 +1,326 @@
+"""Collect every number the explainer page shows, each with its source, into docs/explainer/data.js.
+
+Reads only committed files under docs/ (results tables, manifests, logs, TASKS). It never opens the
+database, the raw data, the features or a model, and writes only totals.
+
+Every fact is {"v": value, "src": "<file>: <row or key>"}. A fact computed from others says so in its
+source ("computed: a / b, from ..."). The page (docs/explainer/index.html + app.js) shows values only
+from here and shows the source on hover.
+
+Run:            .venv/Scripts/python -I scripts/build_explainer.py
+Check only:     .venv/Scripts/python -I scripts/build_explainer.py --check
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+RES = DOCS / "results"
+OUT = DOCS / "explainer" / "data.js"
+TREE = "tree 15/200 (all 40)"
+
+
+def _rel(path: Path) -> str:
+    try:
+        return Path(path).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return Path(path).name
+
+
+def _plain(x):
+    """numpy and pandas scalars to plain JSON values; NaN to None."""
+    if hasattr(x, "item"):
+        x = x.item()
+    if isinstance(x, float) and x != x:
+        return None
+    return x
+
+
+def from_csv(path, column: str, /, **where) -> dict:
+    """The value in `column` of the one row matching `where`. Zero or several rows is an error."""
+    t = pd.read_csv(path)
+    mask = pd.Series(True, index=t.index)
+    for k, v in where.items():
+        mask &= t[k] == v
+    if mask.sum() != 1:
+        raise ValueError(f"{_rel(path)}: {mask.sum()} rows match {where}, need exactly 1")
+    cond = ", ".join(f"{k}={v!r}" for k, v in where.items())
+    return {"v": _plain(t.loc[mask, column].iloc[0]), "src": f"{_rel(path)}: row {cond}, column {column}"}
+
+
+def from_json(path, dotted: str) -> dict:
+    node = json.loads(Path(path).read_text(encoding="utf-8"))
+    for part in dotted.split("."):
+        node = node[part]
+    return {"v": _plain(node), "src": f"{_rel(path)}: {dotted}"}
+
+
+def from_text(path, pattern: str, what: str, group: int = 1) -> dict:
+    """A number written in a document, found by a pattern; commas removed."""
+    text = Path(path).read_text(encoding="utf-8")
+    hits = re.findall(pattern, text)
+    if len(hits) != 1:
+        raise ValueError(f"{_rel(path)}: pattern for {what} matched {len(hits)} times, need 1")
+    raw = hits[0] if isinstance(hits[0], str) else hits[0][group - 1]
+    raw = raw.replace(",", "")
+    return {"v": float(raw) if "." in raw else int(raw), "src": f"{_rel(path)}: {what}"}
+
+
+def computed(value, how: str, *facts) -> dict:
+    files = sorted({p for f in facts for p in re.findall(r"docs/[\w./-]+\.(?:csv|json|md)", f["src"])})
+    return {"v": _plain(value), "src": f"computed: {how}, from {', '.join(files)}"}
+
+
+def table(path, columns, query=None, sort=None, ascending=False, head=None) -> dict:
+    t = pd.read_csv(path)
+    if query is not None:
+        t = t.query(query)
+    if sort is not None:
+        t = t.sort_values(sort, ascending=ascending, kind="stable")
+    if head is not None:
+        t = t.head(head)
+    rows = [{c: _plain(v) for c, v in zip(columns, r)} for r in t[columns].itertuples(index=False)]
+    how = "; ".join(x for x in (f"where {query}" if query else "", f"top {head} by {sort}" if head else "") if x)
+    src = _rel(path) + (f" ({how})" if how else "")
+    return {"src": src, "rows": rows}
+
+
+# ---------------------------------------------------------------------------------------------------
+
+def _facts() -> dict:
+    f = {}
+    split = DOCS / "split_manifest.json"
+    for part in ("train", "validation", "test", "stress"):
+        for key in ("first_day", "last_day", "n_days", "transfers", "laundering_transfers",
+                    "active_account_days", "positive_account_days", "positive_accounts", "hub_account_days",
+                    "continuing_positive_account_days"):
+            f[f"split.{part}.{key}"] = from_json(split, f"parts.{part}.{key}")
+    pos, act = f["split.validation.positive_account_days"], f["split.validation.active_account_days"]
+    f["val.base_rate"] = computed(pos["v"] / act["v"], "validation positive account-days / active account-days", pos, act)
+    f["val.negatives"] = computed(act["v"] - pos["v"], "active minus positive account-days", pos, act)
+    f["val.accuracy_say_no"] = computed(1 - pos["v"] / act["v"], "accuracy of always answering 'not a mule'", pos, act)
+    f["val.one_in"] = computed(round(act["v"] / pos["v"]), "active / positive account-days, rounded", pos, act)
+    hd, nd = f["split.train.hub_account_days"], f["split.train.n_days"]
+    f["hubs.count"] = computed(hd["v"] // nd["v"], "train hub account-days / train days (a hub is active every day)", hd, nd)
+    all_t = [f[f"split.{p}.transfers"] for p in ("train", "validation", "test", "stress")]
+    f["split.all.transfers"] = computed(sum(x["v"] for x in all_t), "sum of the four parts' transfers", *all_t)
+
+    model = DOCS / "model_manifest.json"
+    for key in ("num_leaves", "min_leaf", "rounds", "class_weight", "learning_rows", "learning_positives", "f1_cutoff"):
+        f[f"model.{key}"] = from_json(model, key)
+    f["model.columns"] = computed(len(from_json(model, "columns")["v"]), "number of model columns", from_json(model, "columns"))
+    feat = DOCS / "feature_manifest.json"
+    f["features.count"] = computed(len(from_json(feat, "features")["v"]), "number of approved columns", from_json(feat, "features"))
+    f["features.first_learn_day"] = from_json(feat, "first_learn_day")
+
+    met = DOCS / "metrics_definition.md"
+    f["bar.all"] = from_text(met, r"PR-AUC (0\.\d+) overall \*\*and\*\* 0\.\d+ without hubs",
+                             "'The bar for a model', overall")
+    f["bar.no_hubs"] = from_text(met, r"PR-AUC 0\.\d+ overall \*\*and\*\* (0\.\d+) without hubs",
+                                 "'The bar for a model', without hubs")
+
+    res = RES / "results.csv"
+    full = ("pr_auc", "pr_auc_low", "pr_auc_high", "positives", "f1", "flagged_at_cutoff",
+            "precision_100", "recall_100", "ceiling_100", "hits_100")
+    per_day = ("pr_auc", "positives", "f1", "precision_100", "recall_100", "ceiling_100", "hits_100")
+    tags_only = ("positives", "hits_100", "recall_100")  # listed/unlisted tag positives only: no PR-AUC
+    for view, tag, cols in (("all", "all", full), ("no hubs", "no_hubs", full), ("new accounts", "new", full),
+                            ("2022-09-07", "sep7", per_day), ("2022-09-08", "sep8", per_day),
+                            ("listed", "listed", tags_only), ("unlisted", "unlisted", tags_only)):
+        for col in cols:
+            f[f"tree.{col}.{tag}"] = from_csv(res, col, run=TREE, view=view)
+    t, b = f["tree.pr_auc.all"], f["bar.all"]
+    f["tree.times_bar"] = computed(t["v"] / b["v"], "tree PR-AUC / bar (overall)", t, b)
+    f["tree.times_base"] = computed(t["v"] / f["val.base_rate"]["v"], "tree PR-AUC / validation base rate",
+                                    t, f["val.base_rate"])
+    f["tree.share_of_ceiling_100"] = computed(f["tree.recall_100.all"]["v"] / f["tree.ceiling_100.all"]["v"],
+                                              "recall at 100 a day / ceiling at 100 a day",
+                                              f["tree.recall_100.all"], f["tree.ceiling_100.all"])
+    for run, tag in (("counterparties today", "counterparties"), ("ACH count", "ach_count"), ("random", "random")):
+        f[f"floor.{tag}.all"] = from_csv(res, "pr_auc", run=run, view="all")
+        f[f"floor.{tag}.no_hubs"] = from_csv(res, "pr_auc", run=run, view="no hubs")
+        f[f"floor.{tag}.high.all"] = from_csv(res, "pr_auc_high", run=run, view="all")
+    for abl, tag in (("B without Day 8", "B"), ("D Day 6 only", "D"), ("G without ACH columns", "G"),
+                     ("A all 40", "A"), ("E without Day 7", "E")):
+        for col in ("validation_pr_auc", "holdout_pr_auc_all", "columns", "validation_pr_auc_low",
+                    "validation_pr_auc_high"):
+            f[f"abl.{tag}.{col}"] = from_csv(RES / "ablations.csv", col, ablation=abl)
+
+    chk = RES / "day10_checks.csv"
+    shuffled = pd.read_csv(chk).query("check.str.startswith('11 shuffled')", engine="python")
+    f["check.shuffled.seeds"] = {"v": int(len(shuffled)), "src": f"{_rel(chk)}: rows '11 shuffled labels, seed 1-5'"}
+    f["check.shuffled.max_times_base"] = {"v": float(shuffled.times_base.max()),
+                                          "src": f"{_rel(chk)}: rows '11 shuffled labels', largest times_base"}
+    f["check.shuffled.min_times_base"] = {"v": float(shuffled.times_base.min()),
+                                          "src": f"{_rel(chk)}: rows '11 shuffled labels', smallest times_base"}
+    f["check.holdout.base_rate"] = from_csv(chk, "base_rate", check="11 shuffled labels, seed 1")
+    f["check.holdout.rows"] = from_csv(chk, "rows", check="11 shuffled labels, seed 1")
+    f["check.lookup.pr_auc"] = from_csv(chk, "pr_auc_all", check="13a exact lookup (no model)")
+    f["check.depth3.pr_auc"] = from_csv(chk, "pr_auc_all", check="13b depth-3 tree")
+    f["check.holdout.all40"] = from_csv(chk, "pr_auc_all", check="7a calendar Sep 03+04+05 -> 06, all 40")
+    f["check.holdout.day6"] = from_csv(chk, "pr_auc_all", check="7a calendar Sep 03+04+05 -> 06, Day 6 only")
+
+    imp = RES / "importance.csv"
+    f["imp.ach.gain"] = from_csv(imp, "gain_share", column="max_usd_ach")
+    f["imp.ach.contrib_val"] = from_csv(imp, "contrib_share_validation", column="max_usd_ach")
+    pat = RES / "pattern_breakdown.csv"
+    f["pattern.unlisted.positives"] = from_csv(pat, "positives", typology="UNLISTED", view="all")
+    f["pattern.unlisted.share_100"] = from_csv(pat, "share_100", typology="UNLISTED", view="all")
+    f["pattern.unlisted.share_1000"] = from_csv(pat, "share_1000", typology="UNLISTED", view="all")
+    f["pattern.unlisted.share_5000"] = from_csv(pat, "share_5000", typology="UNLISTED", view="all")
+    fmt = RES / "format_breakdown.csv"
+    f["format.ach.positives"] = from_csv(fmt, "positives", payment_format="ACH", view="all")
+    share = computed(f["format.ach.positives"]["v"] / pos["v"], "positive account-days with an ACH laundering transfer (a day can carry several formats) / validation positives",
+                     f["format.ach.positives"], pos)
+    f["format.ach.share_of_positives"] = share
+    fs = RES / "feature_scores.csv"
+    v = pd.read_csv(fs).query("view == 'all' and split == 'validation Sep 7-8'")
+    top = v.sort_values("high_first", ascending=False, kind="stable").iloc[0]
+    where = "view='all', split='validation Sep 7-8'"
+    f["single.best"] = {"v": float(top.high_first), "src": f"{_rel(fs)}: largest high_first where {where} (row feature={top.feature!r})"}
+    f["single.best_name"] = {"v": str(top.feature), "src": f"{_rel(fs)}: feature with the largest high_first where {where}"}
+    f["single.best_times_base"] = computed(top.high_first / top.base_rate, "best single column PR-AUC / its base rate",
+                                           f["single.best"])
+    tl = RES / "tuning_log.csv"
+    f["tuning.tries"] = {"v": int(len(pd.read_csv(tl))), "src": f"{_rel(tl)}: number of rows"}
+
+    g = DOCS / "graph_manifest.json"
+    f["graph.nodes"] = from_json(g, "node_count")
+    f["graph.window_days"] = from_json(g, "window_days")
+    f["graph.edge_inputs"] = computed(len(from_json(g, "edge_features")["v"]), "number of edge inputs",
+                                      from_json(g, "edge_features"))
+    f["graph.node_inputs"] = computed(len(from_json(g, "node_inputs")["v"]), "number of node inputs",
+                                      from_json(g, "node_inputs"))
+    f["graph.seeds"] = from_json(g, "seeds.rows")
+    f["graph.seed_positives"] = from_json(g, "seeds.positives")
+    f["graph.all_checks_pass"] = from_json(g, "all_checks_pass")
+    for day in ("2022-09-03", "2022-09-04", "2022-09-05", "2022-09-06", "2022-09-07", "2022-09-08"):
+        f[f"graph.window_edges.{day}"] = from_json(g, f"real_checks.{day}.edges")
+    f["graph.train_edges"] = from_json(g, "parts.train.edges")
+
+    mem = RES / "gnn_memory_real.csv"
+    f["mem.main.amp"] = from_csv(mem, "peak_mib", setting="real-full-09-03-w3-h64-l2-amp")
+    f["mem.main.fp32"] = from_csv(mem, "peak_mib", setting="real-full-09-03-w3-h64-l2-fp32")
+    f["mem.sampled.amp"] = from_csv(mem, "peak_mib", setting="real-sampled-09-03-w3-h64-l2-amp-f25x25")
+    f["mem.oom"] = {"v": int((pd.read_csv(mem).status == "oom").sum()), "src": f"{_rel(mem)}: rows with status 'oom'"}
+    gm = DOCS / "gnn_memory.md"
+    f["mem.gpu_total"] = from_text(gm, r"The GPU has ([\d,]+) MiB", "'Real fit': the GPU size")
+    f["mem.fit_line"] = from_text(gm, r"Rows with a peak above about ([\d,]+) MiB", "'Real fit': the fit line")
+
+    plan = DOCS / "model_plan_v2.json"
+    f["plan.tries.gnn"] = from_json(plan, "validation_try_budget.gnn")
+    f["plan.tries.tree_v2"] = from_json(plan, "validation_try_budget.tree_v2")
+
+    vlog = (DOCS / "validation_use_log.md").read_text(encoding="utf-8")
+    f["log.validation_reads"] = {"v": len(re.findall(r"^\| \d+ \|", vlog, flags=re.M)),
+                                 "src": "docs/validation_use_log.md: numbered table rows"}
+    ulog = (DOCS / "test_unlock_log.md").read_text(encoding="utf-8")
+    f["log.test_unlocks"] = {"v": len(re.findall(r"^- ", ulog, flags=re.M)),
+                             "src": "docs/test_unlock_log.md: one '- ' line per unlock"}
+    return f
+
+
+def _tables() -> dict:
+    res = RES / "results.csv"
+    keep = ["run", "kind", "view", "pr_auc", "pr_auc_low", "pr_auc_high", "f1", "precision_100", "recall_100"]
+    views = "view in ['all', 'no hubs']"
+    return {
+        "floors": table(res, keep, f"kind in ['floor', 'diagnostic'] and {views}"),
+        "model": table(res, keep, f"run == '{TREE}' and {views}"),
+        "ablations": table(RES / "ablations.csv", ["ablation", "columns", "holdout_pr_auc_all", "validation_pr_auc",
+                                                   "validation_pr_auc_low", "validation_pr_auc_high"]),
+        "shuffled": table(RES / "day10_checks.csv", ["check", "pr_auc_all", "base_rate", "times_base"],
+                          "check.str.startswith('11 shuffled')"),
+        "calendar": table(RES / "day10_checks.csv", ["check", "score_day", "pr_auc_all"],
+                          "check.str.startswith('7a')"),
+        "tuning": table(RES / "tuning_log.csv", ["try", "num_leaves", "min_leaf", "rounds", "pr_auc",
+                                                 "pr_auc_low", "pr_auc_high"]),
+        "importance": table(RES / "importance.csv", ["column", "gain_share", "contrib_share_validation"],
+                            sort="gain_share", head=10),
+        "patterns": table(RES / "pattern_breakdown.csv", ["typology", "positives", "share_100", "share_1000"],
+                          "view == 'all'", sort="positives"),
+        "formats": table(RES / "format_breakdown.csv", ["payment_format", "positives", "share_100", "share_1000"],
+                         "view == 'all' and positives > 0", sort="positives"),
+        "single_features": table(RES / "feature_scores.csv", ["feature", "high_first", "base_rate"],
+                                 "view == 'all' and split == 'validation Sep 7-8'", sort="high_first", head=8),
+        "gnn_memory": table(RES / "gnn_memory_real.csv", ["setting", "mode", "graph", "edges", "hidden", "layers",
+                                                          "precision", "status", "peak_mib"]),
+    }
+
+
+def _curve() -> dict:
+    src = RES / "explainer_curve.csv"
+    t = pd.read_csv(src).sort_values(["view", "k"], kind="stable")
+    ks = sorted(int(k) for k in set(t.k))
+    views = {}
+    for view, d in t.groupby("view", sort=False):
+        if [int(k) for k in d.k] != ks:
+            raise ValueError(f"{view}: k values differ between views")
+        views[view] = {"positives": int(d.positives.iloc[0]),
+                       **{c: [_plain(v) for v in d[c]] for c in ("hits", "precision", "recall", "ceiling")}}
+    return {"src": _rel(src), "k": ks, "views": {v: views[v] for v in ("all", "no hubs", "new accounts")}}
+
+
+def _pr() -> dict:
+    src = RES / "explainer_pr.csv"
+    t = pd.read_csv(src)
+    return {"src": _rel(src), "rank": [int(x) for x in t["rank"]],
+            "precision": [_plain(x) for x in t.precision],
+            "recall": [_plain(x) for x in t.recall]}
+
+
+def _road() -> list:
+    path = DOCS / "TASKS.md"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    road, phase = [], None
+    for n, line in enumerate(lines, start=1):
+        m = re.match(r"- (Day (?:13|14-15|16|17b|17|18))(?: \([^)]*\))?: (.*)", line)
+        if m:
+            road.append({"id": m.group(1), "title": m.group(1), "text": m.group(2), "src": f"docs/TASKS.md line {n}"})
+            continue
+        m = re.match(r"## (Phase [456]): (.*)", line)
+        if m:
+            phase = {"id": m.group(1), "title": f"{m.group(1)}: {m.group(2)}", "text": "", "items": [],
+                     "src": f"docs/TASKS.md line {n}"}
+            road.append(phase)
+            continue
+        if phase is not None and line.startswith("Exit test:"):
+            phase["text"] = line
+        elif phase is not None and line.startswith("- "):
+            phase["items"].append(line[2:])
+        elif line.startswith("## "):
+            phase = None
+    return road
+
+
+def build() -> dict:
+    return {"built_by": "scripts/build_explainer.py", "facts": _facts(), "tables": _tables(),
+            "curve": _curve(), "pr": _pr(), "road": _road()}
+
+
+def render(data: dict) -> str:
+    body = json.dumps(data, ensure_ascii=False, indent=1, allow_nan=False)
+    return ("// Generated by scripts/build_explainer.py from committed docs/ files. Do not edit by hand.\n"
+            f"window.MW_DATA = {body};\n")
+
+
+def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    text = render(build())
+    if "--check" in argv:
+        same = OUT.exists() and OUT.read_text(encoding="utf-8") == text
+        print("data.js is current" if same else "data.js is STALE")
+        return 0 if same else 1
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {_rel(OUT)} ({len(text):,} characters)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
