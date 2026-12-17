@@ -80,7 +80,7 @@ No setting was chosen after that.
 - **Gain:** `max_usd_ach` (largest ACH transfer of the day) 61.9%, `new_partner_share` 11.1%, `ach_share` 5.3%, `median_gap_minutes` 4.7%.
 - **Per-row contributions** (TreeSHAP, every row, no sampling) are more spread out. On validation: `new_partner_share` 11.4%, `max_usd_ach` 10.1%, `ach_share` 7.2%, `median_gap_minutes` 5.5%, `max_usd_out` 5.5%. `cycles3_3d` is never used.
 - **Why ACH:** on TRAIN Sep 3-6, every one of the 1,048 listed laundering transfers is ACH, against 12.7% of all transfers. This is a habit of the simulator's listed patterns.
-- **Without the 5 ACH columns** (ablation G), validation PR-AUC falls to 0.2915 (0.2651-0.3181), wholly below the full model's range. It does not fall to the floor, partly because totals such as `out_count` and `usd_out` still include ACH transfers.
+- **Without the 5 ACH columns** (ablation G), validation PR-AUC falls to 0.2915 (0.2651-0.3181), wholly below the full model's range. It does not fall to the floor, partly because totals such as `out_count` and `usd_out` still include ACH transfers. On the TRAIN holdout (fit Sep 3-5, score Sep 6) the same ablation gives 0.0900 (new accounts 0.0643).
 
 ## Checks against leakage and memorisation (TRAIN-only unless stated)
 
