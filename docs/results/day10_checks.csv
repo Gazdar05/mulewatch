@@ -1,0 +1,18 @@
+check,columns,fit_days,score_day,rows,positives,base_rate,pr_auc_all,pr_auc_new,times_base,git_commit,uncommitted_code,fit_positives,rows_matched_pct,positives_matched,positives_matched_and_scored_above_0,best_round
+"11 shuffled labels, seed 1",40,Sep 3-5,Sep 6,224601,821,0.00365537,0.00406515,0.00382589,1.112,f961918,False,,,,,
+"11 shuffled labels, seed 2",40,Sep 3-5,Sep 6,224601,821,0.00365537,0.0026579,0.00233301,0.727,f961918,False,,,,,
+"11 shuffled labels, seed 3",40,Sep 3-5,Sep 6,224601,821,0.00365537,0.00427892,0.00409449,1.171,f961918,False,,,,,
+"11 shuffled labels, seed 4",40,Sep 3-5,Sep 6,224601,821,0.00365537,0.00356075,0.00276723,0.974,f961918,False,,,,,
+"11 shuffled labels, seed 5",40,Sep 3-5,Sep 6,224601,821,0.00365537,0.00257401,0.00230211,0.704,f961918,False,,,,,
+"7a calendar Sep 03 -> 04, all 40",40,Sep 03,Sep 04,147142,643,0.00436993,0.358881,0.312752,,f961918,False,635,,,,
+"7a calendar Sep 03 -> 04, Day 6 only",30,Sep 03,Sep 04,147142,643,0.00436993,0.363314,0.318131,,f961918,False,635,,,,
+"7a calendar Sep 03+04 -> 05, all 40",40,Sep 03+04,Sep 05,225025,701,0.00311521,0.107338,0.0805989,,f961918,False,1278,,,,
+"7a calendar Sep 03+04 -> 05, Day 6 only",30,Sep 03+04,Sep 05,225025,701,0.00311521,0.215577,0.159305,,f961918,False,1278,,,,
+"7a calendar Sep 03+04+05 -> 06, all 40",40,Sep 03+04+05,Sep 06,224601,821,0.00365537,0.34843,0.267289,,f961918,False,1979,,,,
+"7a calendar Sep 03+04+05 -> 06, Day 6 only",30,Sep 03+04+05,Sep 06,224601,821,0.00365537,0.0453347,0.0292086,,f961918,False,1979,,,,
+"7a calendar Sep 05 -> 06, all 40",40,Sep 05,Sep 06,224601,821,0.00365537,0.0242877,0.0206806,,f961918,False,701,,,,
+"7a calendar Sep 05 -> 06, Day 6 only",30,Sep 05,Sep 06,224601,821,0.00365537,0.0244064,0.0208404,,f961918,False,701,,,,
+12a without new-partner columns,38,Sep 3-5,Sep 6,224601,821,0.00365537,0.273841,0.19428,,f961918,False,,,,,
+12b without any look-back column,26,Sep 3-5,Sep 6,224601,821,0.00365537,0.326888,0.242889,,f961918,False,,,,,
+13a exact lookup (no model),40,Sep 3-5,Sep 6,224601,821,0.00365537,0.00365537,0.00304286,,f961918,False,,3.76,3,0,
+13b depth-3 tree,40,Sep 3-5,Sep 6,224601,821,0.00365537,0.270131,0.173272,,f961918,False,,,,,786
