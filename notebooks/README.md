@@ -9,4 +9,5 @@
 7. `notebooks/05_metrics_and_floor.ipynb` (Day 5: how we score, and the simple rules to beat) needs the database and the split files. It scores validation only.
 8. `notebooks/06_features.ipynb` (Day 6: the first features) needs the feature files: run `.venv/Scripts/python scripts/build_features.py` first.
 9. `notebooks/07_features.ipynb` (Day 7: speed, bursts and bank size) needs the same feature files, built by `scripts/build_features.py`. It builds a small made-up database in a temporary folder to show the code on a toy example.
-10. First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).
+10. `notebooks/08_network_shape.ipynb` (Day 8: fan-in, two-way partners, shared middles and cycles) needs the same feature files, built by `scripts/build_features.py`. It also builds a small made-up database in a temporary folder and checks the code against an independent count. It takes about 2.5 minutes to run.
+11. First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).
