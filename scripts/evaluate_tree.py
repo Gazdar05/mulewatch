@@ -5,7 +5,7 @@ Nothing here retrains the model for a better score. Run each step on its own:
   .venv/Scripts/python scripts/evaluate_tree.py calendar     TRAIN only: fit earlier days, score the next
   .venv/Scripts/python scripts/evaluate_tree.py holdout      TRAIN only: ablations 12a/12b, exact lookup, depth-3 tree
   .venv/Scripts/python scripts/evaluate_tree.py ach          ablation G without ACH columns (holdout and validation)
-  .venv/Scripts/python scripts/evaluate_tree.py importance   gain and per-row contributions (TRAIN, validation shown)
+  .venv/Scripts/python scripts/evaluate_tree.py importance --day 2022-09-03   (each of Sep 3-8), then without --day
   .venv/Scripts/python scripts/evaluate_tree.py breakdown    validation: pattern types, payment formats, budget curve
 There is deliberately no way to score the test or stress parts here.
 """
@@ -115,17 +115,34 @@ def step_ach(con) -> None:
     tt.step_ablations(con, "G")
 
 
-def step_importance(con) -> None:
+IMPORTANCE_DAYS = ("2022-09-03", "2022-09-04", "2022-09-05", "2022-09-06", "2022-09-07", "2022-09-08")
+
+
+def step_importance(con, day: str | None) -> None:
+    """Per-row contributions are slow (about 0.5 ms a row), so each day runs on its own and saves
+    its sums; without --day the saved days are combined. Every row is used: no sampling."""
     frozen()
     b = lgb.Booster(model_file=str(tt.MODEL_FILE))
-    rows = tt.train_rows(con)
-    _, val, _ = tt.validation_parts(con)
+    by_day = RES / "importance_by_day.csv"
+    if day:
+        part = "train" if day <= model.LEARN_END else "validation"
+        frame = tt.train_rows(con) if part == "train" else tt.validation_parts(con)[1]
+        frame = frame[frame["day"] == pd.Timestamp(day)]
+        contrib = b.predict(frame[F].to_numpy("float64"), pred_contrib=True)[:, :-1]  # last column is the bias
+        entry = pd.DataFrame({"day": day, "part": part, "rows": len(frame), "column": F,
+                              "sum_abs_contrib": np.abs(contrib).sum(axis=0)})
+        tt.write_csv(entry, by_day, ["day", "column"])
+        print(f"{day} ({part}): {len(frame):,} rows done")
+        return
+    t = pd.read_csv(by_day)
+    missing = set(IMPORTANCE_DAYS) - set(t["day"])
+    if missing:
+        raise SystemExit(f"run --day for {sorted(missing)} first")
     gain = pd.Series(b.feature_importance("gain"), index=F)
     out = pd.DataFrame({"column": F, "gain_share": (gain / gain.sum()).to_numpy()})
-    for name, frame in [("train", rows), ("validation", val)]:
-        contrib = b.predict(frame[F].to_numpy("float64"), pred_contrib=True)[:, :-1]  # last column is the bias
-        mean_abs = np.abs(contrib).mean(axis=0)
-        out[f"contrib_share_{name}"] = mean_abs / mean_abs.sum()
+    for part in ("train", "validation"):
+        s = t[t["part"] == part].groupby("column")["sum_abs_contrib"].sum().reindex(F)
+        out[f"contrib_share_{part}"] = (s / s.sum()).to_numpy()
     out = out.sort_values("gain_share", ascending=False).reset_index(drop=True)
     out.to_csv(RES / "importance.csv", index=False, float_format="%.6g", lineterminator="\n")
     print(out.head(12).to_string(index=False, float_format=lambda x: f"{100 * x:.1f}%"))
@@ -164,10 +181,11 @@ def step_breakdown(con) -> None:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("step", choices=["shuffle", "calendar", "holdout", "ach", "importance", "breakdown"])
+    p.add_argument("--day", help="importance: one day, such as 2022-09-03")
     a = p.parse_args(argv)
     con = db.connect(ROOT / "data" / "mulewatch.duckdb", read_only=True)
     {"shuffle": step_shuffle, "calendar": step_calendar, "holdout": step_holdout, "ach": step_ach,
-     "importance": step_importance, "breakdown": step_breakdown}[a.step](con)
+     "importance": lambda c: step_importance(c, a.day), "breakdown": step_breakdown}[a.step](con)
     return 0
 
 
