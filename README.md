@@ -2,7 +2,7 @@
 
 Graph-based money-mule detection on the IBM AMLworld (HI-Small) synthetic benchmark: a feature-based tree baseline, a graph neural network, and a guard-railed investigator assistant.
 
-Status: early build (data loaded and validated; labels, a temporal split, metrics, simple baseline rules and the first features are defined and tested; a first tree model is trained and scored on validation only, evaluated on a public synthetic benchmark). Results, limits and model cards will be added only after measurement.
+Status: early build (data loaded and validated; labels, a temporal split, metrics, simple baseline rules and the first features are defined and tested; a first tree model is trained, scored on validation only and described in docs/model_card.md, evaluated on a public synthetic benchmark). Results, limits and model cards will be added only after measurement.
 
 Evaluated on a public synthetic benchmark; no claim of real-bank performance.
 
