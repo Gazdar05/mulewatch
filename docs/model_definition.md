@@ -219,3 +219,47 @@ Approved by Zayyan: 1a, 2a, 3b, 4b, 5, 6a, 7a, 8, 9, 10, plus additions 11-16.
 **Reporting views (addition 15):** every budget and the curve rank by **raw score**. For the frozen model this gives the same order as the probabilities, which have 308,264 distinct values on validation and no ties at 1.0. Every result is shown with and without the 15 hubs, per day, and for new against known accounts.
 
 **Validation** is read only for reporting, and every read is listed in [docs/validation_use_log.md](validation_use_log.md).
+
+## Day 10 results (filled in after)
+
+All numbers are in [docs/results/day10_checks.csv](results/day10_checks.csv), [importance.csv](results/importance.csv), [pattern_breakdown.csv](results/pattern_breakdown.csv), [format_breakdown.csv](results/format_breakdown.csv) and [budget_curve.csv](results/budget_curve.csv). The plain-language summary is the [model card](model_card.md).
+
+- **11. Shuffled labels:**
+  - Sep 6 PR-AUC 0.0041, 0.0027, 0.0043, 0.0036 and 0.0026 for seeds 1-5, against a base rate of 0.0037. All are below the stop line of 0.0073.
+  - **No leak signal.**
+- **7a. Calendar:** the weekend guess is **not supported**.
+
+  | Fit on | Scored | All 40 columns | Day 6 columns only |
+  |---|---|---|---|
+  | Sep 3 | Sep 4 | 0.359 | 0.363 |
+  | Sep 3-4 | Sep 5 | 0.107 | 0.216 |
+  | Sep 3-5 | Sep 6 | 0.348 | 0.045 |
+  | Sep 5 alone | Sep 6 | 0.024 | 0.024 |
+
+  - Learning from one normal day (Sep 5) is the worst case.
+  - Diagnosis: that fit's scores explode. 11,005 Sep 6 rows have a raw score above 30, up to 2,401,281, and 355 of them are positive.
+  - Cause: some fits are numerically unstable with a weight of about 265 and no regularisation. Whether a fit explodes depends on its rows, which explains the disagreements better than the calendar.
+- **12. Novelty** (Sep 6, all / new):
+  - without the 2 new-partner columns: 0.274 / 0.194;
+  - without all 14 look-back columns (26 left): 0.327 / 0.243;
+  - full setting: 0.348 / 0.267.
+- **13. Simple references** (Sep 6):
+  - exact lookup: 0.0037, which is guessing; 3.76% of rows matched, 3 of them positive, none scored above 0;
+  - depth-3 tree: 0.270 (new 0.173; 786 rounds, stopped on Sep 6).
+- **4b. Without ACH columns:** holdout 0.090 / 0.064. Validation 0.2915 (0.2651-0.3181), new accounts without hubs 0.2225.
+- **3b. Importance:**
+  - gain: `max_usd_ach` 61.9%, `new_partner_share` 11.1%, `ach_share` 5.3%;
+  - mean |contribution| on validation: `new_partner_share` 11.4%, `max_usd_ach` 10.1%, `ach_share` 7.2%;
+  - `cycles3_3d` is never used.
+- **15.** Ranking by raw score gives exactly the probability order for the frozen model (0 ties at 1.0), and reproduces Day 9's 180 hits at 100 a day.
+- **14. Open item 5:** the number of rounds was not rescaled from the 3-day holdout to the 4-day fit. This is documented only; the frozen model does not change.
+- **6a. Open item 3:** the exploding scores are documented, not fixed. The calendar check shows they are a property of the learning setup, not only of the 63-leaf tries. A fix (for example L2 regularisation or a minimum leaf weight) would need a new approved plan and new validation tries.
+
+### What is frozen after Day 10
+
+| Item | Value |
+|---|---|
+| Model | `models/tree_day9.txt`, sha256 `389df7b19d875445fcf591473e04d7fa99475da90f83b72a2905f2ae3c7cf943` (docs/model_manifest.json, unchanged since Day 9) |
+| Columns | the 40 in `features.FEATURES`, unchanged (feature checksums unchanged) |
+| F1 cut-off | 0.9801 (on probabilities; raw-score ranking gives the same order) |
+| Split | checksum `671f1102e600301f`; test and stress locked, 0 unlock lines |
