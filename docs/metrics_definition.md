@@ -24,6 +24,10 @@ A "detector" that calls everyone innocent is right 99.64% of the time and catche
 
 **Ties.** Many accounts get the same score from a simple rule. Tied accounts share the last places on the list equally, so "16.6 hits" is an average over every fair way to break the tie. Ties are never broken by account number, because that number says which account appeared first.
 
+### New versus known accounts (added on Day 9)
+
+A model can learn to recognise accounts it has seen as positive before, almost like an account id. So `metrics.evaluate(..., known=...)` can also report: **new accounts** (every row of an account that was positive in the model's learning days is removed and the list refilled, with and without hubs), and the share found among the **known** and the **new** positives. Without `known`, the output is exactly the Day 5 output.
+
 ### How to read the ceiling
 
 Sep 7 has 769 positives. With 100 alerts, even a perfect detector finds only 100 of them: 13.0%. On Sep 8 it is 100 of 860: 11.6%. So a recall of 12% at 100 alerts would be close to perfect, not poor. While a day has more than 100 positives, "share of the best possible" is the same number as precision at 100.

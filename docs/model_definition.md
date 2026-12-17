@@ -110,3 +110,89 @@ From `scripts/train_tree.py holdout`. The table is saved in [docs/results/holdou
 - **What the holdout says about memorisation:** accounts already seen as positive add about 0.07-0.08 of PR-AUC on Sep 6. The model still scores 0.18-0.28 on accounts never positive before, about 60-90 times the Sep 6 guessing rate of 0.0030 for new accounts. So most of its strength is not recognising known accounts.
 - **Caution 1, optimism:** Sep 6 chose each setting's number of rounds and is also the day being scored, so these numbers are somewhat optimistic. They only compare settings with each other.
 - **Caution 2, the scale:** the best single feature scored about 0.025. A combined tree at about 0.3 is far higher. Day 10 must look at what the tree relies on (feature importance, per pattern) before anyone trusts it.
+
+## Validation tries (filled in after; rule P)
+
+From `scripts/train_tree.py tries`, saved in [docs/results/tuning_log.csv](results/tuning_log.csv). All four are fitted on Sep 3-6 without hubs (weight 264.65) and scored on Sep 7-8.
+
+| Try (leaves / min leaf) | Rounds | PR-AUC with hubs (95% range) | Without hubs | New accounts, no hubs | Recall at 100 a day |
+|---|---|---|---|---|---|
+| 15 / 200 | 922 | **0.3929** (0.3685-0.4154) | 0.3995 | 0.3116 | 11.05% |
+| 15 / 50 | 647 | 0.3646 (0.3371-0.3912) | 0.3707 | 0.2854 | 10.62% |
+| 63 / 200 | 1140 | 0.1446 (0.1307-0.1600) | 0.1470 | 0.1039 | 1.26% |
+| 63 / 50 | 151 | 0.2300 (0.2110-0.2482) | 0.2338 | 0.1759 | 0.25% |
+
+- **Rule P:** the best try is 15 / 200, and it is also the simplest, so it is picked.
+- **Why the 63-leaf tries are odd:**
+  - In the 63 / 50 try, 300 validation rows get an exploding score (raw score up to 15,436). Their probability rounds to exactly 1.0 and they tie at the top, but only 6 of the 300 are positive. They fill the top-100 list, which is why recall at 100 is tiny although the PR-AUC is 0.23.
+  - The likely cause is leaf values that blow up when leaves are many and the weight is large, because no regularisation was set; none was approved.
+  - The picked model is not affected: its largest raw score is 18.7, and no score reaches 1.0.
+  - Nothing was changed after seeing this, because that would be tuning on validation. It is open item 3 below.
+
+## The final model on validation, Sep 7-8 (filled in after)
+
+- **Final model:** leaves 15, min leaf 200, 922 rounds, fitted on Sep 3-6 without hubs (743,830 rows, 2,800 positives).
+- **Reproducibility:** two runs gave the same score checksum, `d65446dda0dcf5f5…`. The model file is in `models/tree_day9.txt` (gitignored), sha256 `389df7b19d875445…`. See [docs/model_manifest.json](model_manifest.json).
+- **Results:** saved in [docs/results/results.csv](results/results.csv) as run "tree 15/200 (all 40)".
+
+| View | Positives | PR-AUC (95% range) | F1 | Recall at 50 / 100 / 200 a day | Ceiling at 50 / 100 / 200 |
+|---|---|---|---|---|---|
+| All (headline) | 1,629 | **0.3929** (0.3685-0.4154) | 0.437 | 5.83% / 11.05% / 20.14% | 6.14% / 12.28% / 24.55% |
+| Sep 7 | 769 | 0.4201 | 0.466 | 6.11% / 11.83% / 21.98% | 6.50% / 13.00% / 26.01% |
+| Sep 8 | 860 | 0.3691 | 0.411 | 5.58% / 10.35% / 18.49% | 5.81% / 11.63% / 23.26% |
+| No hubs | 1,602 | 0.3995 (0.3713-0.4256) | 0.442 | 5.93% / 11.24% / 20.47% | 6.24% / 12.48% / 24.97% |
+| New accounts (with or without hubs; all 15 hubs are known) | 1,329 | 0.3116 (0.2855-0.3363) | 0.367 | 6.62% / 11.74% / 21.07% | 7.52% / 15.05% / 30.10% |
+
+| Group of positives | Positives | Found at 50 / 100 / 200 a day |
+|---|---|---|
+| Listed | 978 | 9.71% / 18.40% / 33.54% |
+| **Unlisted** | 651 | **0 / 0 / 0** |
+| Continuing (began before Sep 7) | 603 | 11.61% / 20.40% / 37.98% |
+| Other | 1,026 | 2.44% / 5.56% / 9.65% |
+| Known accounts (positive on Sep 3-6) | 300 | 13.33% / 21.67% / 44.67% |
+| New accounts | 1,329 | 4.14% / 8.65% / 14.60% |
+
+What this means:
+- **Against the Day 5 floor** (0.0270 with hubs, 0.0255 without), the tree is far above.
+  - With hubs, the lower end of its 95% range, 0.3685, is above 0.0389. Without hubs, the lower end, 0.3713, is above 0.0290. So it is "clearly better" by the Day 5 rule.
+  - This is measured on validation of a public synthetic benchmark, not on real bank data.
+- **The alert budget:**
+  - At 100 alerts a day, 180 of the 200 alerts are positive (precision 0.90), which is 90% of the ceiling.
+  - At 50 a day: 95 of 100 alerts, 95% of the ceiling. At 200 a day: 328 of 400 alerts, 82% of the ceiling.
+- **The F1 cut-off is 0.9801.** It flags 1,051 account-days and gives F1 0.437. Because it was chosen on these same days, this F1 is slightly flattering. The cut-off is now frozen for the test.
+- **Unlisted positives: none found at any budget.** The tree finds the listed, pattern-shaped laundering and none of the 651 unlisted positives. The pattern file lists 978 of the 1,629, so 40% of the positives are invisible to this model at these budgets.
+- **New against known:**
+  - Known accounts are found more often: 21.7% against 8.7% at 100 a day.
+  - On new accounts alone, PR-AUC is still 0.312. Memorisation adds to the score but does not explain it.
+- **The hubs** never enter the top lists: the hits are the same with and without them.
+
+## Ablations (filled in after)
+
+From `scripts/train_tree.py ablations`, saved in [docs/results/ablations.csv](results/ablations.csv). All use the same setting (15 / 200, 922 rounds) and no retuning. The holdout fits Sep 3-5 and scores Sep 6, TRAIN only; validation fits Sep 3-6 and scores Sep 7-8.
+
+| Run | Columns | Holdout PR-AUC: all / new | Validation PR-AUC (95% range) | Validation, new accounts, no hubs |
+|---|---|---|---|---|
+| A all 40 | 40 | 0.3484 / 0.2673 | 0.3929 (0.3685-0.4154) | 0.3116 |
+| B without Day 8 | 36 | 0.2017 / 0.1423 | 0.4200 (0.3959-0.4457) | 0.3434 |
+| C without `in_partners_3d` | 39 | 0.3627 / 0.2882 | 0.4022 (0.3762-0.4264) | 0.3280 |
+| D Day 6 only | 30 | 0.0453 / 0.0292 | 0.4166 (0.3896-0.4428) | 0.3441 |
+| E without Day 7 | 34 | 0.0744 / 0.0443 | 0.3556 (0.3292-0.3883) | 0.2763 |
+| F without money columns | 29 | 0.2589 / 0.1854 | 0.3246 (0.2985-0.3501) | 0.2402 |
+
+What each run answers, and what it says:
+- **Day 8 columns (B), `in_partners_3d` (C) and Days 7-8 together (D):** on validation, all 40 columns are *not* better than these smaller sets; the 95% ranges overlap. On the TRAIN holdout the order is the opposite: all 40 is far better than B or D.
+- **Day 7 columns (E):** removing them lowers the score on both, 0.356 against 0.393 on validation, but the ranges overlap.
+- **Money columns (F):** removing them lowers the validation score to 0.325. Its range (up to 0.3501) lies below A's range (from 0.3685). The drop also shows on new accounts (0.240 against 0.312), so these columns help beyond recognising known accounts.
+- **Why the two checks disagree (diagnosed in part):**
+  - B's holdout fit has 101 Sep 6 rows with an exploding score (raw score up to 538) tied at 1.0, and only 4 of them are positive. That pulls its holdout number down.
+  - D has no such rows, yet it is weak on the holdout at every number of rounds: Sep 6 PR-AUC 0.015 at round 25, 0.021 at 200, 0.045 at 922.
+  - **Hypothesis, not verified:** the calendar. The holdout learns from two low-volume days (Sep 3-4) and only one normal day (Sep 5). The validation fit learns from two normal days, and Sep 7-8 are the first days whose 2-day history is all normal days.
+- **Decision:** the Day 8 rule allows keep or drop decisions only on TRAIN evidence, and this TRAIN holdout is unstable. So **no column is kept or dropped on Day 9.** All 40 stay; Zayyan decides how to settle this.
+
+## Open items for Day 10 (Zayyan decides)
+
+1. **The jump in score.** The tree scores about 0.39 against about 0.025 for the best single feature on TRAIN. Before anyone trusts it, Day 10 should show what the tree relies on: feature importance, scores per pattern type, and per payment format.
+2. **Unlisted positives:** none are found. Say this plainly in the model card.
+3. **Exploding leaf values** when leaves are many, and probabilities that tie at exactly 1.0. Possible fixes, such as L2 regularisation or scoring with raw scores instead of probabilities, would be new choices and would need approval.
+4. **The TRAIN holdout disagrees with validation** on the ablations. How should keep or drop decisions be made now?
+5. **The number of rounds was not rescaled** from the 3-day holdout to the 4-day final fit; it was fixed this way before the run.
