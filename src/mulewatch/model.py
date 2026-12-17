@@ -82,11 +82,11 @@ def _matrix(rows: pd.DataFrame, columns: list[str]) -> np.ndarray:
 
 
 def fit(rows: pd.DataFrame, columns, num_leaves: int, min_leaf: int, rounds: int,
-        stop_rows: pd.DataFrame | None = None, stop_after: int = 100) -> lgb.Booster:
+        stop_rows: pd.DataFrame | None = None, stop_after: int = 100, max_depth: int = -1) -> lgb.Booster:
     """Fit one tree model. With stop_rows (later TRAIN days only), stop when they stop improving."""
     columns = check_columns(columns)
     _check_days(rows, "fitting rows")
-    params = BASE_PARAMS | {"num_leaves": num_leaves, "min_child_samples": min_leaf,
+    params = BASE_PARAMS | {"num_leaves": num_leaves, "min_child_samples": min_leaf, "max_depth": max_depth,
                             "scale_pos_weight": class_weight(rows)}
     data = lgb.Dataset(_matrix(rows, columns), label=rows["label"].to_numpy(), feature_name=columns,
                        free_raw_data=False)
@@ -100,11 +100,16 @@ def fit(rows: pd.DataFrame, columns, num_leaves: int, min_leaf: int, rounds: int
                      valid_sets=[check], callbacks=[lgb.early_stopping(stop_after, verbose=False)])
 
 
-def score(booster: lgb.Booster, rows: pd.DataFrame, columns) -> pd.DataFrame:
-    """node_id, day, score (higher = more suspicious), one row per account-day."""
+def score(booster: lgb.Booster, rows: pd.DataFrame, columns, raw: bool = False) -> pd.DataFrame:
+    """node_id, day, score (higher = more suspicious), one row per account-day.
+
+    raw=True gives the raw score (log-odds) instead of the probability: the same order, but very
+    high scores do not round to exactly 1.0 and tie (Day 9, open item 3).
+    """
     columns = check_columns(columns)
     best = booster.best_iteration or None
-    return rows[KEY].assign(score=booster.predict(_matrix(rows, columns), num_iteration=best)).reset_index(drop=True)
+    s = booster.predict(_matrix(rows, columns), num_iteration=best, raw_score=raw)
+    return rows[KEY].assign(score=s).reset_index(drop=True)
 
 
 def score_checksum(scores: pd.DataFrame) -> str:
@@ -151,3 +156,20 @@ def rule_p(tries: pd.DataFrame) -> tuple[int, int]:
         if t.loc[(n, m), "pr_auc"] >= best["pr_auc_low"]:
             return int(n), int(m)
     raise AssertionError("unreachable: the best try always qualifies")
+
+
+def shuffled_labels(rows: pd.DataFrame, seed: int) -> pd.DataFrame:
+    """A copy with the labels randomly reordered (same count of positives). A model fitted on it
+    can only score like guessing; if it scores better, information is leaking from somewhere."""
+    rng = np.random.default_rng(seed)
+    return rows.assign(label=rng.permutation(rows["label"].to_numpy()))
+
+
+def exact_lookup_scores(earlier: pd.DataFrame, later: pd.DataFrame, columns) -> np.ndarray:
+    """For each later row: the share of positives among earlier rows with exactly the same values
+    in `columns` (empty counts as a value), or 0 when no earlier row matches. A pure memory test."""
+    columns = check_columns(columns)
+    def keys(frame):
+        return pd.util.hash_pandas_object(frame[columns].astype("float64").fillna(-9e18), index=False).to_numpy()
+    rate = pd.Series(earlier["label"].to_numpy(), index=keys(earlier)).groupby(level=0).mean()
+    return pd.Series(keys(later)).map(rate).fillna(0.0).to_numpy()

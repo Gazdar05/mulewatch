@@ -234,3 +234,55 @@ def test_rule_p_keeps_the_best_when_nothing_simpler_is_close():
         {"num_leaves": 15, "min_leaf": 200, "pr_auc": 0.10, "pr_auc_low": 0.08},
         {"num_leaves": 63, "min_leaf": 50, "pr_auc": 0.30, "pr_auc_low": 0.27}])
     assert model.rule_p(tries) == (63, 50)
+
+
+# --- Day 10 additions ---
+
+def test_raw_scores_rank_exactly_like_probabilities():
+    rows = toy()
+    b = model.fit(rows, features.FEATURES, **SMALL)
+    p = model.score(b, rows, features.FEATURES)["score"]
+    r = model.score(b, rows, features.FEATURES, raw=True)["score"]
+    assert not np.allclose(p, r)  # different numbers ...
+    assert (p.rank(method="min") == r.rank(method="min")).all()  # ... same order
+
+
+def test_scores_ignore_reporting_tags_on_the_rows():
+    # typology, listed, payment format, hub tag: present on the rows or not, changed or not, same scores
+    rows = toy(accounts=30)
+    b = model.fit(toy(), features.FEATURES, **SMALL)
+    tagged = rows.assign(typology="CYCLE", listed=True, payment_format="ACH", is_hub=False)
+    changed = tagged.assign(typology="UNLISTED", listed=False, payment_format="Cheque", is_hub=True)
+    a, c = (model.score(b, t, features.FEATURES)["score"] for t in (tagged, changed))
+    pd.testing.assert_series_equal(a, c)
+    pd.testing.assert_series_equal(a, model.score(b, rows, features.FEATURES)["score"])
+
+
+def test_fit_can_limit_tree_depth():
+    b = model.fit(toy(), features.FEATURES, num_leaves=8, min_leaf=5, rounds=5, max_depth=3)
+    assert b.params["max_depth"] == 3
+    deepest = max(_depth(tree["tree_structure"]) for tree in b.dump_model()["tree_info"])
+    assert deepest <= 3
+
+
+def _depth(node):
+    if "leaf_index" in node:
+        return 0
+    return 1 + max(_depth(node["left_child"]), _depth(node["right_child"]))
+
+
+def test_shuffled_labels_keep_the_count_and_change_with_the_seed():
+    rows = toy()
+    a, b = model.shuffled_labels(rows, seed=1), model.shuffled_labels(rows, seed=2)
+    assert a["label"].sum() == rows["label"].sum() and len(a) == len(rows)
+    assert not a["label"].equals(rows["label"]) and not a["label"].equals(b["label"])
+    assert a["label"].equals(model.shuffled_labels(rows, seed=1)["label"])  # same seed, same shuffle
+    assert rows["label"].equals(toy()["label"])  # the input is not changed
+
+
+def test_exact_lookup_by_hand():
+    cols = ["usd_in", "out_count"]
+    earlier = pd.DataFrame({"usd_in": [1.0, 1.0, 2.0, np.nan], "out_count": [3, 3, 3, 1], "label": [1, 0, 1, 1]})
+    later = pd.DataFrame({"usd_in": [1.0, 2.0, 5.0, np.nan], "out_count": [3, 3, 3, 1]})
+    # (1,3) seen twice, once positive -> 0.5; (2,3) once, positive -> 1; (5,3) never -> 0; (empty,1) once, positive -> 1
+    assert model.exact_lookup_scores(earlier, later, cols).tolist() == [0.5, 1.0, 0.0, 1.0]
