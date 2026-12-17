@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuleWatch, explained: a guided tour for first-year data science students</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --ring: rgba(11,11,11,0.10);
+  --s0: #9a9a9a; --s1: #257de0; --s2: #f47230; --s3: #f18a59;
+  --good: #006c10; --warn: #8a5a00; --bad: #dc3c3d;
+  --goodbg: #e9f6ec; --warnbg: #fff6e0; --badbg: #fdecec; --toybg: #f3f0ff; --toyline: #6a4ce2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --ring: rgba(255,255,255,0.10);
+    --s0: #6f6f6f; --s1: #338ced; --s2: #e76624; --s3: #f18a59;
+    --good: #53c556; --warn: #fbb315; --bad: #eb6263;
+    --goodbg: #13261a; --warnbg: #2a2210; --badbg: #2c1515; --toybg: #1f1a33; --toyline: #9887ef;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header.top { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--ring); }
+#progress { height: 4px; background: var(--grid); }
+#progress span { display: block; height: 100%; width: 0; background: var(--s1); }
+.toprow { display: flex; align-items: center; gap: 12px; padding: 6px 16px; flex-wrap: wrap; }
+.toprow strong { font-size: 15px; white-space: nowrap; }
+#map { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ring); color: var(--ink2); text-decoration: none; }
+.chip.seen { color: var(--ink); }
+.chip.now { background: var(--s1); color: #fff; border-color: var(--s1); }
+main { max-width: 820px; margin: 0 auto; padding: 8px 18px 80px; }
+section { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 18px 24px; margin: 28px 0; scroll-margin-top: 90px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 26px 0 6px; }
+h2 { font-size: 24px; margin: 4px 0 10px; }
+h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); margin: 22px 0 6px; }
+.lede { color: var(--ink2); }
+.result { border-left: 4px solid var(--s1); padding: 4px 14px; margin: 10px 0; }
+.srcline { font-size: 13px; color: var(--ink2); margin-top: 8px; }
+.verdict { border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+.verdict b.tag { display: inline-block; margin-right: 6px; }
+.verdict.good { background: var(--goodbg); } .verdict.good b.tag { color: var(--good); }
+.verdict.mixed { background: var(--warnbg); } .verdict.mixed b.tag { color: var(--warn); }
+.verdict.bad { background: var(--badbg); } .verdict.bad b.tag { color: var(--bad); }
+aside[data-toy] { background: var(--toybg); border-left: 4px solid var(--toyline); padding: 8px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 15px; }
+aside[data-toy]::before { content: "MADE-UP EXAMPLE"; display: block; font-size: 11px; letter-spacing: .08em; color: var(--toyline); font-weight: 700; }
+.try { margin: 14px 0; padding: 12px; border: 1px dashed var(--axis); border-radius: 10px; }
+.try > .ttl { font-weight: 700; margin-bottom: 6px; }
+.try .toynote { font-size: 12px; color: var(--toyline); font-weight: 700; letter-spacing: .06em; }
+.fact { font-weight: 700; border-bottom: 1px dotted var(--ink2); cursor: help; }
+.fact:focus { outline: 2px solid var(--s1); outline-offset: 2px; }
+#sourcebar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: 92vw; background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+#sourcebar.show { opacity: 1; }
+svg { width: 100%; height: auto; display: block; font-family: inherit; }
+svg .lab { fill: var(--ink2); font-size: 12px; }
+svg .val, svg .endlab { fill: var(--ink); font-size: 12px; }
+svg .tick { fill: var(--ink2); font-size: 11px; }
+svg .reflabel { fill: var(--ink2); font-size: 11px; }
+svg .axis { stroke: var(--axis); }
+svg .grid { stroke: var(--grid); }
+svg .ref { stroke: var(--ink2); stroke-dasharray: 4 3; stroke-width: 1.5; }
+svg .ref.barline { stroke: var(--bad); }
+svg .bar { stroke: var(--surface); stroke-width: 2; }
+svg .s0, svg .bar.s0 { fill: var(--s0); } svg .s1, svg .bar.s1 { fill: var(--s1); } svg .s2, svg .bar.s2 { fill: var(--s2); } svg .s3, svg .bar.s3 { fill: var(--s3); }
+svg .whisk { stroke: var(--ink); stroke-width: 1.5; }
+svg .hit { fill: transparent; }
+svg .dot { fill: var(--s0); } svg .dot.pos { fill: var(--bad); stroke: var(--surface); stroke-width: 2; }
+svg .cell { fill: var(--grid); } svg .cell.learn { fill: var(--s1); } svg .cell.check { fill: var(--s2); }
+svg .celltext { fill: #fff; font-size: 12px; font-weight: 700; }
+svg .split { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 3; }
+svg .ln { fill: none; stroke-width: 2; } svg .s1l { stroke: var(--s1); } svg .s2l { stroke: var(--s2); } svg .ceil { stroke: var(--ink2); stroke-dasharray: 5 4; }
+svg .cross { stroke: var(--ink2); }
+svg .pt { stroke: var(--surface); stroke-width: 2; }
+svg .pt.mark { fill: var(--bad); } svg .pt.bad { fill: var(--bad); } svg .pt.out { fill: var(--grid); stroke: var(--axis); }
+svg .area { fill: var(--s1); opacity: .14; }
+svg .window { fill: var(--s1); opacity: .12; }
+svg .edge { stroke: var(--axis); stroke-width: 2; }
+svg .node { fill: var(--bad); stroke: var(--ink2); stroke-width: 1.5; }
+svg .nodetext { fill: var(--ink); font-size: 12px; font-weight: 700; }
+.tip { position: fixed; display: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ring); box-shadow: 0 4px 14px rgba(0,0,0,.15); padding: 6px 10px; border-radius: 6px; font-size: 13px; pointer-events: none; z-index: 30; max-width: 340px; }
+.tip-h { font-weight: 700; }
+.readout:empty { display: none; }
+.readout { background: var(--page); border-radius: 8px; padding: 8px 12px; margin-top: 8px; font-size: 15px; }
+.muted { color: var(--ink2); font-size: 14px; }
+.ok { color: var(--good); } .wrong { color: var(--bad); }
+.lab-pos { color: var(--bad); font-weight: 700; } .lab-neg { font-weight: 700; }
+li.bad { color: var(--bad); }
+button, select { font: inherit; font-size: 14px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); cursor: pointer; }
+button[aria-pressed="true"] { background: var(--s1); color: #fff; border-color: var(--s1); }
+button.primary { background: var(--ink); color: var(--surface); margin-top: 8px; }
+.btnrow, .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.slider { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.slider input[type=range] { flex: 1; min-width: 180px; }
+.check { display: block; margin: 6px 0; font-size: 15px; }
+.leaklist { display: flex; flex-direction: column; gap: 6px; }
+.leakopt { text-align: left; }
+.ranked { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.rk { font-size: 13px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--ring); }
+.rk.pos { border-color: var(--bad); color: var(--bad); font-weight: 700; }
+.rk.flag { background: var(--s1); color: #fff; }
+.rk.flag.pos { background: var(--bad); color: #fff; }
+.ftable { font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+.ft { padding: 2px 8px; border-radius: 4px; }
+.ft.today { background: var(--goodbg); } .ft.look-back { background: var(--toybg); } .ft.future { background: var(--badbg); text-decoration: line-through; } .ft.too-old { color: var(--ink2); }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 640px) { .row2 { grid-template-columns: 1fr; } }
+.tableview { margin-top: 8px; font-size: 14px; }
+.tableview table { border-collapse: collapse; width: 100%; }
+.tableview td, .tableview th { border-bottom: 1px solid var(--grid); padding: 3px 6px; text-align: left; }
+.tableview caption { text-align: left; color: var(--ink2); font-size: 13px; }
+.questions { border-top: 1px solid var(--grid); margin-top: 18px; padding-top: 6px; }
+.q, .mcq { margin: 12px 0; }
+.q textarea { width: 100%; font: inherit; font-size: 15px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); }
+.model { background: var(--goodbg); padding: 8px 12px; border-radius: 8px; margin-top: 6px; }
+.rate { margin-top: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mcq .opt { display: block; padding: 6px 10px; margin: 4px 0; border: 1px solid var(--axis); border-radius: 8px; cursor: pointer; }
+.mcq .opt.right { border-color: var(--good); background: var(--goodbg); }
+.mcq .opt.right::after { content: "  ✔ correct"; color: var(--good); font-weight: 700; }
+.mcq .opt.wrongpick { border-color: var(--bad); background: var(--badbg); }
+.mcq .opt.wrongpick::after { content: "  ✘ not this one"; color: var(--bad); font-weight: 700; }
+.why { font-size: 15px; }
+.road { display: flex; flex-wrap: wrap; gap: 6px; }
+.road .stop { border-radius: 999px; }
+.roadcard { margin-top: 10px; background: var(--page); padding: 10px 14px; border-radius: 8px; }
+.roadcard .item { margin: 4px 0; }
+.pipeline details { border: 1px solid var(--ring); border-radius: 8px; padding: 6px 12px; margin: 4px 0; }
+.pipeline summary { cursor: pointer; font-weight: 600; }
+.pipeline .done { color: var(--good); } .pipeline .next { color: var(--warn); }
+dl.glossary dt { font-weight: 700; margin-top: 6px; }
+dl.glossary dd { margin: 0 0 0 14px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div id="progress"><span></span></div>
+  <div class="toprow"><strong>MuleWatch, explained</strong><nav id="map" aria-label="Tour map"></nav></div>
+</header>
+<div id="sourcebar" role="status" aria-live="polite"></div>
+
+<main>
+<h1>MuleWatch, explained</h1>
+<p class="lede">A guided tour of a money-mule detector, for a first-year data science student. Every real number on this page is read from the project's own result files: hover over it (or tap it) to see exactly which file and row it came from. Boxes marked <em>made-up example</em> use invented numbers to show an idea.</p>
+
+<!-- ============================================================ 0 -->
+<section id="s0" data-short="0 Start">
+<h2>0. Start here: what is a money mule?</h2>
+<h3>The idea</h3>
+<p>Criminals who earn dirty money need to move it so that it looks clean. They often use <b>money mules</b>: ordinary-looking bank accounts that receive the money and quickly pass it on. A bank sees millions of transfers a day and cannot check them all by hand. MuleWatch asks: <b>can a computer point at the accounts most worth checking today?</b></p>
+<p>The project is a <em>pipeline</em>, not a one-off notebook: each step saves its output, has tests, and the next step reads it. The map at the top of the page follows the same order as this tour.</p>
+<aside data-toy>
+<p>Meet <b>Account M</b>. It will follow us through the whole tour. Most days, M pays a shop and receives a salary. But on day 3 it receives $4,950 from a stranger by ACH and sends $4,800 onwards 45 minutes later. On day 5 it receives two payments of about $3,000 from two more strangers and sends $5,900 on. That is the shape of a mule: money in from new partners, money out fast, in similar amounts.</p>
+</aside>
+<div class="result">
+<h3>Where the project stands</h3>
+<p>The first model (a tree) is built and <b>frozen</b>. The graph for the next model (a GNN) is built. The final exam data, the <em>test</em> days, has been opened <b data-f="log.test_unlocks" data-fmt="int"></b> times; the practice data, the <em>validation</em> days, has been read <b data-f="log.validation_reads" data-fmt="int"></b> times, each one logged with a reason.</p>
+</div>
+<div class="verdict good"><b class="tag">✔ Good:</b> a locked test means the final score cannot be quietly tuned to look good. Logging every look at validation makes the process checkable by anyone.</div>
+<div class="try">
+<div class="ttl">Try it: open each stage of the pipeline</div>
+<div class="pipeline">
+<details><summary><span class="done">✔</span> Data: count and check the raw transfers</summary>Load the synthetic transfers into a small database, re-count every row, check the column names. (Section 1)</details>
+<details><summary><span class="done">✔</span> Labels: decide what “positive” means</summary>One row per account per day; positive if it touched a laundering transfer that day. (Section 3)</details>
+<details><summary><span class="done">✔</span> Split by date: learn on the past, test on the future</summary>Saved once, with a checksum, and shared by every model. (Section 4)</details>
+<details><summary><span class="done">✔</span> Features: turn transfers into numbers per account-day</summary>Forty columns, each using only the past and today. (Section 7)</details>
+<details><summary><span class="done">✔</span> Tree model: LightGBM, frozen after a fixed plan</summary>Sections 8 to 13.</details>
+<details><summary><span class="done">✔</span> Graph: accounts as nodes, transfers as edges</summary>Section 14.</details>
+<details><summary><span class="next">…</span> GNN, fair test, service, investigator, demo</summary>The road ahead (Section 15).</details>
+</div>
+</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s0q1"><p class="qtext">In your own words, what makes Account M look like a mule rather than a normal customer?</p><div class="model">Money arrives from partners it has never dealt with, and almost the same amount leaves again very soon, often by the same payment type. A normal customer has steady partners (an employer, shops) and does not forward money in matching amounts.</div></div>
+<div class="q" data-id="s0q2"><p class="qtext">Why does the project keep the test days locked until the very end?</p><div class="model">If you look at the test while building the model, you start (even without meaning to) choosing settings that suit those days. Then the test score is no longer an honest estimate of how the model does on unseen data.</div></div>
+<div class="mcq" data-id="s0m" data-answer="b"><p class="qtext">What is MuleWatch trying to produce each day?</p>
+<div class="opt" data-opt="a">A yes/no verdict that a court can use</div>
+<div class="opt" data-opt="b">A ranked list of accounts most worth a human check today</div>
+<div class="opt" data-opt="c">A forecast of tomorrow's laundering amount</div>
+<p class="why">A score per account-day, used to rank. Humans investigate the top of the list; the model never decides guilt.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 1 -->
+<section id="s1" data-short="1 Data">
+<h2>1. The data: synthetic bank transfers</h2>
+<h3>The idea</h3>
+<p>Real bank data is private, so this project uses <b>IBM's AMLworld</b> benchmark (the “HI-Small” set): transfers produced by a simulator that also plants laundering patterns and marks each laundering transfer. Each row is one transfer: when, from which bank and account, to which bank and account, how much, in which currency, by which payment format (ACH, wire, cheque, cash, credit card, Bitcoin, reinvestment), and the laundering flag.</p>
+<div class="result">
+<p>All parts together hold <b data-f="split.all.transfers" data-fmt="int"></b> transfers. The training days alone hold <b data-f="split.train.transfers" data-fmt="int"></b>, of which <b data-f="split.train.laundering_transfers" data-fmt="int"></b> are flagged as laundering. The last part (“stress”) is tiny: <b data-f="split.stress.transfers" data-fmt="int"></b> transfers, <b data-f="split.stress.laundering_transfers" data-fmt="int"></b> of them laundering. After the main days the data holds almost only the ends of laundering attempts, so that part is kept apart and never mixed into the main score. Of its <b data-f="split.stress.positive_account_days" data-fmt="int"></b> positive account-days, <b data-f="split.stress.continuing_positive_account_days" data-fmt="int"></b> continue an attempt that began earlier.</p>
+</div>
+<div class="try"><div class="ttl">Try it: compare the four parts (hover a bar for all its counts)</div><div id="demo-parts"></div></div>
+<div class="verdict mixed"><b class="tag">⚠ Good and bad:</b> synthetic data is safe to share and every row has a correct label, which real banks rarely have. But the patterns are the simulator's. A result here says “works on a public synthetic benchmark”, never “works at a real bank”.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s1q1"><p class="qtext">Give one advantage and one danger of training on simulated transfers.</p><div class="model">Advantage: labels are complete and correct, and the data can be shared without harming anyone's privacy. Danger: the model may learn the simulator's habits (for example its favourite payment type for laundering), which a real criminal would not share.</div></div>
+<div class="q" data-id="s1q2"><p class="qtext">Why is the stress part kept out of the main score?</p><div class="model">It is almost all laundering, unlike any normal day. Mixing it in would make the positive share jump and the scores impossible to compare with the other days. It is reported only as how many of its positives the frozen model flags.</div></div>
+<div class="mcq" data-id="s1m" data-answer="c"><p class="qtext">The project re-counted every row after download. Why?</p>
+<div class="opt" data-opt="a">To make the files smaller</div>
+<div class="opt" data-opt="b">Because counting is a model</div>
+<div class="opt" data-opt="c">Because the paper's own table was slightly inconsistent, so nothing is assumed</div>
+<p class="why">The published summary did not quite add up, so the project checks the real files and states only what it measured.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="s2" data-short="2 Rare">
+<h2>2. Mules are rare: why accuracy lies</h2>
+<h3>The idea</h3>
+<p>When one class is tiny, a model can be “accurate” while being useless. If almost every account is innocent, a model that always answers “not a mule” is right almost every time and catches nobody.</p>
+<div class="result">
+<p>On the validation days there are <b data-f="split.validation.active_account_days" data-fmt="int"></b> active account-days and only <b data-f="split.validation.positive_account_days" data-fmt="int"></b> positives: a <b>base rate</b> of <b data-f="val.base_rate" data-fmt="pct2"></b>, about one in <b data-f="val.one_in" data-fmt="int"></b>. Always saying “not a mule” scores an accuracy of <b data-f="val.accuracy_say_no" data-fmt="pct2"></b>.</p>
+</div>
+<div class="try"><div class="ttl">Try it: one dot per account-day, one in that many is a mule. Compare two models.</div><div id="demo-rare"></div></div>
+<div class="verdict bad"><b class="tag">✘ Bad (for accuracy):</b> the number looks excellent while finding nothing. So this project never reports accuracy. It reports PR-AUC, F1 and precision and recall at a fixed number of alerts (Section 6).</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s2q1"><p class="qtext">What is a base rate, and why should you always know it before reading a score?</p><div class="model">The share of rows that are positive. It is what random guessing achieves on precision and on PR-AUC, so any score has to be compared with it. A PR-AUC that sounds small can be many times better than guessing when the base rate is tiny.</div></div>
+<div class="q" data-id="s2q2"><p class="qtext">Why might a common fix like copying the rare rows many times (oversampling) not be used by default here?</p><div class="model">Copies or invented rows can blur the time order and make the model look better than it is. The project instead gives each positive more weight during learning (a class weight), which changes nothing in the data.</div></div>
+<div class="mcq" data-id="s2m" data-answer="a"><p class="qtext">A model has very high accuracy on this data. What can you conclude?</p>
+<div class="opt" data-opt="a">Almost nothing: “always say no” already gets that</div>
+<div class="opt" data-opt="b">It finds most mules</div>
+<div class="opt" data-opt="c">It has few false alarms, so it is ready for a bank</div>
+<p class="why">With such a low base rate, accuracy is close to perfect for a model that finds nobody.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="s3" data-short="3 Labels">
+<h2>3. Labels: what counts as “a mule today”?</h2>
+<h3>The idea</h3>
+<p>The data marks <em>transfers</em>, but a bank investigates <em>accounts</em>. So the project builds one row per account per day it was active (an <b>account-day</b>). The row is positive if the account sent or received at least one laundering transfer that day: “detect today”. An account is identified by its bank and account number together. A few very busy accounts (the <b data-f="hubs.count" data-fmt="int"></b> <b>hubs</b>) are kept but tagged, so results are always shown with and without them.</p>
+<div class="result">
+<p>In the training days, <b data-f="split.train.positive_account_days" data-fmt="int"></b> account-days are positive, belonging to <b data-f="split.train.positive_accounts" data-fmt="int"></b> different accounts.</p>
+</div>
+<div class="try"><div class="ttl">Try it: click a day to see Account M's label <span class="toynote">MADE-UP EXAMPLE</span></div><div id="demo-labels"></div></div>
+<div class="verdict mixed"><b class="tag">⚠ A trade-off:</b> account-days match how a bank works (review accounts daily). But most published results on this dataset score single transfers, so the numbers here cannot be compared with theirs directly.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s3q1"><p class="qtext">Account M was a mule on day 3 but its day 4 label is 0. Is that a mistake?</p><div class="model">No. The label asks “did this account touch laundering today?”. On day 4 it did not. A sticky “ever a mule” label was considered and not chosen, because it would mark innocent days and blur what the model must find.</div></div>
+<div class="q" data-id="s3q2"><p class="qtext">Why use bank plus account number as the key, not the account number alone?</p><div class="model">Two different banks can have accounts with the same number. Using only the number would merge two unrelated customers into one row.</div></div>
+<div class="mcq" data-id="s3m" data-answer="b"><p class="qtext">An account had no transfers on day 4. What is its day 4 row?</p>
+<div class="opt" data-opt="a">A row labelled 0</div>
+<div class="opt" data-opt="b">There is no row: only active account-days are scored</div>
+<div class="opt" data-opt="c">A copy of its day 3 row</div>
+<p class="why">Only accounts active on a day get a row for that day.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="s4" data-short="4 Split">
+<h2>4. Split by date: learn on the past, check on the future</h2>
+<h3>The idea</h3>
+<p>To estimate how a model will do tomorrow, you must check it on days it has never seen, all <em>after</em> the days it learned from. A random shuffle mixes days, so the model learns from days after the ones it is checked on.</p>
+<div class="result">
+<p>Train: <b data-f="split.train.first_day" data-fmt="date"></b> to <b data-f="split.train.last_day" data-fmt="date"></b>. Validation (practice, used for choices): <b data-f="split.validation.first_day" data-fmt="date"></b> to <b data-f="split.validation.last_day" data-fmt="date"></b>. Test (the final exam, locked): <b data-f="split.test.first_day" data-fmt="date"></b> to <b data-f="split.test.last_day" data-fmt="date"></b>. Stress: <b data-f="split.stress.first_day" data-fmt="date"></b> to <b data-f="split.stress.last_day" data-fmt="date"></b>.</p>
+<p>The model learns only from <b data-f="features.first_learn_day" data-fmt="date"></b> onwards, because each row looks back two days; the first two days serve as history. That gives <b data-f="model.learning_rows" data-fmt="int"></b> learning rows with <b data-f="model.learning_positives" data-fmt="int"></b> positives (hubs left out). Laundering attempts can cross a cut: <b data-f="split.validation.continuing_positive_account_days" data-fmt="int"></b> validation positives continue an attempt that started earlier, and they are reported separately.</p>
+</div>
+<div class="try"><div class="ttl">Try it: twenty rows, split two ways <span class="toynote">MADE-UP EXAMPLE</span></div><div id="demo-split"></div></div>
+<div class="verdict good"><b class="tag">✔ Good:</b> whole days, cut at midnight, saved once with a checksum. Every model (tree and GNN) uses exactly the same saved rows, so comparisons are fair.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s4q1"><p class="qtext">Why do the first two days not count as learning rows?</p><div class="model">Several inputs look back two days. On the first two days that history is incomplete, so their rows would be different in kind. They are still used as history for later days.</div></div>
+<div class="q" data-id="s4q2"><p class="qtext">What is the difference between validation and test?</p><div class="model">Validation is used to make choices (settings, cut-off). Because choices were tuned on it, its score is a little optimistic. The test is used once, at the end, after every choice is frozen, so it gives the honest estimate.</div></div>
+<div class="mcq" data-id="s4m" data-answer="a"><p class="qtext">Why is shuffling rows before splitting a problem here?</p>
+<div class="opt" data-opt="a">The model can learn from days after the ones it is checked on</div>
+<div class="opt" data-opt="b">Shuffling deletes rows</div>
+<div class="opt" data-opt="c">Shuffling changes the labels</div>
+<p class="why">Time order matters: a bank only ever has the past when it scores today.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="s5" data-short="5 Leaks">
+<h2>5. Leakage: when the answer sneaks into the inputs</h2>
+<h3>The idea</h3>
+<p><b>Leakage</b> means an input contains information that would not be known at the moment of scoring, such as the future or the label itself. Leaky models look brilliant in testing and fail in real use. This project treats it as the most important risk and writes tests that plant leaks on purpose to prove they would be caught.</p>
+<div class="result">
+<p>Test days opened: <b data-f="log.test_unlocks" data-fmt="int"></b> times. The graph builder deletes every transfer after the scored day and checks that nothing changes; all its checks pass: <b data-f="graph.all_checks_pass" data-fmt="yesno"></b>. A further check (Section 13) trains on shuffled labels and gets about the same as guessing, which is what you see when there is no leak.</p>
+</div>
+<div class="try"><div class="ttl">Try it: spot the leaks <span class="toynote">MADE-UP EXAMPLE</span></div><div id="demo-leak"></div></div>
+<div class="verdict good"><b class="tag">✔ Good:</b> leak checks are automatic tests, not a promise. A planted bug in each place (the time filter, the inputs, the scaling) makes a test fail.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s5q1"><p class="qtext">Why must scaling (for example, the average used to standardise a column) be learned on training rows only?</p><div class="model">An average over all rows includes validation and test days. The model would then carry a little knowledge of the future. Learned steps are fitted on training rows only, then applied unchanged to later days.</div></div>
+<div class="q" data-id="s5q2"><p class="qtext">What does a “planted bug” test prove that a normal test does not?</p><div class="model">It proves the test can fail. You break the code on purpose (for example let in a transfer from after midnight) and check that the test catches it. A test that never fails might be checking nothing.</div></div>
+<div class="mcq" data-id="s5m" data-answer="c"><p class="qtext">Which input is a leak when scoring day 3?</p>
+<div class="opt" data-opt="a">Number of partners on days 1 to 3</div>
+<div class="opt" data-opt="b">The bank's size counted on days 1 to 2</div>
+<div class="opt" data-opt="c">Whether a partner is labelled a mule</div>
+<p class="why">Any label is the answer. Using neighbours' labels as inputs lets the answer in.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="s6" data-short="6 Metrics">
+<h2>6. Measuring: precision, recall, PR-AUC, alert budgets</h2>
+<h3>The idea</h3>
+<dl class="glossary">
+<dt>Precision</dt><dd>Of the accounts we flag, the share that are mules. Low precision wastes investigators' time.</dd>
+<dt>Recall</dt><dd>Of all mules, the share we flag. Low recall lets mules through.</dd>
+<dt>F1</dt><dd>One number that is high only when precision and recall are both high, at one chosen cut-off.</dd>
+<dt>PR-AUC</dt><dd>Precision averaged over every recall level, as you walk down the ranked list. It scores the whole ranking, not one cut-off. Random guessing gets the base rate.</dd>
+<dt>Alert budget</dt><dd>A bank can check only so many accounts a day. So: how many mules are in the top 100 a day?</dd>
+<dt>95 percent range</dt><dd>The score recomputed on many resampled sets of accounts. If two ranges do not overlap, the difference is unlikely to be luck.</dd>
+</dl>
+<div class="try"><div class="ttl">Try it: move the cut-off down a ranked list <span class="toynote">MADE-UP EXAMPLE</span></div><div id="demo-cutoff"></div></div>
+<div class="result">
+<h3>The real floors, and the bar</h3>
+<p>Before any model, simple rules set a <b>floor</b>: for example “rank by how many partners the account had today”. The best rule scored <b data-f="floor.counterparties.all" data-fmt="dec4"></b> overall. The project then fixed a <b>bar</b> for any model: at least <b data-f="bar.all" data-fmt="dec4"></b> overall and <b data-f="bar.no_hubs" data-fmt="dec4"></b> without hubs, and only “clearly” beaten if outside the rules' ranges.</p>
+<div class="try"><div class="ttl">Try it: rules against the tree (the whiskers are the 95 percent ranges)</div><div id="demo-floors" data-table="floors"></div></div>
+</div>
+<div class="verdict good"><b class="tag">✔ Good:</b> the bar was written down before the model was trained, so it could not be moved to suit the result.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s6q1"><p class="qtext">An investigator team can check 100 accounts a day. Why is “precision at 100 a day” more useful to them than PR-AUC?</p><div class="model">It answers their real question: of the 100 we will open today, how many are mules? PR-AUC averages over the whole list, including places they will never reach.</div></div>
+<div class="q" data-id="s6q2"><p class="qtext">Why report every number both with and without the hubs?</p><div class="model">Hubs are very busy accounts that are often positive. A model can score well just by ranking hubs first. Showing both views reveals whether the model finds ordinary mules too.</div></div>
+<div class="mcq" data-id="s6m" data-answer="b"><p class="qtext">What PR-AUC does random guessing get?</p>
+<div class="opt" data-opt="a">One half</div>
+<div class="opt" data-opt="b">The base rate (the share of positives)</div>
+<div class="opt" data-opt="c">Zero</div>
+<p class="why">Random flags are positive at the base rate, whatever the cut-off.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="s7" data-short="7 Features">
+<h2>7. Features: turning transfers into numbers</h2>
+<h3>The idea</h3>
+<p>A tree model needs one row of numbers per account-day. The project built <b data-f="features.count" data-fmt="int"></b> approved columns, each using only today and the two days before: how many transfers and partners, payment types, the largest amounts in US dollars (converted with rates learned on training days), how many partners are new, short bursts of activity, and the <em>best match</em>: money received, then a similar amount sent on soon after.</p>
+<div class="try"><div class="ttl">Try it: build Account M's features for a day <span class="toynote">MADE-UP EXAMPLE</span></div><div id="demo-features"></div></div>
+<div class="result">
+<h3>Real: how good is a single column alone?</h3>
+<p>Ranking validation account-days by one column at a time, the best single column is <b data-f="single.best_name"></b> with PR-AUC <b data-f="single.best" data-fmt="dec4"></b>, which is <b data-f="single.best_times_base" data-fmt="x1"></b> guessing. The chart shows the eight best columns against guessing.</p>
+<div id="demo-single" data-table="single_features"></div>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Weak alone:</b> even the best single column is far below the bar a model must clear, and far below the tree in Section 9. The patterns live in <em>combinations</em> (large ACH amount <em>and</em> new partners <em>and</em> a fast match), which is what a model is for.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s7q1"><p class="qtext">Why convert all amounts to US dollars, and why with rates learned on training days only?</p><div class="model">Amounts in different currencies are not comparable. The rates are learned from the data, so they are fitted on training days only and then frozen, to avoid using later days.</div></div>
+<div class="q" data-id="s7q2"><p class="qtext">Why is “hour of day” left out, even though it might help?</p><div class="model">The data's time zone is not verified, so an hour could mean different things for different banks. A column whose meaning is unclear is left out rather than trusted.</div></div>
+<div class="mcq" data-id="s7m" data-answer="a"><p class="qtext">An empty value (no ACH transfer today) is stored how?</p>
+<div class="opt" data-opt="a">As empty, never as zero</div>
+<div class="opt" data-opt="b">As zero</div>
+<div class="opt" data-opt="c">As the column's average</div>
+<p class="why">“No ACH transfer” is different from “an ACH transfer of zero dollars”. The tree handles empty values itself.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="s8" data-short="8 Tree">
+<h2>8. The tree model: many small trees, frozen by a plan</h2>
+<h3>The idea</h3>
+<p>A <b>decision tree</b> asks a series of yes/no questions (“largest ACH amount above X?”) and gives each final group, a <b>leaf</b>, a score. <b>Gradient boosting</b> (here LightGBM) adds hundreds of small trees, each one correcting the mistakes of those before. Because mules are rare, each positive row counts more during learning (the <b>class weight</b>).</p>
+<div class="try"><div class="ttl">Try it: place two splits and watch the leaves <span class="toynote">MADE-UP EXAMPLE</span></div><div id="demo-tree"></div></div>
+<div class="result">
+<h3>Real: the frozen settings</h3>
+<p>Settings were written in a plan <em>before</em> looking at validation, then <b data-f="tuning.tries" data-fmt="int"></b> tries were scored on validation. A fixed rule picked the simplest try whose score sat inside the best try's 95 percent range: <b data-f="model.num_leaves" data-fmt="int"></b> leaves per tree, at least <b data-f="model.min_leaf" data-fmt="int"></b> rows per leaf, <b data-f="model.rounds" data-fmt="int"></b> trees, a class weight of <b data-f="model.class_weight" data-fmt="dec1"></b>, and <b data-f="model.columns" data-fmt="int"></b> columns.</p>
+<div id="demo-tuning" data-table="tuning"></div>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Good process, one caution:</b> the plan and the rule stop cherry-picking. But the choice was made on validation, so validation scores are slightly optimistic. Only the locked test can say how much.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s8q1"><p class="qtext">Why require at least a minimum number of rows in every leaf?</p><div class="model">A leaf with very few rows can memorise a handful of accounts. A minimum forces each rule to hold for many rows, which generalises better.</div></div>
+<div class="q" data-id="s8q2"><p class="qtext">Why pick the <em>simplest</em> try inside the best try's range instead of simply the best?</p><div class="model">Differences inside the range may be luck. When scores are statistically tied, a simpler model is less likely to have fitted noise.</div></div>
+<div class="mcq" data-id="s8m" data-answer="c"><p class="qtext">What does the class weight do?</p>
+<div class="opt" data-opt="a">Deletes most negative rows</div>
+<div class="opt" data-opt="b">Creates new fake positive rows</div>
+<div class="opt" data-opt="c">Makes each positive row count more during learning</div>
+<p class="why">It changes how much each mistake costs, without changing the data.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="s9" data-short="9 Score">
+<h2>9. The score: how well does the tree rank?</h2>
+<h3>The idea</h3>
+<p>We now read the tree's PR-AUC on validation, compare it with the bar and with guessing, and look at it in several views (with and without hubs, new accounts only, each day).</p>
+<div class="result">
+<p>PR-AUC <b data-f="tree.pr_auc.all" data-fmt="dec4"></b> (95 percent range <b data-f="tree.pr_auc_low.all" data-fmt="dec4"></b> to <b data-f="tree.pr_auc_high.all" data-fmt="dec4"></b>); without hubs <b data-f="tree.pr_auc.no_hubs" data-fmt="dec4"></b>. That is <b data-f="tree.times_bar" data-fmt="x1"></b> the bar and <b data-f="tree.times_base" data-fmt="x0"></b> guessing. On accounts never positive before (new accounts) it is lower: <b data-f="tree.pr_auc.new" data-fmt="dec4"></b>. Minority F1 at the frozen cut-off: <b data-f="tree.f1.all" data-fmt="dec3"></b>.</p>
+</div>
+<div class="try"><div class="ttl">Try it: hover each view</div><div id="demo-views"></div></div>
+<div class="verdict mixed"><b class="tag">⚠ Strong, but not final:</b> far above the bar, with ranges that do not overlap. But this is validation only (the test is still locked), on synthetic data, and much weaker on new accounts and unlisted patterns.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s9q1"><p class="qtext">Why is the score on new accounts the most important view for a real bank?</p><div class="model">A bank already watches accounts it has caught before. The value of a model is finding mules it did not know about. A model that mainly re-finds known accounts is less useful than its overall score suggests.</div></div>
+<div class="q" data-id="s9q2"><p class="qtext">What would make you trust this score more?</p><div class="model">The same result on the locked test days, a similar score from a second, different model on the same split, and a check that it does not depend on one simulator habit.</div></div>
+<div class="mcq" data-id="s9m" data-answer="b"><p class="qtext">The range for the tree does not overlap the range for the best rule. What does that suggest?</p>
+<div class="opt" data-opt="a">The tree is ready for a real bank</div>
+<div class="opt" data-opt="b">The gap is unlikely to be luck on these accounts</div>
+<div class="opt" data-opt="c">The test score will be identical</div>
+<p class="why">Non-overlapping ranges show a clear difference on this data; they say nothing about real banks or future days.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="s10" data-short="10 Budget">
+<h2>10. Alert budgets: what the investigators would see</h2>
+<h3>The idea</h3>
+<p>Choose how many accounts to flag per day. With few alerts, precision is high but recall is capped: you cannot find more mules than you have alerts. The dashed line is the <b>best possible recall</b> for that many alerts.</p>
+<div class="try"><div class="ttl">Try it: slide the alert budget, switch the view, or hover the chart</div><div id="demo-budget"></div></div>
+<div class="result">
+<p>At 100 alerts a day: precision <b data-f="tree.precision_100.all" data-fmt="pct1"></b>, recall <b data-f="tree.recall_100.all" data-fmt="pct1"></b>, while the best possible recall is <b data-f="tree.ceiling_100.all" data-fmt="pct1"></b>. So the tree reaches <b data-f="tree.share_of_ceiling_100" data-fmt="pct0"></b> of what is possible at that budget.</p>
+</div>
+<div class="verdict good"><b class="tag">✔ Good at the top of the list:</b> almost every one of the first alerts is a mule. Low recall at small budgets is a limit of the budget, not of the model. Further down the list, precision falls.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s10q1"><p class="qtext">Why can recall at 100 alerts a day never be high on these days?</p><div class="model">Two validation days with 100 alerts each make far fewer alerts than there are positive account-days. Even a perfect model can only find as many mules as it has alerts.</div></div>
+<div class="q" data-id="s10q2"><p class="qtext">Switch to “new accounts only”. What changes, and why does it matter?</p><div class="model">Precision drops: some of the top alerts in the full view are accounts that were positive before, so the top of the new-accounts list holds fewer mules. Recall barely moves, because there are also fewer new positives to find, so compare precision and the share of the best possible recall. New mules are harder, and they are what a bank most wants.</div></div>
+<div class="mcq" data-id="s10m" data-answer="a"><p class="qtext">What happens to precision as you raise the alert budget?</p>
+<div class="opt" data-opt="a">It tends to fall, because lower-ranked accounts are less likely to be mules</div>
+<div class="opt" data-opt="b">It always rises</div>
+<div class="opt" data-opt="c">It stays the same</div>
+<p class="why">A good ranking puts the surest cases first, so each extra alert is on average less likely to be a mule.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section id="s11" data-short="11 PR">
+<h2>11. The precision-recall curve</h2>
+<h3>The idea</h3>
+<p>Walk down the ranked list one group at a time. At every step, plot how many of the flagged are mules (precision) against how many mules have been found (recall). The shaded area under that curve is the PR-AUC. The dashed line is guessing.</p>
+<div class="try"><div class="ttl">Try it: hover the curve</div><div id="demo-pr"></div></div>
+<div class="result">
+<p>The area is the tree's PR-AUC, <b data-f="tree.pr_auc.all" data-fmt="dec4"></b>. The red dot marks the frozen F1 cut-off (a score of <b data-f="model.f1_cutoff" data-fmt="dec4"></b>), which flags <b data-f="tree.flagged_at_cutoff.all" data-fmt="int"></b> account-days on the two days.</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ A steep curve:</b> precision is very high for the first mules and then drops fast. The tree is confident about one kind of mule and unsure about the rest (Section 12 shows which).</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s11q1"><p class="qtext">Why was the F1 cut-off chosen on validation and then frozen?</p><div class="model">The cut-off is a choice, so it must not be made on the test. Choosing it on validation and freezing it means the test measures the exact rule a bank would use.</div></div>
+<div class="q" data-id="s11q2"><p class="qtext">Two models have the same PR-AUC but different curve shapes. When would you prefer the steeper start?</p><div class="model">When the alert budget is small: a steep start means the first alerts are almost all mules, which is what a small team can act on.</div></div>
+<div class="mcq" data-id="s11m" data-answer="b"><p class="qtext">Where does a random ranking's curve sit?</p>
+<div class="opt" data-opt="a">At the top of the chart</div>
+<div class="opt" data-opt="b">Flat, at the base rate</div>
+<div class="opt" data-opt="c">On the diagonal</div>
+<p class="why">The diagonal belongs to a different chart (the ROC curve). On a PR curve, random precision equals the base rate at every recall.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="s12" data-short="12 Relies">
+<h2>12. What does the tree rely on?</h2>
+<h3>The idea</h3>
+<p><b>Importance</b> shows which columns the tree used most. A breakdown by laundering pattern and payment format shows <em>which</em> mules it finds. Together they reveal whether a model learned a general idea or one narrow habit.</p>
+<div class="result">
+<p>One column, the largest ACH amount, carries <b data-f="imp.ach.gain" data-fmt="pct0"></b> of the tree's gain. Positive account-days with an ACH laundering transfer make up <b data-f="format.ach.share_of_positives" data-fmt="pct0"></b> of validation positives. Removing all ACH columns drops PR-AUC to <b data-f="abl.G.validation_pr_auc" data-fmt="dec4"></b>. The <b data-f="pattern.unlisted.positives" data-fmt="int"></b> positives that belong to no named pattern have <b data-f="pattern.unlisted.share_100" data-fmt="pct0"></b> found at 100 alerts a day, and only <b data-f="pattern.unlisted.share_5000" data-fmt="pct0"></b> at the largest budget in the breakdown.</p>
+<div class="try"><div class="ttl">Try it: the ten most used columns</div><div id="demo-importance" data-table="importance"></div></div>
+<div class="try"><div class="ttl">Try it: which mules are found? (number of positives in brackets)</div><div id="demo-patterns" data-table="patterns"></div></div>
+</div>
+<div class="verdict bad"><b class="tag">✘ A real weakness:</b> the tree leans on ACH amounts, which may be a habit of the simulator. Mules paid by cheque, cash, card or Bitcoin are missed at small budgets, and so are unlisted patterns. This is exactly what the graph model must be checked against.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s12q1"><p class="qtext">Why is it dangerous when one column carries most of a model's decisions?</p><div class="model">If that column reflects a quirk of the data (here, perhaps the simulator's preference for ACH), the model breaks as soon as criminals or data change. It also hides weaknesses on everything else.</div></div>
+<div class="q" data-id="s12q2"><p class="qtext">Why are pattern names used only for reporting and never as inputs?</p><div class="model">They are part of the answer: the simulator attaches them to laundering transfers. As inputs they would leak the label.</div></div>
+<div class="mcq" data-id="s12m" data-answer="c"><p class="qtext">Which mules does the tree mostly miss at 100 alerts a day?</p>
+<div class="opt" data-opt="a">ACH mules</div>
+<div class="opt" data-opt="b">Hubs</div>
+<div class="opt" data-opt="c">Non-ACH and unlisted-pattern mules</div>
+<p class="why">See the breakdown: several formats and the unlisted group are close to zero at small budgets.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section id="s13" data-short="13 Checks">
+<h2>13. Sanity checks and an honest surprise</h2>
+<h3>The idea</h3>
+<p>Good practice is to try to break your own result. Three checks: (1) <b>shuffle the labels</b> and retrain; with no real signal the score should fall to guessing; (2) <b>exact lookup</b>: just remember which accounts were positive before; (3) <b>a tiny tree</b> with depth three. Then <b>ablations</b>: remove groups of columns and see what happens.</p>
+<div class="result">
+<p>Shuffled labels, <b data-f="check.shuffled.seeds" data-fmt="int"></b> different shuffles: between <b data-f="check.shuffled.min_times_base" data-fmt="x2"></b> and <b data-f="check.shuffled.max_times_base" data-fmt="x2"></b> guessing. Exact lookup: <b data-f="check.lookup.pr_auc" data-fmt="dec4"></b>, about guessing (base rate <b data-f="check.holdout.base_rate" data-fmt="dec4"></b>). A depth-three tree already reaches <b data-f="check.depth3.pr_auc" data-fmt="dec4"></b> on the same check day.</p>
+<div class="try"><div class="ttl">Try it: shuffled labels (hover a bar)</div><div id="demo-shuffled" data-table="shuffled"></div></div>
+<h3>The surprise</h3>
+<p>Two smaller column sets scored <em>higher</em> on validation than the full forty: without the network-shape columns <b data-f="abl.B.validation_pr_auc" data-fmt="dec4"></b>, and the first thirty columns only <b data-f="abl.D.validation_pr_auc" data-fmt="dec4"></b>, against <b data-f="abl.A.validation_pr_auc" data-fmt="dec4"></b> for all forty. But on the TRAIN holdout (learn on the first three learning days, check on the fourth) they were <em>much lower</em>: <b data-f="abl.B.holdout_pr_auc_all" data-fmt="dec4"></b> and <b data-f="abl.D.holdout_pr_auc_all" data-fmt="dec4"></b> against <b data-f="abl.A.holdout_pr_auc_all" data-fmt="dec4"></b>. The two kinds of evidence disagree, so <b>no column was dropped</b>.</p>
+<div class="try"><div class="ttl">Try it: click a dot (A is all forty columns)</div><div id="demo-ablation" data-table="ablations"></div></div>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Honest, not settled:</b> the shuffle and lookup checks show no sign of label leakage in the fit and score path. But the holdout and validation disagree about which columns help, so the scores move a lot from one set of days to another. A more regularised tree (tree v2) is planned with its own fixed budget of tries.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s13q1"><p class="qtext">Why does a shuffled-label score near guessing suggest there is no leak?</p><div class="model">Shuffling breaks the link between inputs and labels. If the model still scored well, the inputs themselves would have to carry the labels, which is a leak. Near-guessing means the signal comes from the real link.</div></div>
+<div class="q" data-id="s13q2"><p class="qtext">Validation says “drop these columns”, the TRAIN holdout says “keep them”. Why not just follow validation?</p><div class="model">Following validation alone would tune choices to two particular days and make validation even more optimistic. When independent evidence disagrees, the honest choice is to keep the plan and report the disagreement.</div></div>
+<div class="mcq" data-id="s13m" data-answer="a"><p class="qtext">The exact-lookup rule scores about guessing. What does that tell you?</p>
+<div class="opt" data-opt="a">The tree is not just remembering which accounts were positive before</div>
+<div class="opt" data-opt="b">The tree is broken</div>
+<div class="opt" data-opt="c">Old positives are always positive again</div>
+<p class="why">Simple memory of past positives does not work on the check day, so the tree's score must come from patterns in the transfers.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 14 -->
+<section id="s14" data-short="14 Graph">
+<h2>14. The graph: accounts as nodes, transfers as edges</h2>
+<h3>The idea</h3>
+<p>The tree sees each account alone. But mules come in chains and rings. A <b>graph</b> keeps the connections: every account is a <b>node</b>, every transfer an <b>edge</b>. A <b>graph neural network (GNN)</b> lets each account collect information from its partners (<b>message passing</b>), then from partners of partners. To score day D, the graph holds only the transfers from midnight two days before up to, not including, midnight after day D.</p>
+<div class="try"><div class="ttl">Try it: the window at midnight, and a planted bug <span class="toynote">MADE-UP EXAMPLE</span></div><div id="demo-window"></div></div>
+<div class="try"><div class="ttl">Try it: message passing around Account M <span class="toynote">MADE-UP EXAMPLE</span></div><div id="demo-mp"></div></div>
+<div class="result">
+<p>The graph has <b data-f="graph.nodes" data-fmt="int"></b> account nodes. Each edge carries <b data-f="graph.edge_inputs" data-fmt="int"></b> inputs (dollar amount on a log scale, payment format, self-transfer, age in days); each node carries <b data-f="graph.node_inputs" data-fmt="int"></b> (the tree's columns, scaled on training rows, plus “empty” flags and “active today”). The GNN learns from exactly the tree's rows: <b data-f="graph.seeds" data-fmt="int"></b> account-days with <b data-f="graph.seed_positives" data-fmt="int"></b> positives. Labels, ids, bank ids and pattern names are never inputs.</p>
+<div id="demo-windows"></div>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Built and checked, not yet trained:</b> every window passed the delete-the-future check. Whether the GNN helps is still open, and because it scores account-days, its results will not be comparable with published transfer-level results.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s14q1"><p class="qtext">Why does the window end <em>before</em> midnight rather than <em>at or before</em> midnight?</p><div class="model">A transfer at exactly midnight belongs to the next day. Including it would let information from after the scored day into the graph: a leak by one minute.</div></div>
+<div class="q" data-id="s14q2"><p class="qtext">What could a GNN find that the tree cannot?</p><div class="model">Patterns spread over several accounts: an account that looks normal alone but sits between suspicious partners, or rings and chains where money passes through several hops.</div></div>
+<div class="mcq" data-id="s14m" data-answer="b"><p class="qtext">Why are hubs kept in the graph but never used as learning rows?</p>
+<div class="opt" data-opt="a">They are deleted to save memory</div>
+<div class="opt" data-opt="b">The tree did not learn from them either, and the GNN must use the same rows; but their money still flows to other accounts</div>
+<div class="opt" data-opt="c">They have no transfers</div>
+<p class="why">Same learning rows keep the comparison fair; keeping hubs as neighbours keeps the money trail complete.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section id="s15" data-short="15 Road">
+<h2>15. Will it fit, and what is left</h2>
+<h3>The idea</h3>
+<p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
+<div class="result">
+<p>The main setting (64 numbers per node, 2 layers, mixed precision) peaks at <b data-f="mem.main.amp" data-fmt="mib"></b>; the same in full precision at <b data-f="mem.main.fp32" data-fmt="mib"></b>; sampled at <b data-f="mem.sampled.amp" data-fmt="mib"></b>. The card has <b data-f="mem.gpu_total" data-fmt="mib"></b>, and anything above about <b data-f="mem.fit_line" data-fmt="mib"></b> is counted as not fitting. <b data-f="mem.oom" data-fmt="int"></b> settings ran out of memory. The tree v2 and the GNN each get <b data-f="plan.tries.gnn" data-fmt="int"></b> validation tries, fixed in advance.</p>
+<div class="try"><div class="ttl">Try it: peak memory per setting (orange bars are above the fit line)</div><div id="demo-memory" data-table="gnn_memory"></div></div>
+</div>
+<div class="verdict good"><b class="tag">✔ It fits:</b> the main setting leaves room, and sampling is far below the line. Nothing had to be shrunk.</div>
+<div class="try"><div class="ttl">The road ahead: click a stop (text from the project's task list)</div><div id="demo-road"></div></div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s15q1"><p class="qtext">Why does the GNN get the same number of validation tries as tree v2?</p><div class="model">Each try is a chance to fit validation by luck. Equal budgets keep the comparison fair: neither model gets more chances to look good.</div></div>
+<div class="q" data-id="s15q2"><p class="qtext">On Day 18 the test is opened once for both models together. What must already be frozen by then?</p><div class="model">Every model, every setting, the cut-offs, the rule for which tree is the headline, and the metrics. After the test is opened, nothing may change in response to it.</div></div>
+<div class="mcq" data-id="s15m" data-answer="a"><p class="qtext">Why is a setting that “finished” above the fit line still counted as not fitting?</p>
+<div class="opt" data-opt="a">It only finished by spilling into slow system memory</div>
+<div class="opt" data-opt="b">Its results were wrong</div>
+<div class="opt" data-opt="c">It used the test days</div>
+<p class="why">On this laptop the desktop already uses part of the card; beyond the line, Windows spills into system memory, which is far too slow for training.</p></div>
+</div>
+<h3>My gaps</h3>
+<div id="gaps"></div>
+<div class="btnrow"><button id="download" type="button">Download my answers</button><button id="clear" type="button">Clear my answers</button></div>
+<p class="muted">Your answers are saved only in this browser on this device.</p>
+</section>
+
+<p class="muted">MuleWatch is evaluated on a public synthetic benchmark (IBM AMLworld HI-Small). Nothing here is a claim about real banks. Numbers are produced by <code>scripts/build_explainer.py</code> from the committed result files; made-up examples live in <code>toy.js</code>.</p>
+</main>
+
+<script src="data.js"></script>
+<script src="toy.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
