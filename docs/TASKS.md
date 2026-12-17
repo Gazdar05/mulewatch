@@ -24,13 +24,14 @@ Exit test: reproducible results table. Preprocessing that learns from data happe
 
 ## Phase 3: GNN (days 11-18)
 Exit test: fair comparison against the baseline on the same test window.
-Start of phase needs approval for: PyTorch 2.7+ (cu128 wheels for the RTX 5060), PyTorch Geometric, WSL2. Licences of these are unverified until checked.
-- Day 11: Install (after approval), GPU check. Measure memory first: can full-batch or sampled training fit 8 GB VRAM on about 5M edges? UNVERIFIED. If not, report the numbers and ask Zayyan; never silently drop or shrink the GNN.
+Start of phase needs approval for: PyTorch, PyTorch Geometric, WSL2. Approved by Zayyan on 2026-12-18 (Day 11): native Windows, no WSL2 (pyg_lib has Windows wheels); torch 2.14.1+cu130, torch_geometric 2.8.1, pyg_lib 0.10.0. Licences in CLAUDE.md.
+- Day 11 (DONE 2026-12-18): approved as 0, 1c, 2a, 3a, 4a, 5a, 6b. Native Windows; torch 2.14.1+cu130, torch_geometric 2.8.1, pyg_lib 0.10.0 installed after Zayyan's yes; GPU check PASS (docs/gpu_check.md); GPU guard; memory measured for 48 settings on random graphs of the real size (docs/gnn_memory.md): width 64, 2 layers, mixed precision, both ways fits (4.8 GB full batch, 0.7 GB sampled); the GNN is not dropped or shrunk. tree v2 / GNN budget of 8 tries each fixed in docs/model_plan_v2.json. Original text: Install (after approval), GPU check. Measure memory first: can full-batch or sampled training fit 8 GB VRAM on about 5M edges? UNVERIFIED. If not, report the numbers and ask Zayyan; never silently drop or shrink the GNN.
 - Day 12: Build the PyG data object on the transaction graph from the saved split; edge timestamps kept; features from the same cut-off-aware pipeline.
 - Day 13: Neighbour sampling that only uses edges at or before each cut-off; leakage tests for sampling and message passing.
 - Day 14-15: GIN or Multi-GNN style layers (edge features, directed message passing); mixed precision; first training runs on validation only.
 - Day 16: Ablations (e.g. layers, sampling size, with/without edge features, with/without baseline features).
 - Day 17: 8 GB memory and time profiling, written up with measured numbers.
+- Day 17b (added by Zayyan on 2026-12-18, schedule change, Day 11 option 6b-ii): tree v2, a regularised LightGBM with the same 8-try validation budget as the GNN (docs/model_plan_v2.json). Order as Day 9: TRAIN holdout, frozen tries, 8 validation tries, rule P, final model with its own manifest. Tree v1 stays frozen. Both trees are reported on Day 18.
 - Day 18: Fair comparison against the baseline on the SAME test window, SAME labels and SAME metrics (PR-AUC, minority F1, precision/recall at alert budget K, per-pattern). Test window touched once, for both models together (unlock logged in docs/test_unlock_log.md). Model card v2.
 
 ## Phase 4: Service and MLOps (days 19-23)

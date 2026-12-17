@@ -1,0 +1,31 @@
+{
+  "written_on": "2026-12-18",
+  "approved_by": "Zayyan, Day 11 option 6b (8 tries each), timed as 6b-ii (Day 17b)",
+  "purpose": "Equal tuning budget for the tree and the GNN before the Day 18 test, fixed before any GNN try.",
+  "validation_try_budget": {
+    "tree_v2": 8,
+    "gnn": 8
+  },
+  "what_counts_as_a_try": "One model fitted with one set of settings and scored on validation (Sep 7-8). Every try is one line in docs/validation_use_log.md and one row in its tuning log. Fits on TRAIN only (holdout Sep 3-5 -> Sep 6) are not tries.",
+  "tree_v1": {
+    "status": "frozen, unchanged",
+    "model": "models/tree_day9.txt",
+    "sha256": "389df7b19d875445fcf591473e04d7fa99475da90f83b72a2905f2ae3c7cf943",
+    "f1_cutoff": 0.9801
+  },
+  "tree_v2_rules": {
+    "when": "Day 17b",
+    "inputs": "the same 40 columns (features.FEATURES), same rows as v1: Sep 3-6 without the 15 hubs, same class weight rule",
+    "order": [
+      "TRAIN holdout: fit Sep 3-5, score Sep 6, for the candidate settings",
+      "freeze the 8 try settings into docs/model_plan_v2_tries.json before any validation read",
+      "8 validation tries, logged",
+      "rule P as on Day 9 (simplest try inside the best try's 95% range)",
+      "final model fitted twice with identical checksums, F1 cut-off on validation, frozen with its own manifest"
+    ],
+    "search_space": ["max_delta_step", "lambda_l2", "min_sum_hessian_in_leaf", "learning_rate"],
+    "stability_check": "a candidate whose TRAIN-holdout fit gives any raw score above 30 is not allowed as a try",
+    "test_and_stress": "locked until Day 18"
+  },
+  "day18_headline_tree": "to be decided by a written rule before the test unlock; v1 and v2 are both reported"
+}
