@@ -144,7 +144,7 @@ def test_a_day_does_not_see_the_next_day_inside_the_same_part(tmp_path):
 
 def test_only_the_approved_columns_and_no_banned_name(b):
     assert list(b.features().columns) == ["node_id", "day", *features.FEATURES]
-    assert len(features.FEATURES) == 36 and features.FEATURES[:30] == features.DAY6_FEATURES
+    assert len(features.FEATURES) == 40 and features.FEATURES[:30] == features.DAY6_FEATURES
     banned = {"label", "is_hub", "typology", "sent_laundering", "received_laundering", "pass_through",
               "touches_listed", "touches_unlisted", "only_via_hub", "continuing", "part", "ts",
               "bank", "account", "account_key", "node_id", "day"}

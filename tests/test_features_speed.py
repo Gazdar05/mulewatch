@@ -62,7 +62,7 @@ NEW = ("best_match_today", "best_match_3d", "match_gap_minutes", "max_in_60min",
 
 
 def test_the_six_new_columns_come_after_the_thirty_from_day_6():
-    assert features.FEATURES[30:] == NEW and len(features.FEATURES) == 36
+    assert features.FEATURES[30:36] == NEW and features.DAY7_FEATURES[30:] == NEW
 
 
 # --- matched amounts ---

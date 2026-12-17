@@ -5,6 +5,9 @@
 -- Day 7 adds six columns at the end (matched amounts, bursts, bank size). "Strictly later" means a
 -- later whole minute (timestamps are whole minutes); a receipt and a send in the same minute never
 -- pair. Sends come from day D only; receipts from D-2 to D. A burst never leaves its own day.
+-- Day 8 adds four network-shape columns (fan-in over 3 days, two-way partners, shared middles, cycles
+-- of three). Window for day D: whole days D-2..D, never later than the end of D, self-transfers
+-- left out. Every step of a path is in a strictly later whole minute than the step before it.
 -- Reads no label, typology or hub tag. Needs registered tables wanted_account_days
 -- (node_id, day), fx_rates (currency, usd) and bank_sizes (bank, size_bin).
 WITH span AS (
@@ -83,12 +86,40 @@ WITH span AS (
     SELECT node_id, day, max(match) FILTER (WHERE same_day) AS best_today,
            max(struct_pack(m := match, g := -gap)) AS best_3d
     FROM pairs_all WHERE match IS NOT NULL GROUP BY 1, 2
+), edges AS (  -- partner transfers, one row each, on a whole-minute clock
+    SELECT day, from_node AS src, to_node AS dst, (epoch(ts) // 60)::BIGINT AS m FROM tx WHERE from_node <> to_node
+), wd AS (
+    SELECT DISTINCT node_id, CAST(day AS DATE) AS d FROM wanted_account_days
+), fan_in AS (  -- distinct senders to the account in D-2..D
+    SELECT w.node_id, w.d AS day, count(DISTINCT e.src) AS n
+    FROM wd w JOIN edges e ON e.dst = w.node_id AND e.day BETWEEN w.d - 2 AND w.d GROUP BY 1, 2
+), two_way AS (  -- partners that both sent to and received from the account in D-2..D, in any order
+    SELECT w.node_id, w.d AS day, count(DISTINCT i.src) AS n
+    FROM wd w
+    JOIN edges i ON i.dst = w.node_id AND i.day BETWEEN w.d - 2 AND w.d
+    JOIN edges o ON o.src = w.node_id AND o.dst = i.src AND o.day BETWEEN w.d - 2 AND w.d
+    GROUP BY 1, 2
+), shared AS (  -- far account Z pays middle B, later B pays this account: most distinct middles for one Z
+    SELECT node_id, day, max(middles) AS n FROM (
+        SELECT w.node_id, w.d AS day, x.src AS far, count(DISTINCT y.src) AS middles
+        FROM wd w
+        JOIN edges y ON y.dst = w.node_id AND y.day BETWEEN w.d - 2 AND w.d
+        JOIN edges x ON x.dst = y.src AND x.m < y.m AND x.day >= w.d - 2 AND x.src <> w.node_id
+        GROUP BY 1, 2, 3) GROUP BY 1, 2
+), cycles AS (  -- this account pays B, B pays C, C pays this account, each step later: distinct (B, C)
+    SELECT w.node_id, w.d AS day, count(DISTINCT (x.dst, y.dst)) AS n
+    FROM wd w
+    JOIN edges x ON x.src = w.node_id AND x.day BETWEEN w.d - 2 AND w.d
+    JOIN edges y ON y.src = x.dst AND y.m > x.m AND y.dst <> x.src AND y.day <= w.d
+    JOIN edges z ON z.src = y.dst AND z.dst = x.src AND z.m > y.m AND z.day <= w.d
+    GROUP BY 1, 2
 ), filled AS (  -- full: both days before exist in the data; otherwise history is left empty
     SELECT w.node_id AS wanted_node, w.day AS wanted_day, t.*,
            CAST(w.day AS DATE) - 2 >= CAST($data_start AS DATE) AS is_full,
            b.*  EXCLUDE (node_id, day), q.prev_partners, n.new_partners,
            mt.best_today AS bm_today, mt.best_3d.m AS bm_3d, -mt.best_3d.g AS bm_gap,
-           bu.burst AS burst_raw, bu.median_gap AS median_gap_raw, bz.size_bin AS bank_bin
+           bu.burst AS burst_raw, bu.median_gap AS median_gap_raw, bz.size_bin AS bank_bin,
+           fi.n AS fan_in_raw, tw.n AS two_way_raw, sh.n AS shared_raw, cy.n AS cycles_raw
     FROM wanted_account_days w
     JOIN today t ON t.node_id = w.node_id AND t.day = CAST(w.day AS DATE)
     LEFT JOIN before b ON b.node_id = w.node_id AND b.day = CAST(w.day AS DATE)
@@ -96,6 +127,10 @@ WITH span AS (
     LEFT JOIN fresh n ON n.node_id = w.node_id AND n.day = CAST(w.day AS DATE)
     LEFT JOIN matches mt ON mt.node_id = w.node_id AND mt.day = CAST(w.day AS DATE)
     LEFT JOIN bursts bu ON bu.node_id = w.node_id AND bu.day = CAST(w.day AS DATE)
+    LEFT JOIN fan_in fi ON fi.node_id = w.node_id AND fi.day = CAST(w.day AS DATE)
+    LEFT JOIN two_way tw ON tw.node_id = w.node_id AND tw.day = CAST(w.day AS DATE)
+    LEFT JOIN shared sh ON sh.node_id = w.node_id AND sh.day = CAST(w.day AS DATE)
+    LEFT JOIN cycles cy ON cy.node_id = w.node_id AND cy.day = CAST(w.day AS DATE)
     LEFT JOIN accounts ac ON ac.node_id = w.node_id
     LEFT JOIN bank_sizes bz ON bz.bank = ac.bank
 )
@@ -120,5 +155,9 @@ SELECT wanted_node AS node_id, wanted_day AS day,
        CASE WHEN is_full THEN bm_gap END AS match_gap_minutes,
        coalesce(burst_raw, 0) AS max_in_60min,
        median_gap_raw AS median_gap_minutes,
-       bank_bin AS bank_size_bin
+       bank_bin AS bank_size_bin,
+       CASE WHEN is_full THEN coalesce(fan_in_raw, 0) END AS in_partners_3d,
+       CASE WHEN is_full THEN coalesce(two_way_raw, 0) END AS two_way_partners_3d,
+       CASE WHEN is_full THEN coalesce(shared_raw, 0) END AS max_shared_middles_in,
+       CASE WHEN is_full THEN coalesce(cycles_raw, 0) END AS cycles3_3d
 FROM filled ORDER BY wanted_day, wanted_node;

@@ -1,4 +1,4 @@
-"""Day 6: the first features. Plain-language definitions are in docs/feature_definition.md.
+"""Day 6-8: the features. Plain-language definitions are in docs/feature_definition.md.
 
 One row per active account-day D. A feature may use transfers of D and of the 2 days before it,
 never a later one. The only thing learned from data is the US dollar value of each currency, and
@@ -33,9 +33,12 @@ GROUPS = {
     "onward speed": ("best_match_today", "best_match_3d", "match_gap_minutes"),
     "bursts": ("max_in_60min", "median_gap_minutes"),
     "bank size": ("bank_size_bin",),
+    # Day 8
+    "network shape": ("in_partners_3d", "two_way_partners_3d", "max_shared_middles_in", "cycles3_3d"),
 }
 FEATURES = tuple(name for group in GROUPS.values() for name in group)  # the ONLY allowed model inputs
 DAY6_FEATURES = FEATURES[:30]  # their fingerprints must never change
+DAY7_FEATURES = FEATURES[:36]  # nor these (Day 6 plus Day 7)
 KEY = ("node_id", "day")  # for joining only, never a model input
 
 DATA_START = "2022-09-01"
@@ -145,7 +148,8 @@ def save_features(con, frames: dict[str, pd.DataFrame], rates: dict[str, float],
             con.unregister("features_out")
         saved = _read(features_dir, part)
         parts[part] = {"rows": len(frames[part]), "checksum": _checksum(saved),
-                       "day6_checksum": _checksum(saved, DAY6_FEATURES), "column_checksums": column_checksums(saved)}
+                       "day6_checksum": _checksum(saved, DAY6_FEATURES),
+                       "day7_checksum": _checksum(saved, DAY7_FEATURES), "column_checksums": column_checksums(saved)}
     con.register("bank_sizes_out", bank_sizes)
     try:
         db.export_parquet(con, "bank_sizes_out", Path(features_dir) / "bank_sizes.parquet", ("bank_sizes_out",))
