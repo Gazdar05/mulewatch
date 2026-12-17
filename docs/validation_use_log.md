@@ -6,3 +6,6 @@ Every read of the validation days (Sep 7-8) is listed here, with its purpose. Va
 |---|---|---|---|---|---|
 | 1 | 2026-12-18 | Day 10 Stage A | Validation features, truth and pattern types; the saved model's scores and gain | Per-pattern share found at 100 a day, and what the tree relies on, for the plan | No |
 | 2 | 2026-12-18 | Day 10 Stage A | The same scores | Share of listed and unlisted positives found at 100 to 5,000 alerts a day, for the plan | No |
+| 3 | 2026-12-18 | Day 10 Stage B | Validation features and truth, with a model fitted on Sep 3-6 without the 5 ACH columns (`evaluate_tree.py ach`) | Ablation G, reporting only (results.csv, ablations.csv) | No |
+| 4 | 2026-12-18 | Day 10 Stage B | Validation features (Sep 7 and Sep 8), with the frozen model (`evaluate_tree.py importance --day`) | Per-row contributions on validation, reporting only (importance.csv) | No |
+| 5 | 2026-12-18 | Day 10 Stage B | Validation features, truth, pattern types and payment formats, with the frozen model's raw scores (`evaluate_tree.py breakdown`) | Breakdowns and the budget curve (pattern_breakdown.csv, format_breakdown.csv, budget_curve.csv) | No |
