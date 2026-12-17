@@ -1,0 +1,35 @@
+{
+  "min_leaf_50_allowed": true,
+  "grid": [
+    [
+      15,
+      200
+    ],
+    [
+      15,
+      50
+    ],
+    [
+      63,
+      200
+    ],
+    [
+      63,
+      50
+    ]
+  ],
+  "rounds": {
+    "15/200": 922,
+    "15/50": 647,
+    "63/200": 1140,
+    "63/50": 151
+  },
+  "frozen_on": "2026-12-17",
+  "rule": "docs/model_definition.md, rule H",
+  "holdout_csv_sha256": "8a79264b5b14021f3ad495aae524c2c836df83f15e31a5ea42cea34d77b97c09",
+  "learning_rate": 0.05,
+  "seed": 0,
+  "threads": 8,
+  "class_weight": "negatives / positives of the fitting rows",
+  "lightgbm": "4.7.0"
+}

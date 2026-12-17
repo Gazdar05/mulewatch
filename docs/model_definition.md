@@ -90,3 +90,23 @@ It is always compared with the Day 5 floor: 0.0270 with hubs and 0.0255 without.
 ## Disclosed before the rules were written
 
 A timing run showed one TRAIN-only number before this file existed: leaves 63, min leaf 50, stopped on Sep 6 at round 151, Sep 6 PR-AUC 0.271 (no hubs). That is about ten times the best single feature, so the known-against-new split is the first thing to check. It compares no settings, so it cannot decide rule H.
+
+## TRAIN holdout results and the frozen plan (filled in after the holdout run)
+
+From `scripts/train_tree.py holdout`. The table is saved in [docs/results/holdout.csv](results/holdout.csv).
+- **Fitting rows:** Sep 3-5, no hubs: 519,229 rows, 1,979 positives, weight 261.37.
+- **Check day:** Sep 6, no hubs: 224,601 rows and 821 positives, of which 141 are known (positive on Sep 3-5) and 680 are new.
+
+| Leaves / min leaf | Best round | PR-AUC, all Sep 6 | New accounts only | Inflation | Top 100: known found | Top 100: new found |
+|---|---|---|---|---|---|---|
+| 15 / 50 | 647 | 0.2525 | 0.1841 | +0.0684 | 17.9 of 141 | 31.1 of 680 |
+| 15 / 200 | 922 | 0.3484 | 0.2673 | +0.0811 | 38.0 | 56.0 |
+| 15 / 1000 | 654 | 0.3569 | 0.2762 | +0.0807 | 40.0 | 56.0 |
+| 63 / 50 | 151 | 0.2710 | 0.1976 | +0.0733 | 32.0 | 52.0 |
+| 63 / 200 | 1140 | 0.3227 | 0.2427 | +0.0800 | 44.0 | 56.0 |
+| 63 / 1000 | 276 | 0.3561 | 0.2763 | +0.0798 | 43.0 | 54.0 |
+
+- **Rule H result:** min leaf 50 is **allowed**. Its inflation is *lower* than at 200, for leaves 15 (0.0684 against 0.0811) and 63 (0.0733 against 0.0800). The frozen grid is leaves {15, 63} × min leaf {50, 200}, with rounds 922 (15/200), 647 (15/50), 1140 (63/200) and 151 (63/50). See [docs/model_plan.json](model_plan.json).
+- **What the holdout says about memorisation:** accounts already seen as positive add about 0.07-0.08 of PR-AUC on Sep 6. The model still scores 0.18-0.28 on accounts never positive before, about 60-90 times the Sep 6 guessing rate of 0.0030 for new accounts. So most of its strength is not recognising known accounts.
+- **Caution 1, optimism:** Sep 6 chose each setting's number of rounds and is also the day being scored, so these numbers are somewhat optimistic. They only compare settings with each other.
+- **Caution 2, the scale:** the best single feature scored about 0.025. A combined tree at about 0.3 is far higher. Day 10 must look at what the tree relies on (feature importance, per pattern) before anyone trusts it.
