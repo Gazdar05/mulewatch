@@ -196,3 +196,26 @@ What each run answers, and what it says:
 3. **Exploding leaf values** when leaves are many, and probabilities that tie at exactly 1.0. Possible fixes, such as L2 regularisation or scoring with raw scores instead of probabilities, would be new choices and would need approval.
 4. **The TRAIN holdout disagrees with validation** on the ablations. How should keep or drop decisions be made now?
 5. **The number of rounds was not rescaled** from the 3-day holdout to the 4-day final fit; it was fixed this way before the run.
+
+## Day 10 checks: rules fixed before running (2026-12-18)
+
+Approved by Zayyan: 1a, 2a, 3b, 4b, 5, 6a, 7a, 8, 9, 10, plus additions 11-16.
+- **Nothing here retrains the model for a better score.** The frozen model (`models/tree_day9.txt`, sha256 `389df7b1…`), its 40 columns and its F1 cut-off (0.9801) do not change.
+- Every check uses the frozen setting: 15 leaves, minimum leaf 200, 922 rounds, weight counted on the fitting rows. The only exception is the depth-3 tree.
+- "Holdout" means: fit on Sep 3-5 and score Sep 6, TRAIN only, no hubs.
+
+| Check | What is fitted | Scored on | What it answers |
+|---|---|---|---|
+| 11. Shuffled labels | Sep 3-5 with the labels randomly reordered, seeds 1-5 | Sep 6 | A model that learned from noise must score like guessing. **Stop rule:** if any seed's PR-AUC is above **twice the Sep 6 base rate** (2 × 821 / 224,601 = 0.0073), something leaks. Stop and tell Zayyan |
+| 7a. Calendar | Sep 3 → Sep 4, Sep 3-4 → Sep 5, Sep 3-5 → Sep 6, and Sep 5 alone → Sep 6, each with all 40 columns and with the 30 Day 6 columns | the next day | Is the Day 9 holdout weak because it learns mostly from the quiet weekend (Sep 3-4)? |
+| 4b. Without ACH columns | Holdout and Sep 3-6, without `ach_out`, `ach_in`, `ach_share`, `max_usd_ach`, `prev_ach_count` | Sep 6 and validation | How much the score depends on the ACH habit |
+| 12a. Without new-partner columns | Holdout, without `new_partners`, `new_partner_share` (38 left) | Sep 6 | The second-strongest column group |
+| 12b. Without any look-back column | Holdout, without the 12a columns, the 6 `prev_*` columns, `best_match_3d`, `match_gap_minutes` and the 4 Day 8 columns (26 left) | Sep 6 | Can the tree work from day D alone? |
+| 13a. Exact lookup | No model: each Sep 6 row gets the share of positives among Sep 3-5 rows with exactly the same 40 values, or 0 if there is none | Sep 6 | How far copying identical earlier rows gets (pure memory) |
+| 13b. Depth-3 tree | Holdout; at most 3 questions deep (8 leaves), minimum leaf 200, rounds stopped on Sep 6 | Sep 6 | Does a much simpler tree do almost as well? |
+
+**On ACH (addition 16):** these 5 are every column computed from ACH transfers alone (checked against the table in docs/feature_definition.md). Totals such as `out_count`, `usd_out` and `partners` count ACH together with every other type, so some ACH information remains without them.
+
+**Reporting views (addition 15):** every budget and the curve rank by **raw score**. For the frozen model this gives the same order as the probabilities, which have 308,264 distinct values on validation and no ties at 1.0. Every result is shown with and without the 15 hubs, per day, and for new against known accounts.
+
+**Validation** is read only for reporting, and every read is listed in [docs/validation_use_log.md](validation_use_log.md).
