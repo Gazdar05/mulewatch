@@ -1,9 +1,9 @@
-"""Build the features (Day 6: 30, Day 7: 6 more) for train and validation: data/features/*.parquet
+"""Build the features (Day 6: 30, Day 7: 6 more, Day 8: 4 more) for train and validation: data/features/*.parquet
 (not committed) and docs/feature_manifest.json (committed).
 
 Run:  .venv/Scripts/python scripts/build_features.py     (after scripts/build_splits.py)
-Prints checks against numbers measured separately in the Stage A of Days 6 and 7, the proof that
-the 30 Day 6 columns did not change, and a score table for every new feature. There is
+Prints checks against numbers measured separately in the Stage A of Days 6, 7 and 8, the proof that
+the 30 Day 6 columns and the 36 Day 6-7 columns did not change, and a score table for every new feature. There is
 deliberately no option here to build the test or stress parts.
 """
 
@@ -31,7 +31,13 @@ EXPECTED_DAY6 = {"partners": 0.0097, "max_usd_ach": 0.0196, "new_partners": 0.01
 # Day 7 Stage A, TRAIN Sep 3-6 without hubs, high value first. The new match_gap_minutes was not scored then.
 EXPECTED_DAY7 = {"best_match_today": 0.0095, "best_match_3d": 0.0244, "max_in_60min": 0.0071,
                  "median_gap_minutes": 0.0051, "bank_size_bin": 0.0039}
+# Fingerprints of the 36 Day 6-7 columns, taken from the manifest committed on Day 7 (commit 2342f98).
+DAY7 = {"train": "c094dd1349fea7e2ad3eb7763a151d3cf18d6f58957c84eab0bcc0d1ba0c040a",
+        "validation": "dc9e153ba15a8fe93ac60b49e78a131611cbd10c4a427e0c5d718b976b789e1b"}
+# Day 8 Stage A, TRAIN Sep 3-6 without hubs, high value first (validation was not read then).
+EXPECTED_DAY8 = {"in_partners_3d": 0.0125, "two_way_partners_3d": 0.0092, "max_shared_middles_in": 0.0086, "cycles3_3d": 0.0085}
 NEW = features.FEATURES[30:]
+NEW8 = features.FEATURES[36:]
 
 
 def git(*args: str) -> str:
@@ -68,6 +74,12 @@ def main() -> int:
         ok &= same
         print("OK " if same else "BAD", f"{part}: {m['parts'][part]['day6_checksum'][:20]}... == Day 6 {DAY6[part][:20]}...", "" if same else "CHANGED")
 
+    print("\nThe 36 Day 6-7 columns, fingerprint of the new files against the Day 7 manifest:")
+    for part in features.BUILT_PARTS:
+        same = m["parts"][part]["day7_checksum"] == DAY7[part]
+        ok &= same
+        print("OK " if same else "BAD", f"{part}: {m['parts'][part]['day7_checksum'][:20]}... == Day 7 {DAY7[part][:20]}...", "" if same else "CHANGED")
+
     learn, val = (features.load_features(p, **SAVED) for p in features.BUILT_PARTS)
     features.load_bank_sizes(**SAVED)
     t_truth, v_truth = baselines.truth(con, "train", **FILES), baselines.truth(con, "validation", **FILES)
@@ -91,6 +103,8 @@ def main() -> int:
         check(f"{name} alone, TRAIN PR-AUC without hubs", tr[name], want, 0.0001)
     for name, want in EXPECTED_DAY7.items():
         check(f"{name} alone, TRAIN PR-AUC without hubs", tr[name], want, 0.0001)
+    for name, want in EXPECTED_DAY8.items():
+        check(f"{name} alone, TRAIN PR-AUC without hubs", tr[name], want, 0.0001)
     alarms = sum(int((t[["high_first", "low_first"]].max(axis=1) > features.ALARM).sum()) for t in tables.values())
     check(f"feature-and-view scores above the {features.ALARM} alarm", alarms, 0)
 
@@ -103,12 +117,13 @@ def main() -> int:
         print(f"\n{split}: base rate " + ", ".join(f"{v} {base[v]:.4f} ({pos[v]:,} positives)" for v in base.index))
         print(w.round(4).to_string())
 
-    print("\nValidation, matched-amount score (best_match_3d) with its 95% range, same method as Day 5 (200 re-draws of the accounts):")
-    for label, d in (("with hubs", val_data), ("without hubs", val_data[~val_data["is_hub"]])):
-        frame = d[["node_id", "day", "label"]].assign(score=d["best_match_3d"].fillna(-1.0))
-        b = metrics.bootstrap(frame)
-        print(f"  {label}: PR-AUC {metrics.pr_auc(frame['label'], frame['score']):.4f} "
-              f"(95% range {b['pr_auc_low']:.4f}-{b['pr_auc_high']:.4f}); guessing {frame['label'].mean():.4f}")
+    print("\nValidation, 95% range for best_match_3d (Day 7) and the four Day 8 features, same method as Day 5 (200 re-draws of the accounts). Reported only:")
+    for name in ("best_match_3d", *NEW8):
+        for label, d in (("with hubs", val_data), ("without hubs", val_data[~val_data["is_hub"]])):
+            frame = d[["node_id", "day", "label"]].assign(score=d[name].fillna(-1.0))
+            b = metrics.bootstrap(frame)
+            print(f"  {name:22} {label:13} PR-AUC {metrics.pr_auc(frame['label'], frame['score']):.4f} "
+                  f"(95% range {b['pr_auc_low']:.4f}-{b['pr_auc_high']:.4f}); guessing {frame['label'].mean():.4f}")
 
     print("\nEmpty share, TRAIN Sep 3-6 and validation (empty = no answer, never 0):")
     empty = pd.DataFrame({"train": learn[list(NEW)].isna().mean(), "validation": val[list(NEW)].isna().mean()})

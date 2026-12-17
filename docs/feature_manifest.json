@@ -71,13 +71,18 @@
     "match_gap_minutes",
     "max_in_60min",
     "median_gap_minutes",
-    "bank_size_bin"
+    "bank_size_bin",
+    "in_partners_3d",
+    "two_way_partners_3d",
+    "max_shared_middles_in",
+    "cycles3_3d"
   ],
   "parts": {
     "train": {
       "rows": 1534411,
-      "checksum": "c094dd1349fea7e2ad3eb7763a151d3cf18d6f58957c84eab0bcc0d1ba0c040a",
+      "checksum": "8e537c958ff993f204cd2f90f811485baf35169ee56bb32a2c227c905a0fbc55",
       "day6_checksum": "0481ae6a6542cc511e20edee027dcdf62867aeb12b962c02ded981c2104936d6",
+      "day7_checksum": "c094dd1349fea7e2ad3eb7763a151d3cf18d6f58957c84eab0bcc0d1ba0c040a",
       "column_checksums": {
         "out_count": "8527e6b4dbb19c3c24f64e9e33a7128c91b68f896d1c74a63207807e6147ff3c",
         "in_count": "552fed31d69fd539628d83aedd6546fd609cd2e948edb2c4dca645ece7b92b87",
@@ -114,13 +119,18 @@
         "match_gap_minutes": "56bd9fc0bf5ca99e951f6d831331da16989941f12fc5ce886f3c22a50e9ec522",
         "max_in_60min": "6aa9f77053ddda34e84237f54e3ef01b04f71992874bf0afac70412e2024d5c6",
         "median_gap_minutes": "b8287e8f91c7f2ece7e3e04fcd0588ab73bd193edd7cfcdd18dfef45cdc79d54",
-        "bank_size_bin": "398235079b79efc1644f8d4fd4f1ff2afb95e36a116d6cd51a17719f03fa7442"
+        "bank_size_bin": "398235079b79efc1644f8d4fd4f1ff2afb95e36a116d6cd51a17719f03fa7442",
+        "in_partners_3d": "9e6e9e5b349d9d75456cf7436e7b489a2a5268ed7c00e906fc9b74e93a154a9f",
+        "two_way_partners_3d": "7ffbc7be306211ad2480a10d4249ddab32c77c3acf85babcd7abda7198708c88",
+        "max_shared_middles_in": "087eb56e0dcd323e3a6f07aeb98b1f883ac728d2d0f657d7f7cf6f9dbcbb152f",
+        "cycles3_3d": "8ba9198b2e8fefc2cfa29992ff0310516a2f33bf0955fd2aa0bd45e4d017e856"
       }
     },
     "validation": {
       "rows": 450244,
-      "checksum": "dc9e153ba15a8fe93ac60b49e78a131611cbd10c4a427e0c5d718b976b789e1b",
+      "checksum": "b2d6e46dca5d656b0b69b6c86cdcd91093096229a796f1ad89b1d088dcc5ffc9",
       "day6_checksum": "82227b034ff1deecaed56c22d0ad1dda38c92b4c6cdedf41ed55cdd7f3fa0507",
+      "day7_checksum": "dc9e153ba15a8fe93ac60b49e78a131611cbd10c4a427e0c5d718b976b789e1b",
       "column_checksums": {
         "out_count": "4e3730e004a4c62843d3d64dd41e9ed64b8d6615657be5cb833bd4d9cd88508e",
         "in_count": "85a7dd267bc1320b609e909803c414f910c2073ca0b08ee142e14469acbd70c6",
@@ -157,7 +167,11 @@
         "match_gap_minutes": "84d683bbc3e6063fd4730bdedd29d5ecd0d268182576d8fd924e53b5307c3049",
         "max_in_60min": "7fc25d118dcad787fb3ea1a016bf2e4529f2414ad1aa3db8932f1dac702c856c",
         "median_gap_minutes": "438855f5c7c2fbf7d8b6d4e0e9c29b8c9660ea60ba4ba7e5cc0f8caec17d2c3f",
-        "bank_size_bin": "83a1b73a4b5811fe929955757ff451de23fb4e8bf8957813ebfecc49439c7f8f"
+        "bank_size_bin": "83a1b73a4b5811fe929955757ff451de23fb4e8bf8957813ebfecc49439c7f8f",
+        "in_partners_3d": "bee8a26696addc72da3313596068c3417cd1876d832946bcdceef68e63ca3a20",
+        "two_way_partners_3d": "051894e81e12c1db9468f386202e17d06e637f02a9d8cd83e20fd4f52840ce2f",
+        "max_shared_middles_in": "de1a4a4e49ffa0544b5e87fb5ebb22c9623a8b5721b921b2a9797d799153bbf6",
+        "cycles3_3d": "81c4669b79b08fee5b5af24d51d4190920849cc0bd91fad19fca53e4f8d07093"
       }
     }
   }
