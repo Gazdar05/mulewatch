@@ -10,4 +10,5 @@
 8. `notebooks/06_features.ipynb` (Day 6: the first features) needs the feature files: run `.venv/Scripts/python scripts/build_features.py` first.
 9. `notebooks/07_features.ipynb` (Day 7: speed, bursts and bank size) needs the same feature files, built by `scripts/build_features.py`. It builds a small made-up database in a temporary folder to show the code on a toy example.
 10. `notebooks/08_network_shape.ipynb` (Day 8: fan-in, two-way partners, shared middles and cycles) needs the same feature files, built by `scripts/build_features.py`. It also builds a small made-up database in a temporary folder and checks the code against an independent count. It takes about 2.5 minutes to run.
-11. First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).
+11. `notebooks/09_tree_model.ipynb` (Day 9: the first tree model) needs the feature files and `pip install -e .` (it adds lightgbm). It re-reads the saved results and fits the final model again on a toy table and on the real rows (about 2 minutes).
+12. First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).
