@@ -65,3 +65,42 @@ training only). Sampled: 3 steps of 2,048 seed nodes, 25 neighbours a layer.
 - **Sampling with 3 layers** and 25 neighbours a layer reaches most of the graph and uses 3.7 GB (width 64, mixed) to 11.8 GB (width 128, fp32): use fewer neighbours (for example 10) at 3 layers. Day 13 sets this.
 - **Estimate against measurement.** The arithmetic was within about 15% for small settings and up to 2 times too high for the largest ones (it assumes every tensor is kept). Use it as an upper bound.
 - **Limits.** Random graphs have no hubs and no structure, so real neighbour sampling sizes will differ. Each setting is one run: peaks are exact, times are single readings. Re-measure on the real Sep 1-6 graph on Day 12.
+
+## Day 12: the real graph (Sep 1-6, with hubs)
+
+Measured by `scripts/measure_gnn_memory.py --real`, one process per setting, all-zero targets (no label read). Graph: `src/mulewatch/graph.py` (51 node inputs, 10 edge inputs, messages both ways). Main setting: the 3-day window of Sep 3, the largest training window (2,076,752 transfers). Growing graph: every transfer up to Sep 6 (3,248,921). Sampled: 3 steps of 2,048 seed rows. Raw numbers: `docs/results/gnn_memory_real.csv`.
+
+| Setting | Status | Peak MiB | Reserved MiB | Seed rows | Seconds |
+|---|---|---|---|---|---|
+| real-full-09-03-w3-h64-l2-fp32 | ok | 5399.5 | 5746.0 | 147062 | 0.93 |
+| real-full-09-03-w3-h64-l2-amp | ok | 3089.0 | 3238.0 | 147062 | 0.82 |
+| real-full-09-03-w3-h64-l3-fp32 | ok | 7266.2 | 7778.0 | 147062 | 2.8 |
+| real-full-09-03-w3-h64-l3-amp | ok | 4054.1 | 4508.0 | 147062 | 0.9 |
+| real-full-09-03-w3-h128-l2-fp32 | ok | 9948.7 | 10954.0 | 147062 | 12.31 |
+| real-full-09-03-w3-h128-l2-amp | ok | 5370.6 | 5840.0 | 147062 | 1.02 |
+| real-full-09-03-w3-h128-l3-fp32 | ok | 13456.4 | 14004.0 | 147062 | 24.41 |
+| real-full-09-03-w3-h128-l3-amp | ok | 7158.4 | 7872.0 | 147062 | 8.57 |
+| real-full-09-06-w6-h64-l2-fp32 | ok | 7797.3 | 8026.0 | 224601 | 2.35 |
+| real-full-09-06-w6-h64-l2-amp | ok | 4439.4 | 4914.0 | 224601 | 0.94 |
+| real-full-09-06-w6-h64-l3-fp32 | ok | 10361.2 | 11202.0 | 224601 | 9.97 |
+| real-full-09-06-w6-h64-l3-amp | ok | 5772.0 | 6108.0 | 224601 | 0.99 |
+| real-full-09-06-w6-h128-l2-fp32 | oom | 12764.3 | 13710.0 | 224601 | 14.83 |
+| real-full-09-06-w6-h128-l2-amp | ok | 7724.1 | 8142.0 | 224601 | 2.26 |
+| real-full-09-06-w6-h128-l3-fp32 | oom | 12764.6 | 13710.0 | 224601 | 9.84 |
+| real-full-09-06-w6-h128-l3-amp | ok | 10164.3 | 10524.0 | 224601 | 9.71 |
+| real-sampled-09-03-w3-h64-l2-fp32-f25x25 | ok | 280.8 | 304.0 | 147062 | 0.87 |
+| real-sampled-09-03-w3-h64-l2-amp-f25x25 | ok | 188.6 | 206.0 | 147062 | 0.73 |
+| real-sampled-09-03-w3-h64-l3-fp32-f10x10x10 | ok | 521.9 | 650.0 | 147062 | 0.81 |
+| real-sampled-09-03-w3-h64-l3-amp-f10x10x10 | ok | 328.9 | 370.0 | 147062 | 0.78 |
+| real-sampled-09-03-w3-h128-l2-fp32-f25x25 | ok | 475.8 | 706.0 | 147062 | 0.75 |
+| real-sampled-09-03-w3-h128-l2-amp-f25x25 | ok | 287.1 | 356.0 | 147062 | 0.8 |
+| real-sampled-09-03-w3-h128-l3-fp32-f10x10x10 | ok | 921.1 | 1166.0 | 147062 | 0.85 |
+| real-sampled-09-03-w3-h128-l3-amp-f10x10x10 | ok | 522.5 | 660.0 | 147062 | 0.95 |
+
+**How to read it (by hand):**
+
+- **The main setting fits easily.** 3-day window, width 64, 2 layers, messages both ways: 3,089 MiB in mixed precision and 5,400 MiB in fp32. Width 128 with 2 layers in mixed precision: 5,371 MiB. Nothing needs to shrink.
+- **Does not really fit** (peak above about 6,500 MiB: it spilled into system memory or ran out). 3-day window: width 64 with 3 layers in fp32 (7,266); width 128 in fp32 (9,949 and 13,456); width 128 with 3 layers in mixed precision (7,158). Growing graph: everything in fp32 at width 64 (7,797 and 10,361), width 128 in mixed precision (7,724 and 10,164), and width 128 in fp32, which ran out of memory twice.
+- **The growing graph (Day 16 ablation)** fits at width 64 with 2 or 3 layers in mixed precision (4,439 and 5,772 MiB).
+- **Sampling on the real graph is tiny:** 189 to 921 MiB. Real accounts have few partners in 3 days, so even 25 neighbours a step reaches few accounts. The Day 11 warning (3-layer sampling exploding) came from random graphs where every account has many partners; it does not happen here, though a hub inside a sampled neighbourhood is still capped only by the fan-out.
+- **Real against random:** the real Sep 3 window at width 64, 2 layers, mixed precision, both ways (3,089 MiB on 2.08M transfers) is below the random 3.25M-transfer figure (4,779 MiB), as expected from fewer edges.
