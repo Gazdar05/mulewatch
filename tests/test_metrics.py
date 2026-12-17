@@ -157,6 +157,32 @@ def test_evaluate_views_by_hand():
     assert r.loc["continuing", "recall_2"] == 0 and r.loc["other", "recall_2"] == 1
 
 
+# --- Day 9: new versus known accounts (known = positive somewhere in the learning days) ---
+
+def test_evaluate_without_known_is_unchanged():
+    plain = metrics.evaluate(TRUTH, SCORES, ks=(1, 2), draws=0)
+    again = metrics.evaluate(TRUTH, SCORES, ks=(1, 2), draws=0, known=None)
+    pd.testing.assert_frame_equal(plain, again)
+    assert "new accounts" not in set(plain["view"])
+
+
+def test_evaluate_new_and_known_views_by_hand():
+    r = metrics.evaluate(TRUTH, SCORES, ks=(1, 2), draws=0, known={1}).set_index("view")
+    assert list(r.index) == ["all", "2022-09-07", "2022-09-08", "no hubs",
+                             "new accounts", "new accounts, no hubs",
+                             "listed", "unlisted", "continuing", "other", "known", "new"]
+    # account 1 is known, so all its rows leave the "new accounts" view. What is left, ranked:
+    # 8 (positive), 7, 5 (positive), 2, 1 -> hits at 1/1 and 2/3, PR-AUC = (1 + 2/3) / 2
+    assert r.loc["new accounts", "pr_auc"] == pytest.approx(5 / 6)
+    assert r.loc["new accounts", "positives"] == 2 and r.loc["new accounts", "rows"] == 5
+    assert r.loc["new accounts, no hubs", "pr_auc"] == pytest.approx(5 / 6)
+    # known positives: account 1 on day 1, which tops day 1 -> found at K=1
+    assert r.loc["known", "positives"] == 1 and r.loc["known", "recall_1"] == 1
+    # new positives: account 2 on days 1 and 2. K=1: account 1 tops both days -> 0 found.
+    # K=2: day 1 list is accounts 1 and 3 (miss), day 2 list is accounts 1 and 2 (hit) -> 1 of 2
+    assert r.loc["new", "recall_1"] == 0 and r.loc["new", "recall_2"] == pytest.approx(0.5)
+
+
 def test_group_views_report_only_the_share_found():
     r = metrics.evaluate(TRUTH, SCORES, ks=(2,), draws=0).set_index("view")
     for view in ["listed", "unlisted", "continuing", "other"]:

@@ -163,12 +163,18 @@ def _full_view(frame: pd.DataFrame, cutoff: float, ks, draws: int, seed: int) ->
 
 
 def evaluate(truth: pd.DataFrame, scores: pd.DataFrame, part: str = "validation",
-             cutoff: float | None = None, ks=KS, draws: int = DRAWS, seed: int = SEED) -> pd.DataFrame:
+             cutoff: float | None = None, ks=KS, draws: int = DRAWS, seed: int = SEED,
+             known=None) -> pd.DataFrame:
     """Every metric, one row per view: all, each day, no hubs, and four groups of positives.
 
     truth: node_id, day, label, is_hub, listed, continuing. The last three are used only here,
     for reporting. "no hubs" removes the hubs and refills the list. The group views say which
     positives were found, so they report only the share found, never precision or PR-AUC.
+
+    known (Day 9): node_ids that were positive in the days a model learned from. When given, four
+    more views: "new accounts" and "new accounts, no hubs" drop every row of a known account and
+    refill the list; "known" and "new" give the share of those positives found. A model that only
+    recognises accounts it has seen before scores well on "known" and poorly on "new accounts".
     """
     if part == "stress":
         raise ValueError("the stress part is nearly all positive; use stress_recall")
@@ -182,10 +188,17 @@ def evaluate(truth: pd.DataFrame, scores: pd.DataFrame, part: str = "validation"
         rows.append({"view": str(pd.Timestamp(day).date())} | _full_view(d, cutoff, ks, 0, seed))
     no_hubs = frame[~frame["is_hub"]]
     rows.append({"view": "no hubs"} | _full_view(no_hubs, cutoff, ks, draws, seed))
+    groups = dict(GROUPS)
+    if known is not None:
+        frame = frame.assign(known=frame["node_id"].isin(set(known)))
+        new = frame[~frame["known"]]
+        rows.append({"view": "new accounts"} | _full_view(new, cutoff, ks, draws, seed))
+        rows.append({"view": "new accounts, no hubs"} | _full_view(new[~new["is_hub"]], cutoff, ks, draws, seed))
+        groups |= {"known": ("known", True), "new": ("known", False)}
 
     on_list = {k: pd.concat([pd.Series(_chance_on_list(d["score"], k), index=d.index)
                              for _, d in frame.groupby("day")]) for k in ks}
-    for name, (column, value) in GROUPS.items():
+    for name, (column, value) in groups.items():
         g = frame[(frame["label"] == 1) & (frame[column] == value)]
         row = {"view": name, "positives": len(g), "f1_cutoff": cutoff}
         for k in ks:
