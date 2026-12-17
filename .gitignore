@@ -1,6 +1,7 @@
 data/
 !data/raw/.gitkeep
 mlruns/
+models/
 *.duckdb
 __pycache__/
 .venv/
