@@ -6,7 +6,7 @@ Decided by Zayyan on 2026-12-16. Code: `src/mulewatch/labels.py` and `src/mulewa
 
 **Main task (accounts):** each day, for every account that was active that day, "was this account involved in laundering today?"
 
-**Secondary task (transactions):** for every transaction, "is it laundering?" This is the raw `is_laundering` flag. The GNN scores transactions; they are rolled up to accounts so both models can be compared on the same account-day labels.
+**Secondary task (transactions):** for every transaction, "is it laundering?" This is the raw `is_laundering` flag. **Changed on Day 12 (Zayyan, option 1a):** the GNN scores account nodes directly, on the same account-day labels as the tree (docs/graph_definition.md). Classifying transactions and rolling them up to accounts is kept as a possible Day 16 ablation. Published AMLworld results classify transactions, so they are not directly comparable with MuleWatch's account-day results.
 
 We say "involved in laundering", not "mule". A mule receives money and passes it on. Our label also counts accounts that only send or only receive laundering money.
 

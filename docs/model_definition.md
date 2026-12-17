@@ -226,7 +226,7 @@ All numbers are in [docs/results/day10_checks.csv](results/day10_checks.csv), [i
 
 - **11. Shuffled labels:**
   - Sep 6 PR-AUC 0.0041, 0.0027, 0.0043, 0.0036 and 0.0026 for seeds 1-5, against a base rate of 0.0037. All are below the stop line of 0.0073.
-  - **No leak signal.**
+  - **No sign of label leakage in the fit and score path.** (Look-ahead in the columns is covered by the planted-bug tests, not by this check.)
 - **7a. Calendar:** the weekend guess is **not supported**.
 
   | Fit on | Scored | All 40 columns | Day 6 columns only |
