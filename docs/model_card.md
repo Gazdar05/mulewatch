@@ -86,13 +86,13 @@ No setting was chosen after that.
 
 | Check | Result |
 |---|---|
-| Shuffled labels (5 seeds; fit Sep 3-5, score Sep 6) | PR-AUC 0.0026-0.0043, against a base rate of 0.0037. The stop line was 0.0073: **no leak signal** |
+| Shuffled labels (5 seeds; fit Sep 3-5, score Sep 6) | PR-AUC 0.0026-0.0043, against a base rate of 0.0037. The stop line was 0.0073: **no sign of label leakage** in the fit and score path |
 | Exact lookup (copy the label of an identical earlier row) | 0.0037 (guessing). Only 3.8% of Sep 6 rows have an identical Sep 3-5 row; none of their 3 positives scores above 0 |
 | New accounts only | 0.27 on the Sep 6 holdout, 0.31 on validation. Most of the score is not recognising known accounts |
 | Depth-3 tree (8 leaves) | 0.270 on Sep 6, against 0.348 for the full setting: a very simple tree gets most of the way |
 | Day D columns only (26, no look-back) | 0.327 on Sep 6 |
 | Without the new-partner columns | 0.274 on Sep 6 |
-| Planted leakage bugs | Six planted bugs in Days 9-10 were each caught by a test: the weight from outside rows (2 variants), a validation row in the fit, a Sep 7 row in the learning rows, the report reading other days, and the report counting negatives |
+| Planted leakage bugs (these, not the two checks above, cover look-ahead in the columns) | Six planted bugs in Days 9-10 were each caught by a test: the weight from outside rows (2 variants), a validation row in the fit, a Sep 7 row in the learning rows, the report reading other days, and the report counting negatives |
 
 ## Known limits
 
