@@ -10770,31 +10770,31 @@ window.MW_DATA = {
    "id": "Day 14-15",
    "title": "Day 14-15",
    "text": "GIN or Multi-GNN style layers (edge features, directed message passing); mixed precision; first training runs on validation only.",
-   "src": "docs/TASKS.md line 31"
+   "src": "docs/TASKS.md line 32"
   },
   {
    "id": "Day 16",
    "title": "Day 16",
    "text": "Ablations (e.g. layers, sampling size, with/without edge features, with/without baseline features).",
-   "src": "docs/TASKS.md line 32"
+   "src": "docs/TASKS.md line 33"
   },
   {
    "id": "Day 17",
    "title": "Day 17",
    "text": "8 GB memory and time profiling, written up with measured numbers.",
-   "src": "docs/TASKS.md line 33"
+   "src": "docs/TASKS.md line 34"
   },
   {
    "id": "Day 17b",
    "title": "Day 17b",
    "text": "tree v2, a regularised LightGBM with the same 8-try validation budget as the GNN (docs/model_plan_v2.json). Order as Day 9: TRAIN holdout, frozen tries, 8 validation tries, rule P, final model with its own manifest. Tree v1 stays frozen. Both trees are reported on Day 18.",
-   "src": "docs/TASKS.md line 34"
+   "src": "docs/TASKS.md line 35"
   },
   {
    "id": "Day 18",
    "title": "Day 18",
    "text": "Fair comparison against the baseline on the SAME test window, SAME labels and SAME metrics (PR-AUC, minority F1, precision/recall at alert budget K, per-pattern). Test window touched once, for both models together (unlock logged in docs/test_unlock_log.md). Model card v2.",
-   "src": "docs/TASKS.md line 35"
+   "src": "docs/TASKS.md line 36"
   },
   {
    "id": "Phase 4",
@@ -10805,7 +10805,7 @@ window.MW_DATA = {
     "MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.",
     "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule."
    ],
-   "src": "docs/TASKS.md line 37"
+   "src": "docs/TASKS.md line 38"
   },
   {
    "id": "Phase 5",
@@ -10816,7 +10816,7 @@ window.MW_DATA = {
     "Figure guardrail: every number in an answer is checked against tool outputs; unsupported sentences are blocked or rewritten.",
     "30-50 questions with expected facts, scored automatically, plus error analysis. Ollama and GNN training never share the GPU."
    ],
-   "src": "docs/TASKS.md line 43"
+   "src": "docs/TASKS.md line 44"
   },
   {
    "id": "Phase 6",
@@ -10827,7 +10827,7 @@ window.MW_DATA = {
     "README with measured results and limits, model card, data card, licence check of every dependency, CDLA-Sharing-1.0 review of anything derived.",
     "Three-minute demo video (the guardrail refusing an unsupported figure), LinkedIn post, resume bullets. Wording: \"evaluated on a public synthetic benchmark\"."
    ],
-   "src": "docs/TASKS.md line 49"
+   "src": "docs/TASKS.md line 50"
   }
  ]
 };
