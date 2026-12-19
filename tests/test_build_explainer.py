@@ -134,7 +134,7 @@ def test_curve_and_pr_match_the_explainer_tables(data):
 
 def test_road_covers_the_days_left(data):
     ids = [r["id"] for r in data["road"]]
-    for want in ["Day 13", "Day 14-15", "Day 16", "Day 17", "Day 17b", "Day 18", "Phase 4", "Phase 5", "Phase 6"]:
+    for want in ["Day 13", "Day 14", "Day 15", "Day 16", "Day 17", "Day 17b", "Day 18", "Phase 4", "Phase 5", "Phase 6"]:
         assert want in ids
     for r in data["road"]:
         assert r["src"].startswith("docs/TASKS.md line ")

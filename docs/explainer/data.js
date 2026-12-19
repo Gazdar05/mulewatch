@@ -850,10 +850,6 @@ window.MW_DATA = {
    "v": 58.5,
    "src": "docs/results/gnn_runs.csv: row run_id='path-full-h64-l2-sum-lr0.001-s0', column max_abs_score"
   },
-  "gnn.path.maxlimit": {
-   "v": 30.0,
-   "src": "configs/gnn.toml: [stability] max_abs_score"
-  },
   "gnn.base": {
    "v": 0.00365537,
    "src": "docs/results/gnn_runs.csv: row run_id='path-sampled-h64-l2-sum-lr0.001-s0', column base_rate"
@@ -11099,34 +11095,40 @@ window.MW_DATA = {
    "src": "docs/TASKS.md line 30"
   },
   {
-   "id": "Day 14-15",
-   "title": "Day 14-15",
-   "text": "GIN or Multi-GNN style layers (edge features, directed message passing); mixed precision; first training runs on validation only.",
+   "id": "Day 14",
+   "title": "Day 14",
+   "text": "the GNN (GINE per direction, sums in float32 with a LayerNorm; src/mulewatch/gnn.py, configs/gnn.toml), its training loop and run log, trained on the TRAIN holdout only (fit Sep 3-5, check Sep 6). Path rule (D3): sampled 0.4687 against whole graph 0.4106 (outside the sampled 95% range), so sampled is the main path. Shuffled-label check (D11): the first run, stopped on the true Sep 6 labels, failed (0.0140, line 0.0073, hard stop); after Zayyan's approval a fixed 27 epochs scored once gave 0.0039-0.0042 (pass); ten untrained nets 0.0028-0.0094. Seeds (D8) 0.4687, 0.4811, 0.4833; 16-setting grid (D5) all stable, 0.4172-0.5148. 21 of 21 planted bugs caught. Notebook 14 (31 of 31 numbers), explainer section 16. Details: docs/gnn_definition.md, docs/results/gnn_runs.csv. No validation, test or stress row read.",
    "src": "docs/TASKS.md line 32"
+  },
+  {
+   "id": "Day 15",
+   "title": "Day 15",
+   "text": "freeze docs/model_plan_v2_gnn_tries.json (top 8 of the grid, plus the diversity rule) before any validation read; 8 validation tries; rule P; the 'two fits agree' line committed to configs/gnn.toml first; final fit twice; frozen model and manifest.",
+   "src": "docs/TASKS.md line 33"
   },
   {
    "id": "Day 16",
    "title": "Day 16",
    "text": "Ablations (e.g. layers, sampling size, with/without edge features, with/without baseline features).",
-   "src": "docs/TASKS.md line 33"
+   "src": "docs/TASKS.md line 34"
   },
   {
    "id": "Day 17",
    "title": "Day 17",
    "text": "8 GB memory and time profiling, written up with measured numbers.",
-   "src": "docs/TASKS.md line 34"
+   "src": "docs/TASKS.md line 35"
   },
   {
    "id": "Day 17b",
    "title": "Day 17b",
    "text": "tree v2, a regularised LightGBM with the same 8-try validation budget as the GNN (docs/model_plan_v2.json). Order as Day 9: TRAIN holdout, frozen tries, 8 validation tries, rule P, final model with its own manifest. Tree v1 stays frozen. Both trees are reported on Day 18.",
-   "src": "docs/TASKS.md line 35"
+   "src": "docs/TASKS.md line 36"
   },
   {
    "id": "Day 18",
    "title": "Day 18",
    "text": "Fair comparison against the baseline on the SAME test window, SAME labels and SAME metrics (PR-AUC, minority F1, precision/recall at alert budget K, per-pattern). Test window touched once, for both models together (unlock logged in docs/test_unlock_log.md). Model card v2.",
-   "src": "docs/TASKS.md line 36"
+   "src": "docs/TASKS.md line 37"
   },
   {
    "id": "Phase 4",
@@ -11137,7 +11139,7 @@ window.MW_DATA = {
     "MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.",
     "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule."
    ],
-   "src": "docs/TASKS.md line 38"
+   "src": "docs/TASKS.md line 39"
   },
   {
    "id": "Phase 5",
@@ -11148,7 +11150,7 @@ window.MW_DATA = {
     "Figure guardrail: every number in an answer is checked against tool outputs; unsupported sentences are blocked or rewritten.",
     "30-50 questions with expected facts, scored automatically, plus error analysis. Ollama and GNN training never share the GPU."
    ],
-   "src": "docs/TASKS.md line 44"
+   "src": "docs/TASKS.md line 45"
   },
   {
    "id": "Phase 6",
@@ -11159,7 +11161,7 @@ window.MW_DATA = {
     "README with measured results and limits, model card, data card, licence check of every dependency, CDLA-Sharing-1.0 review of anything derived.",
     "Three-minute demo video (the guardrail refusing an unsupported figure), LinkedIn post, resume bullets. Wording: \"evaluated on a public synthetic benchmark\"."
    ],
-   "src": "docs/TASKS.md line 50"
+   "src": "docs/TASKS.md line 51"
   }
  ]
 };

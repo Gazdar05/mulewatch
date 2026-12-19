@@ -551,13 +551,13 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </div>
 <div class="verdict good"><b class="tag">✔ The check passes:</b> with scrambled answers the model finds nothing. The earlier failure was caused by how the best round was picked, not by a leak.</div>
 <h3>Whole graph or sampled?</h3>
-<p>Two ways to train were compared with the same settings. A rule fixed in advance: the higher Sep 6 score wins, unless the gap is inside the better one's 95% range, in which case the whole graph wins.</p>
+<p>Two ways to train were compared with the same settings. A rule fixed in advance: the higher Sep 6 score wins, unless the gap is inside the better one's range of plausible values, in which case the whole graph wins.</p>
 <div class="result">
-<p>Sampled scored <b data-f="gnn.path.samp.pr" data-fmt="dec4"></b> (lower 95% end <b data-f="gnn.path.samp.low" data-fmt="dec4"></b>); the whole graph scored <b data-f="gnn.path.full.pr" data-fmt="dec4"></b>, below that end. So <b>sampled is the main path</b>. The whole-graph run was also flagged unstable: its largest raw score was <b data-f="gnn.path.full.maxscore" data-fmt="dec2"></b>, above the limit of <b data-f="gnn.path.maxlimit" data-fmt="dec1"></b>.</p>
+<p>Sampled scored <b data-f="gnn.path.samp.pr" data-fmt="dec4"></b> (lower end of its plausible range <b data-f="gnn.path.samp.low" data-fmt="dec4"></b>); the whole graph scored <b data-f="gnn.path.full.pr" data-fmt="dec4"></b>, below that end. So <b>sampled is the main path</b>. The whole-graph run was also flagged unstable: its largest raw score was <b data-f="gnn.path.full.maxscore" data-fmt="dec2"></b>, above the limit set in advance.</p>
 </div>
 <h3>Sixteen settings</h3>
 <p>Width (how many numbers per account), depth (how many rounds of listening), how the neighbours are combined (<b>sum</b> adds them up, <b>mean</b> averages them) and the learning rate (how big each training step is) were varied. Each setting ran once.</p>
-<div class="try"><div class="ttl">Try it: Sep 6 score for each setting (whiskers are 95% ranges) <span class="toynote">REAL RESULTS, TRAINING DAYS</span></div><div id="demo-grid" data-table="gnn_grid"></div></div>
+<div class="try"><div class="ttl">Try it: Sep 6 score for each setting (whiskers show the range of plausible values) <span class="toynote">REAL RESULTS, TRAINING DAYS</span></div><div id="demo-grid" data-table="gnn_grid"></div></div>
 <div class="result">
 <p><b data-f="gnn.grid.stable" data-fmt="int"></b> of <b data-f="gnn.grid.n" data-fmt="int"></b> settings stayed stable (no broken numbers, no exploding scores). Scores ran from <b data-f="gnn.grid.worst" data-fmt="dec4"></b> to <b data-f="gnn.grid.best" data-fmt="dec4"></b>; the most GPU memory any of them used was <b data-f="gnn.grid.peak" data-fmt="mib"></b>. For comparison, the tree on the same check scored <b data-f="gnn.tree.pr" data-fmt="dec4"></b>. Starting the same setting from three different random seeds moved its score by <b data-f="gnn.seed.spread" data-fmt="dec4"></b>, so differences smaller than that mean nothing.</p>
 </div>

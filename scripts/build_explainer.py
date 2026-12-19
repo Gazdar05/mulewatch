@@ -250,7 +250,6 @@ def _facts() -> dict:
     f["gnn.path.samp.pr"] = from_csv(gr, "pr_auc", run_id=samp_id)
     f["gnn.path.samp.low"] = from_csv(gr, "pr_auc_low", run_id=samp_id)
     f["gnn.path.full.maxscore"] = from_csv(gr, "max_abs_score", run_id=full_id)
-    f["gnn.path.maxlimit"] = from_text(ROOT / "configs" / "gnn.toml", r"max_abs_score = ([\d.]+)", "[stability] max_abs_score")
     f["gnn.base"] = from_csv(gr, "base_rate", run_id=samp_id)
     f["gnn.shuf.line"] = computed(2 * f["gnn.base"]["v"], "twice the Sep 6 base rate (the stop line agreed in advance)", f["gnn.base"])
     f["gnn.shuf.first"] = from_csv(gr, "pr_auc", run_id="shuffled-sampled-h64-l2-sum-lr0.001-s0")
@@ -342,7 +341,7 @@ def _road() -> list:
     lines = path.read_text(encoding="utf-8").splitlines()
     road, phase = [], None
     for n, line in enumerate(lines, start=1):
-        m = re.match(r"- (Day (?:13|14-15|16|17b|17|18))(?: \([^)]*\))?: (.*)", line)
+        m = re.match(r"- (Day (?:13|14|15|16|17b|17|18))(?: \([^)]*\))?: (.*)", line)
         if m:
             road.append({"id": m.group(1), "title": m.group(1), "text": m.group(2), "src": f"docs/TASKS.md line {n}"})
             continue
