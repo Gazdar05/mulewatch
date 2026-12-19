@@ -1,0 +1,15 @@
+{
+  "fixed_on": "2026-12-19",
+  "decided_by": "Zayyan (Day 13 close: 'Neighbour budget fixed at 25 per direction')",
+  "neighbour_budget": {
+    "per_direction_per_step": [25, 25],
+    "meaning": "In a sampled batch, an account hears from at most 25 transfers per direction (sends, rev_sends) in each of the 2 steps. Nothing is deleted from the graph.",
+    "code_constant": "mulewatch.sampling.NEIGHBOUR_BUDGET"
+  },
+  "fixed_before_any_gnn_validation_try": true,
+  "gnn_validation_tries_used_when_fixed": 0,
+  "validation_reads_when_fixed": "8 reporting reads, 0 tries (docs/validation_use_log.md rows 1-8; Day 13 read validation 0 times)",
+  "rule_for_changes": "The budget is a tunable. Any change made after a validation read counts as one of the 8 GNN validation tries (docs/model_plan_v2.json) and gets a row in docs/validation_use_log.md. A change before any GNN try needs Zayyan's approval and a new commit of this file.",
+  "evidence": "docs/sampling_definition.md (coverage table) and docs/results/sampling_checks.csv, TRAIN Sep 3-6 only",
+  "full_batch_path": "kept next to sampling; the main setting is chosen on Days 14-15"
+}

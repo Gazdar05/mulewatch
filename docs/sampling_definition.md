@@ -139,12 +139,12 @@ These counts are transfers, not distinct partners, because the sampler picks tra
 
 "Accounts complete" means the account hears from all of its transfers in that direction. At budget 25, between 185 and 258 non-hub accounts per window have more paying transfers than the budget, and between 2,200 and 8,485 have more paid transfers.
 
-**Proposal for Zayyan: 25 per direction per step, for both steps.**
+**Decided by Zayyan on 2026-12-19: 25 per direction per step, for both steps.** Fixed in `docs/gnn_neighbour_budget.json` and `sampling.NEIGHBOUR_BUDGET` before any GNN validation try (0 used).
 - **Coverage:** almost every non-hub account is heard in full.
 - **Cost:** no measurable extra memory or time against 10.
 - **Hubs:** still capped at 25.
 
-This is a proposal, not a decision. The budget is a tunable: the default is written into the frozen GNN try list before any validation try, and any change made after a validation read counts as one of the 8 GNN validation tries, logged in `docs/validation_use_log.md`.
+The budget is a tunable: the default is written into the frozen GNN try list before any validation try, and any change made after a validation read counts as one of the 8 GNN validation tries, logged in `docs/validation_use_log.md`.
 
 ## Conditions from Zayyan (2026-12-19)
 

@@ -252,3 +252,12 @@ def test_coverage_can_leave_accounts_out():
     rows = sampling.coverage(edge_index, n_nodes=3, budgets=(1,), leave_out=[0])
     hears = [r for r in rows if r["direction"] == "hears_from_payers"][0]
     assert hears["accounts"] == 1 and hears["transfers"] == 1
+
+
+def test_neighbour_budget_constant_matches_the_committed_file():
+    import json
+    from pathlib import Path
+
+    f = json.loads((Path(__file__).resolve().parents[1] / "docs" / "gnn_neighbour_budget.json").read_text(encoding="utf-8"))
+    assert tuple(f["neighbour_budget"]["per_direction_per_step"]) == sampling.NEIGHBOUR_BUDGET == (25, 25)
+    assert f["fixed_before_any_gnn_validation_try"] is True and f["gnn_validation_tries_used_when_fixed"] == 0

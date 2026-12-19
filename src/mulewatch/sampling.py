@@ -34,6 +34,7 @@ REV = (NODE, "rev_sends", NODE)
 EDGE_TYPES = (SENDS, REV)
 DIRECTION_NAMES = {SENDS: "hears_from_payers", REV: "hears_from_payees"}
 BUDGETS = (5, 10, 15, 25)  # measured on TRAIN windows (5a); the default is chosen from them
+NEIGHBOUR_BUDGET = (25, 25)  # fixed 2026-12-19 in docs/gnn_neighbour_budget.json, before any GNN validation try
 
 
 class LeakError(RuntimeError):
