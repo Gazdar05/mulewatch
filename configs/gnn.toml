@@ -17,7 +17,7 @@ precision = "amp"    # mixed precision: most arithmetic in 16-bit numbers, sums 
 seed = 0
 
 [path]
-main = "undecided"   # "full" or "sampled": set by the D3 path rule on the TRAIN holdout (Day 14)
+main = "sampled"     # D3 path rule on the TRAIN holdout, Day 14: sampled 0.4687 (0.4362-0.5036) vs full 0.4106
 batch_size = 2048    # seeds per sampled batch
 fanout_per_step = 25 # the fixed neighbour budget per direction per step (docs/gnn_neighbour_budget.json)
 
