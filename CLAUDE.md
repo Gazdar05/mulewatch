@@ -2,7 +2,7 @@
 
 Owner: Zayyan Gazdar (final-year CS, HELP University, Kuala Lumpur). Source of truth: MuleWatch Build Brief (15 Dec 2026). Mode: FULL build (about 34 days, range 28-40+, my estimate from the brief), including Phase 3, the GNN. Decided 2026-12-16.
 
-University restart date: UNKNOWN. Do not assume it.
+University date: not a constraint on this project (Zayyan's decision, 2026-12-18). Time never justifies trimming, rushing or skipping work; quality and honest results come first.
 
 ## What this is
 Graph-based money-mule detector on the IBM AMLworld HI-Small synthetic benchmark. Pipeline, not a notebook: DuckDB -> features -> XGBoost/LightGBM baseline -> GNN (PyTorch Geometric) -> MLflow -> FastAPI in Docker -> drift monitor -> guard-railed LangGraph investigator (local Ollama) -> GitHub Pages demo.
