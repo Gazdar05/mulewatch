@@ -244,6 +244,33 @@ def _facts() -> dict:
     f["samp.checks.passed"] = {"v": int((rc.value.astype(str) == "True").sum()),
                                "src": f"{_rel(sc)}: 'real_checks' rows equal to True"}
 
+    gr = RES / "gnn_runs.csv"
+    full_id, samp_id = "path-full-h64-l2-sum-lr0.001-s0", "path-sampled-h64-l2-sum-lr0.001-s0"
+    f["gnn.path.full.pr"] = from_csv(gr, "pr_auc", run_id=full_id)
+    f["gnn.path.samp.pr"] = from_csv(gr, "pr_auc", run_id=samp_id)
+    f["gnn.path.samp.low"] = from_csv(gr, "pr_auc_low", run_id=samp_id)
+    f["gnn.path.full.maxscore"] = from_csv(gr, "max_abs_score", run_id=full_id)
+    f["gnn.path.maxlimit"] = from_text(ROOT / "configs" / "gnn.toml", r"max_abs_score = ([\d.]+)", "[stability] max_abs_score")
+    f["gnn.base"] = from_csv(gr, "base_rate", run_id=samp_id)
+    f["gnn.shuf.line"] = computed(2 * f["gnn.base"]["v"], "twice the Sep 6 base rate (the stop line agreed in advance)", f["gnn.base"])
+    f["gnn.shuf.first"] = from_csv(gr, "pr_auc", run_id="shuffled-sampled-h64-l2-sum-lr0.001-s0")
+    fixed = [from_csv(gr, "pr_auc", run_id=f"shuffled-fixed-sampled-h64-l2-sum-lr0.001-s{i}") for i in range(3)]
+    f["gnn.shuf.fixed.max"] = computed(max(x["v"] for x in fixed), "highest of the three fixed-epoch shuffled runs", *fixed)
+    f["gnn.shuf.fixed.min"] = computed(min(x["v"] for x in fixed), "lowest of the three fixed-epoch shuffled runs", *fixed)
+    un = [from_csv(gr, "pr_auc", run_id=f"untrained-sampled-h64-l2-sum-lr0.001-s{i}") for i in range(10)]
+    f["gnn.untrained.max"] = computed(max(x["v"] for x in un), "highest of ten untrained networks", *un)
+    f["gnn.untrained.min"] = computed(min(x["v"] for x in un), "lowest of ten untrained networks", *un)
+    seeds = [from_csv(gr, "pr_auc", run_id=f"seeds-sampled-h64-l2-sum-lr0.001-s{i}") for i in range(3)]
+    f["gnn.seed.spread"] = computed(max(x["v"] for x in seeds) - min(x["v"] for x in seeds),
+                                    "highest minus lowest of the three seed runs", *seeds)
+    grid = pd.read_csv(gr).query("kind == 'grid'")
+    f["gnn.grid.n"] = {"v": int(len(grid)), "src": f"{_rel(gr)}: rows with kind 'grid'"}
+    f["gnn.grid.stable"] = {"v": int(grid.stable.sum()), "src": f"{_rel(gr)}: grid rows with stable True"}
+    f["gnn.grid.best"] = {"v": _plain(grid.pr_auc.max()), "src": f"{_rel(gr)}: highest pr_auc among grid rows"}
+    f["gnn.grid.worst"] = {"v": _plain(grid.pr_auc.min()), "src": f"{_rel(gr)}: lowest pr_auc among grid rows"}
+    f["gnn.grid.peak"] = {"v": _plain(grid.peak_mib.max()), "src": f"{_rel(gr)}: highest peak_mib among grid rows"}
+    f["gnn.tree.pr"] = from_csv(RES / "holdout.csv", "pr_auc_all", num_leaves=15, min_leaf=200)
+
     plan = DOCS / "model_plan_v2.json"
     f["plan.tries.gnn"] = from_json(plan, "validation_try_budget.gnn")
     f["plan.tries.tree_v2"] = from_json(plan, "validation_try_budget.tree_v2")
@@ -282,6 +309,10 @@ def _tables() -> dict:
                                  "view == 'all' and split == 'validation Sep 7-8'", sort="high_first", head=8),
         "gnn_memory": table(RES / "gnn_memory_real.csv", ["setting", "mode", "graph", "edges", "hidden", "layers",
                                                           "precision", "status", "peak_mib"]),
+        "gnn_grid": table(RES / "gnn_runs.csv", ["run_id", "hidden", "layers", "aggr", "lr", "pr_auc", "pr_auc_low",
+                                                 "pr_auc_high", "peak_mib"], "kind == 'grid'"),
+        "gnn_shuffle": table(RES / "gnn_runs.csv", ["run_id", "kind", "pr_auc"],
+                             "kind in ['shuffled', 'shuffled-fixed', 'untrained']"),
     }
 
 

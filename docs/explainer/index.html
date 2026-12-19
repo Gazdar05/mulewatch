@@ -169,7 +169,7 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <details><summary><span class="done">✔</span> Features: turn transfers into numbers per account-day</summary>Forty columns, each using only the past and today. (Section 7)</details>
 <details><summary><span class="done">✔</span> Tree model: LightGBM, frozen after a fixed plan</summary>Sections 8 to 13.</details>
 <details><summary><span class="done">✔</span> Graph: accounts as nodes, transfers as edges</summary>Section 14.</details>
-<details><summary><span class="next">…</span> GNN, fair test, service, investigator, demo</summary>The road ahead (Section 15).</details>
+<details><summary><span class="next">…</span> GNN, fair test, service, investigator, demo</summary>The road ahead (Section 17).</details>
 </div>
 </div>
 <div class="questions">
@@ -539,9 +539,44 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </div>
 </section>
 
-<!-- ============================================================ 16 -->
-<section id="s15" data-short="16 Road">
-<h2>16. Will it fit, and what is left</h2>
+<!-- ============================================================ 16 (Day 14) -->
+<section id="s14c" data-short="16 Training">
+<h2>16. Training the GNN: first runs, on training days only</h2>
+<h3>The idea</h3>
+<p>A <b>graph neural network</b> scores an account by letting it collect information from the accounts it traded with, then passing that through small trainable layers. On Day 14 it was trained for the first time, <b>on the training days only</b>: it learns from Sep 3 to 5 and is checked on Sep 6, a day it never learned from. The validation, test and stress days stayed closed, so none of today's scores is a final result. They are for choosing settings.</p>
+<p>Before trusting any score we ask: <b>if the answers were scrambled, would the model still look good?</b> It must not. This is the <b>shuffled-label check</b>: the real model finds nothing when there is nothing to find. The line agreed in advance is twice the base rate (what random guessing scores).</p>
+<div class="try"><div class="ttl">Try it: a check that failed, and the fair version <span class="toynote">REAL RESULTS, TRAINING DAYS</span></div><div id="demo-shuffle"></div></div>
+<div class="result">
+<p>The first shuffled run scored <b data-f="gnn.shuf.first" data-fmt="dec4"></b>, above the stop line of <b data-f="gnn.shuf.line" data-fmt="dec4"></b>. That run picked the training round with the best Sep 6 score, and scrambled networks wander, so “pick the best of many” finds a lucky high. Ten networks that were <i>never trained at all</i> scored <b data-f="gnn.untrained.min" data-fmt="dec4"></b> to <b data-f="gnn.untrained.max" data-fmt="dec4"></b>. The fair version trains a fixed number of rounds and scores once, like the tree's check did: three runs scored <b data-f="gnn.shuf.fixed.min" data-fmt="dec4"></b> to <b data-f="gnn.shuf.fixed.max" data-fmt="dec4"></b>, about the base rate of <b data-f="gnn.base" data-fmt="dec4"></b>. Both stay in the log.</p>
+</div>
+<div class="verdict good"><b class="tag">✔ The check passes:</b> with scrambled answers the model finds nothing. The earlier failure was caused by how the best round was picked, not by a leak.</div>
+<h3>Whole graph or sampled?</h3>
+<p>Two ways to train were compared with the same settings. A rule fixed in advance: the higher Sep 6 score wins, unless the gap is inside the better one's 95% range, in which case the whole graph wins.</p>
+<div class="result">
+<p>Sampled scored <b data-f="gnn.path.samp.pr" data-fmt="dec4"></b> (lower 95% end <b data-f="gnn.path.samp.low" data-fmt="dec4"></b>); the whole graph scored <b data-f="gnn.path.full.pr" data-fmt="dec4"></b>, below that end. So <b>sampled is the main path</b>. The whole-graph run was also flagged unstable: its largest raw score was <b data-f="gnn.path.full.maxscore" data-fmt="dec2"></b>, above the limit of <b data-f="gnn.path.maxlimit" data-fmt="dec1"></b>.</p>
+</div>
+<h3>Sixteen settings</h3>
+<p>Width (how many numbers per account), depth (how many rounds of listening), how the neighbours are combined (<b>sum</b> adds them up, <b>mean</b> averages them) and the learning rate (how big each training step is) were varied. Each setting ran once.</p>
+<div class="try"><div class="ttl">Try it: Sep 6 score for each setting (whiskers are 95% ranges) <span class="toynote">REAL RESULTS, TRAINING DAYS</span></div><div id="demo-grid" data-table="gnn_grid"></div></div>
+<div class="result">
+<p><b data-f="gnn.grid.stable" data-fmt="int"></b> of <b data-f="gnn.grid.n" data-fmt="int"></b> settings stayed stable (no broken numbers, no exploding scores). Scores ran from <b data-f="gnn.grid.worst" data-fmt="dec4"></b> to <b data-f="gnn.grid.best" data-fmt="dec4"></b>; the most GPU memory any of them used was <b data-f="gnn.grid.peak" data-fmt="mib"></b>. For comparison, the tree on the same check scored <b data-f="gnn.tree.pr" data-fmt="dec4"></b>. Starting the same setting from three different random seeds moved its score by <b data-f="gnn.seed.spread" data-fmt="dec4"></b>, so differences smaller than that mean nothing.</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Not a result yet:</b> sixteen settings were tried and the best of them is slightly too good by luck, and the training rounds were picked using Sep 6. Whether the GNN beats the tree is decided only on the validation days (Day 15) and then on the test days (Day 18), with the same split and labels for both.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s14cq1"><p class="qtext">Why did a scrambled-label model score above guessing in the first check, and why is the second check fair?</p><div class="model">The first run chose the training round with the best Sep 6 score. Even a model that learns nothing wanders up and down, so the best of many rounds looks lucky. The fair check fixes the number of rounds and scores once, so nothing is picked using the answers.</div></div>
+<div class="q" data-id="s14cq2"><p class="qtext">The best setting beat the next best by less than a setting's own seed-to-seed wobble. What should we conclude?</p><div class="model">That the two are tied. A gap smaller than the seed-to-seed wobble could come from luck alone, so we do not call either one better.</div></div>
+<div class="mcq" data-id="s14cm" data-answer="b"><p class="qtext">Why do we not announce that the GNN beats the tree from these numbers?</p>
+<div class="opt" data-opt="a">The GNN scored lower than the tree</div>
+<div class="opt" data-opt="b">They come from training days, after many tries; the fair comparison uses days the models never touched</div>
+<div class="opt" data-opt="c">The tree used a different label</div>
+<p class="why">Both models must be compared on the same fixed validation and test days, with settings chosen in advance. A score picked as the best of sixteen on the day it is checked on is optimistic.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 17 -->
+<section id="s15" data-short="17 Road">
+<h2>17. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">

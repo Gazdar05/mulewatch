@@ -753,7 +753,39 @@
     draw("payers");
   }
 
-  // ---------------- section 16: memory (real) + road ahead ----------------
+  // ---------------- section 16: GNN training (real, training days only) ----------------
+  function demoShuffle() {
+    const box = $("#demo-shuffle");
+    const rows = rowsOf("gnn_shuffle");
+    const seed = r => r.run_id.match(/-s(\d+)$/)[1];
+    const order = { shuffled: 0, "shuffled-fixed": 1, untrained: 2 };
+    const label = r => r.kind === "shuffled" ? "scrambled, best round picked on Sep 6" : r.kind === "shuffled-fixed" ? `scrambled, fixed rounds, seed ${seed(r)}` : `never trained, seed ${seed(r)}`;
+    const cls = r => r.kind === "shuffled" ? "s3" : r.kind === "shuffled-fixed" ? "s1" : "s2";
+    const sorted = rows.slice().sort((a, b) => order[a.kind] - order[b.kind] || +seed(a) - +seed(b));
+    hbars(box, sorted.map(r => ({ label: label(r), value: r.pr_auc, text: fmt(r.pr_auc, "dec4"), cls: cls(r),
+      tip: [label(r), `Sep 6 score ${fmt(r.pr_auc, "dec4")}`, "source: docs/results/gnn_runs.csv"] })),
+    { fmt: "dec4", left: 250, right: 70, bar: 16, gap: 6, max: 0.02,
+      refs: [{ value: fact("gnn.base").v, label: "guessing", anchor: "end" }, { value: fact("gnn.shuf.line").v, label: "stop line", cls: "barline", anchor: "start" }],
+      label: "Sep 6 score with scrambled answers, against the guessing level and the stop line" });
+  }
+
+  function demoGrid() {
+    const box = $("#demo-grid");
+    const chart = h(box, "div");
+    const draw = aggr => {
+      const rows = rowsOf("gnn_grid").filter(r => r.aggr === aggr).sort((a, b) => a.hidden - b.hidden || a.layers - b.layers || b.lr - a.lr);
+      hbars(chart, rows.map(r => ({ label: `width ${r.hidden} · ${r.layers} layers · step ${r.lr}`, value: r.pr_auc, lo: r.pr_auc_low, hi: r.pr_auc_high,
+        text: fmt(r.pr_auc, "dec3"), cls: "s1",
+        tip: [r.run_id, `Sep 6 score ${fmt(r.pr_auc, "dec4")}`, `95% range ${fmt(r.pr_auc_low, "dec4")} to ${fmt(r.pr_auc_high, "dec4")}`, `GPU memory ${comma(r.peak_mib)} MiB`, "source: docs/results/gnn_runs.csv"] })),
+      { fmt: "dec3", left: 250, right: 70, bar: 18, gap: 8, max: 0.6, refs: [{ value: fact("gnn.tree.pr").v, label: "tree, same check", cls: "baseline", anchor: "end" }],
+        label: "Sep 6 score for each setting" });
+    };
+    segmented(box, [["sum", "Neighbours added up (sum)"], ["mean", "Neighbours averaged (mean)"]], draw, "sum");
+    box.appendChild(chart);
+    draw("sum");
+  }
+
+  // ---------------- section 17: memory (real) + road ahead ----------------
   function demoMemory() {
     const box = $("#demo-memory");
     const chart = h(box, "div");
@@ -906,7 +938,7 @@
   function run() {
     fillFacts();
     [demoParts, demoRare, demoLabels, demoSplit, demoLeak, demoCutoff, demoFloors, demoFeatures, demoSingle, demoTree,
-      demoTuning, demoViews, demoBudget, demoPR, demoReliance, demoChecks, demoWindow, demoMP, demoWindows, demoSampling, demoCoverage, demoMemory, demoRoad]
+      demoTuning, demoViews, demoBudget, demoPR, demoReliance, demoChecks, demoWindow, demoMP, demoWindows, demoSampling, demoCoverage, demoShuffle, demoGrid, demoMemory, demoRoad]
       .forEach(f => { try { f(); } catch (e) { console.error(f.name, e); } });
     setupQuestions();
     setupDownload();
