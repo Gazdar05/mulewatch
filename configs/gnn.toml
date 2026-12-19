@@ -1,0 +1,34 @@
+# Day 14: settings of the GNN. Rules and reasons: docs/gnn_definition.md.
+# Read with Python's built-in tomllib by mulewatch.gnn.load_config (every key is required and checked).
+# Any change made after the first GNN validation read counts as one of the 8 GNN tries
+# (docs/model_plan_v2.json) and gets a row in docs/validation_use_log.md.
+
+[model]
+hidden = 64          # width: how many numbers describe each account inside the network
+layers = 2           # message-passing steps: 2 = an account hears from its partners' partners
+aggr = "sum"         # how one step combines the messages an account hears: "sum" or "mean"
+norm = "layer"       # "layer": the summed messages are rescaled before each step's MLP (Day 14 finding)
+
+[train]
+lr = 1e-3            # learning rate of AdamW
+weight_decay = 0.01  # AdamW's default pull towards small weights
+clip = 1.0           # gradient clipping: no single step can move the weights too far
+precision = "amp"    # mixed precision: most arithmetic in 16-bit numbers, sums kept in 32-bit
+seed = 0
+
+[path]
+main = "undecided"   # "full" or "sampled": set by the D3 path rule on the TRAIN holdout (Day 14)
+batch_size = 2048    # seeds per sampled batch
+fanout_per_step = 25 # the fixed neighbour budget per direction per step (docs/gnn_neighbour_budget.json)
+
+[full]
+max_epochs = 400     # one epoch = one step per fitting day (the whole day graph at once)
+patience = 40        # stop after this many epochs without a better Sep 6 PR-AUC
+
+[sampled]
+max_epochs = 60      # one epoch = every seed of every fitting day once, in batches
+patience = 8
+
+[stability]
+max_abs_score = 30.0 # a raw score (logit) above 30 counts as exploding, as for the tree
+diverge_ratio = 2.0  # the mean loss of the last 5 epochs above 2 x the lowest loss counts as diverging
