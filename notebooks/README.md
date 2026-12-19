@@ -16,3 +16,4 @@
 14. `notebooks/11_gpu_memory.ipynb` (Day 11, written on Day 13b: does a GNN fit on the 8 GB card) reads only saved files: `docs/gpu_check.md`, `docs/results/gnn_memory.csv` and `docs/results/gnn_memory_real.csv`. No data and no GPU are needed.
 15. `notebooks/13_sampling.ipynb` (Day 13: neighbour sampling and the midnight guard) reads `docs/results/sampling_checks.csv` and `docs/gnn_neighbour_budget.json`, and runs the sampler on small made-up graphs. It needs the `gnn` extra (torch, torch_geometric, pyg_lib); no data files.
 16. First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).
+16. `notebooks/14_gnn_training.ipynb` (Day 14: the first GNN runs, on the training days only) reads only saved files: `docs/results/gnn_runs.csv`, `docs/results/holdout.csv` and `configs/gnn.toml`. No data and no GPU are needed.
