@@ -212,6 +212,38 @@ def _facts() -> dict:
     f["mem.gpu_total"] = from_text(gm, r"The GPU has ([\d,]+) MiB", "'Real fit': the GPU size")
     f["mem.fit_line"] = from_text(gm, r"Rows with a peak above about ([\d,]+) MiB", "'Real fit': the fit line")
 
+    sc = RES / "sampling_checks.csv"
+
+    def samp(section, day, name, cast=int):
+        d = from_csv(sc, "value", section=section, day=day, name=name)
+        d["v"] = cast(d["v"])
+        return d
+
+    bud = from_json(DOCS / "gnn_neighbour_budget.json", "neighbour_budget.per_direction_per_step")
+    f["samp.budget"] = computed(bud["v"][0], "neighbour budget per direction per step (first of the two steps)", bud)
+    f["samp.hub.busiest"] = samp("hub_numbers", "2022-09-03", "busiest_hub_degree")
+    f["samp.hub.transfers"] = samp("coverage", "2022-09-03", "hub_hears_from_payees_k25_transfers")
+    f["samp.hub.kept"] = samp("coverage", "2022-09-03", "hub_hears_from_payees_k25_transfers_kept")
+    for k in (5, 10, 15, 25):
+        for direction, key in (("hears_from_payers", "payers"), ("hears_from_payees", "payees")):
+            a = samp("coverage", "2022-09-03", f"non_hub_{direction}_k{k}_accounts_complete")
+            b = samp("coverage", "2022-09-03", f"non_hub_{direction}_k{k}_accounts")
+            f[f"samp.cov.{key}.k{k}"] = computed(a["v"] / b["v"], "share of non-hub accounts that hear from ALL their "
+                                                 "transfers in that direction (scored day Sep 3)", a, b)
+    f["samp.mem.full_amp"] = samp("gpu", "2022-09-03", "full_all_amp_peak_mib", float)
+    f["samp.mem.full_fp32"] = samp("gpu", "2022-09-03", "full_all_fp32_peak_mib", float)
+    f["samp.mem.sampled"] = samp("gpu", "2022-09-03", "sampled_25x25_amp_peak_mib", float)
+    f["samp.time.full"] = samp("gpu", "2022-09-03", "full_all_amp_seconds_per_pass", float)
+    f["samp.time.sampled"] = samp("gpu", "2022-09-03", "sampled_25x25_amp_seconds_per_pass", float)
+    f["samp.steps.sampled"] = samp("gpu", "2022-09-03", "sampled_25x25_amp_steps_per_pass")
+    f["samp.hub.weekend_partners"] = samp("hub_partners_by_day", "2022-09-03", "partners (Saturday)")
+    f["samp.hub.weekday_partners"] = samp("hub_partners_by_day", "2022-09-05", "partners (Monday)")
+    rc = pd.read_csv(sc)
+    rc = rc[rc.section == "real_checks"]
+    f["samp.checks.total"] = {"v": int(len(rc)), "src": f"{_rel(sc)}: rows in section 'real_checks'"}
+    f["samp.checks.passed"] = {"v": int((rc.value.astype(str) == "True").sum()),
+                               "src": f"{_rel(sc)}: 'real_checks' rows equal to True"}
+
     plan = DOCS / "model_plan_v2.json"
     f["plan.tries.gnn"] = from_json(plan, "validation_try_budget.gnn")
     f["plan.tries.tree_v2"] = from_json(plan, "validation_try_budget.tree_v2")

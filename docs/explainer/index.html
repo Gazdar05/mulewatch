@@ -512,9 +512,36 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </div>
 </section>
 
-<!-- ============================================================ 15 -->
-<section id="s15" data-short="15 Road">
-<h2>15. Will it fit, and what is left</h2>
+<!-- ============================================================ 15 (Day 13) -->
+<section id="s14b" data-short="15 Sampling">
+<h2>15. Sampling: hearing from a few neighbours, never from the future</h2>
+<h3>The idea</h3>
+<p>Some accounts, the hubs, deal with tens of thousands of others. Letting one of them hear from every neighbour is expensive, and its signal gets drowned out. <b>Neighbour sampling</b> lets each account hear from a limited number of its transfers per direction (the <b>neighbour budget</b>), picked at random with a fixed seed so the run can be repeated. Nothing is deleted from the graph; only what one learning step looks at is limited.</p>
+<p>The safety rule is the same as before: the sampler works only inside the scored day's graph, and every batch is checked again. If any transfer from midnight after the scored day, or from before the window, shows up, the run stops. Labels are never stored in the graph; each batch looks up the labels of its own learning rows only.</p>
+<div class="try"><div class="ttl">Try it: one busy account and a budget <span class="toynote">MADE-UP EXAMPLE</span></div><div id="demo-sampling"></div></div>
+<div class="result">
+<p>Chosen budget: <b data-f="samp.budget" data-fmt="int"></b> transfers per direction per step. On the largest training window the busiest hub made <b data-f="samp.hub.busiest" data-fmt="int"></b> transfers; with the budget, the hubs are heard through at most <b data-f="samp.hub.kept" data-fmt="int"></b> of the <b data-f="samp.hub.transfers" data-fmt="int"></b> transfers they made. Ordinary accounts are barely touched, as the chart shows.</p>
+<div class="try"><div class="ttl">Share of ordinary accounts that hear from ALL their transfers, by budget (real, training day Sep 3)</div><div id="demo-coverage"></div></div>
+<p>The hubs follow a daily schedule: <b data-f="samp.hub.weekend_partners" data-fmt="int"></b> partner accounts on a Saturday, <b data-f="samp.hub.weekday_partners" data-fmt="int"></b> on a Monday, the same set on the next day each time. That is why two different windows could show identical counts. It looks like a habit of the simulator, not a claim about real banks.</p>
+<p>Two ways to train were built and tested side by side. On the largest window the whole graph at once peaked at <b data-f="samp.mem.full_amp" data-fmt="mib"></b> in mixed precision (<b data-f="samp.mem.full_fp32" data-fmt="mib"></b> in full precision) and sampling at <b data-f="samp.mem.sampled" data-fmt="mib"></b>; a pass over all learning rows took <b data-f="samp.time.full" data-fmt="dec3"></b> seconds in one step against <b data-f="samp.time.sampled" data-fmt="dec3"></b> seconds in <b data-f="samp.steps.sampled" data-fmt="int"></b> steps. These came from a network with random weights, to size the work, not from the real model.</p>
+<p>On real training days, <b data-f="samp.checks.passed" data-fmt="int"></b> of <b data-f="samp.checks.total" data-fmt="int"></b> checks passed: every batch inside the window, every learning row in exactly one batch, and identical batches after deleting every later transfer.</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Built and checked, not yet trained:</b> sampling is not needed for memory. Whether the whole graph or sampling is the main setting is decided when the first training runs are compared.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s14bq1"><p class="qtext">Why does the planted-bug testing matter for the sampler?</p><div class="model">A test that never fails proves nothing. Each test was run against a deliberately broken sampler (future transfers allowed, labels attached, budget switched off) and had to fail. Only then do its passes mean something.</div></div>
+<div class="q" data-id="s14bq2"><p class="qtext">Why must two samplers never run in turn inside one check?</p><div class="model">They share one random-number state, so interleaving them changes the picks even on the same graph. The first version of the check did this and raised a false alarm.</div></div>
+<div class="mcq" data-id="s14bm" data-answer="c"><p class="qtext">What does a neighbour budget of k do to a hub that made far more than k transfers?</p>
+<div class="opt" data-opt="a">Deletes its other transfers from the data</div>
+<div class="opt" data-opt="b">Hides the hub from the scoring</div>
+<div class="opt" data-opt="c">Limits how many of its transfers one learning step listens to; the data stays whole</div>
+<p class="why">The graph is unchanged. Only the sample a step looks at is limited, and the same seed repeats the same sample.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 16 -->
+<section id="s15" data-short="16 Road">
+<h2>16. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">

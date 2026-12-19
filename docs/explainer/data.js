@@ -746,6 +746,94 @@ window.MW_DATA = {
    "v": 6500,
    "src": "docs/gnn_memory.md: 'Real fit': the fit line"
   },
+  "samp.budget": {
+   "v": 25,
+   "src": "computed: neighbour budget per direction per step (first of the two steps), from docs/gnn_neighbour_budget.json"
+  },
+  "samp.hub.busiest": {
+   "v": 57151,
+   "src": "docs/results/sampling_checks.csv: row section='hub_numbers', day='2022-09-03', name='busiest_hub_degree', column value"
+  },
+  "samp.hub.transfers": {
+   "v": 151119,
+   "src": "docs/results/sampling_checks.csv: row section='coverage', day='2022-09-03', name='hub_hears_from_payees_k25_transfers', column value"
+  },
+  "samp.hub.kept": {
+   "v": 375,
+   "src": "docs/results/sampling_checks.csv: row section='coverage', day='2022-09-03', name='hub_hears_from_payees_k25_transfers_kept', column value"
+  },
+  "samp.cov.payers.k5": {
+   "v": 0.611822547177245,
+   "src": "computed: share of non-hub accounts that hear from ALL their transfers in that direction (scored day Sep 3), from docs/results/sampling_checks.csv"
+  },
+  "samp.cov.payees.k5": {
+   "v": 0.8081854224595874,
+   "src": "computed: share of non-hub accounts that hear from ALL their transfers in that direction (scored day Sep 3), from docs/results/sampling_checks.csv"
+  },
+  "samp.cov.payers.k10": {
+   "v": 0.8770872483541988,
+   "src": "computed: share of non-hub accounts that hear from ALL their transfers in that direction (scored day Sep 3), from docs/results/sampling_checks.csv"
+  },
+  "samp.cov.payees.k10": {
+   "v": 0.9021685428584261,
+   "src": "computed: share of non-hub accounts that hear from ALL their transfers in that direction (scored day Sep 3), from docs/results/sampling_checks.csv"
+  },
+  "samp.cov.payers.k15": {
+   "v": 0.982081839954345,
+   "src": "computed: share of non-hub accounts that hear from ALL their transfers in that direction (scored day Sep 3), from docs/results/sampling_checks.csv"
+  },
+  "samp.cov.payees.k15": {
+   "v": 0.946590802373107,
+   "src": "computed: share of non-hub accounts that hear from ALL their transfers in that direction (scored day Sep 3), from docs/results/sampling_checks.csv"
+  },
+  "samp.cov.payers.k25": {
+   "v": 0.9993839438577053,
+   "src": "computed: share of non-hub accounts that hear from ALL their transfers in that direction (scored day Sep 3), from docs/results/sampling_checks.csv"
+  },
+  "samp.cov.payees.k25": {
+   "v": 0.9826773807628078,
+   "src": "computed: share of non-hub accounts that hear from ALL their transfers in that direction (scored day Sep 3), from docs/results/sampling_checks.csv"
+  },
+  "samp.mem.full_amp": {
+   "v": 3991.2,
+   "src": "docs/results/sampling_checks.csv: row section='gpu', day='2022-09-03', name='full_all_amp_peak_mib', column value"
+  },
+  "samp.mem.full_fp32": {
+   "v": 4984.7,
+   "src": "docs/results/sampling_checks.csv: row section='gpu', day='2022-09-03', name='full_all_fp32_peak_mib', column value"
+  },
+  "samp.mem.sampled": {
+   "v": 598.6,
+   "src": "docs/results/sampling_checks.csv: row section='gpu', day='2022-09-03', name='sampled_25x25_amp_peak_mib', column value"
+  },
+  "samp.time.full": {
+   "v": 0.164,
+   "src": "docs/results/sampling_checks.csv: row section='gpu', day='2022-09-03', name='full_all_amp_seconds_per_pass', column value"
+  },
+  "samp.time.sampled": {
+   "v": 3.108,
+   "src": "docs/results/sampling_checks.csv: row section='gpu', day='2022-09-03', name='sampled_25x25_amp_seconds_per_pass', column value"
+  },
+  "samp.steps.sampled": {
+   "v": 72,
+   "src": "docs/results/sampling_checks.csv: row section='gpu', day='2022-09-03', name='sampled_25x25_amp_steps_per_pass', column value"
+  },
+  "samp.hub.weekend_partners": {
+   "v": 10129,
+   "src": "docs/results/sampling_checks.csv: row section='hub_partners_by_day', day='2022-09-03', name='partners (Saturday)', column value"
+  },
+  "samp.hub.weekday_partners": {
+   "v": 24695,
+   "src": "docs/results/sampling_checks.csv: row section='hub_partners_by_day', day='2022-09-05', name='partners (Monday)', column value"
+  },
+  "samp.checks.total": {
+   "v": 33,
+   "src": "docs/results/sampling_checks.csv: rows in section 'real_checks'"
+  },
+  "samp.checks.passed": {
+   "v": 21,
+   "src": "docs/results/sampling_checks.csv: 'real_checks' rows equal to True"
+  },
   "plan.tries.gnn": {
    "v": 8,
    "src": "docs/model_plan_v2.json: validation_try_budget.gnn"
@@ -10675,7 +10763,7 @@ window.MW_DATA = {
   {
    "id": "Day 13",
    "title": "Day 13",
-   "text": "Neighbour sampling that only uses edges at or before each cut-off; leakage tests for sampling and message passing.",
+   "text": "approved as 1a, 2a, 3b, 4a, 5a, 6a with Zayyan's conditions. Sampling only inside the day-D graph, with a time check on the full graph and on every batch; two edge types (sends, rev_sends), each with its own neighbour budget; labels never inside the graph; the budget is the hub cap (5c decided as 4a), the full-batch path keeps every hub transfer (stated). Both paths kept and tested; tests S1-S10 with 17 planted bugs, all caught, including sampling every neighbour = the whole graph. Real checks on TRAIN Sep 3-6 all pass (21), 0 validation reads, no label read. Sep 5 / Sep 6 identical hub counts resolved: the hubs repeat a daily schedule (weekend and weekday sets). PyG's time-aware sampling is inclusive at the seed time: documented, not used. Measured (probe GNN, width 64, 2 layers): full batch 3,991 MiB mixed / 4,985 MiB fp32 on the largest window, sampled under 600 MiB; sampling is not needed for memory, the main setting is chosen on Days 14-15. Neighbour budget fixed by Zayyan at 25 per direction (docs/gnn_neighbour_budget.json; a tunable, fixed before any validation try). See docs/sampling_definition.md. Original text: Neighbour sampling that only uses edges at or before each cut-off; leakage tests for sampling and message passing.",
    "src": "docs/TASKS.md line 30"
   },
   {

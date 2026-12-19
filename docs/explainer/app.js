@@ -711,7 +711,49 @@
     { fmt: "int", label: "Edges in each day's graph" });
   }
 
-  // ---------------- section 15: memory (real) + road ahead ----------------
+  // ---------------- section 15: sampling (toy) + coverage (real) ----------------
+  function demoSampling() {
+    const box = $("#demo-sampling");
+    const S = T.sampling;
+    const lab = h(box, "label", "slider");
+    lab.textContent = "Neighbour budget: ";
+    const inp = h(lab, "input");
+    Object.assign(inp, { type: "range", min: 1, max: S.payers, value: 5 });
+    const kOut = h(lab, "b");
+    const seedLab = h(box, "label", "slider");
+    seedLab.textContent = "Random seed: ";
+    const sel = h(seedLab, "select");
+    Object.keys(S.order).forEach(k => { const o = h(sel, "option", "", k); o.value = k; });
+    const grid = h(box, "div", "ranked");
+    const out = h(box, "div", "readout");
+    const draw = () => {
+      const k = +inp.value, picked = new Set(S.order[sel.value].slice(0, k));
+      kOut.textContent = k;
+      grid.innerHTML = "";
+      for (let i = 1; i <= S.payers; i++) h(grid, "div", "rk " + (picked.has(i) ? "flag" : ""), "A" + i);
+      out.innerHTML = "";
+      h(out, "div", "", `The busy account hears from ${k} of its ${S.payers} payers in this step (highlighted).`);
+      h(out, "div", "muted", "Same seed, same picks, every time. Change the seed and the picks change. With a budget of " + S.payers + " it hears from everyone, which is the whole-graph path.");
+    };
+    inp.oninput = sel.onchange = draw;
+    draw();
+  }
+
+  function demoCoverage() {
+    const box = $("#demo-coverage");
+    const chart = h(box, "div");
+    const draw = key => {
+      const ks = [5, 10, 15, 25];
+      hbars(chart, ks.map(k => { const f = fact(`samp.cov.${key}.k${k}`); return { label: `budget ${k}`, value: f.v, text: fmt(f.v, "pct1"),
+        cls: k === fact("samp.budget").v ? "s2" : "s1", tip: [`budget ${k}`, `${fmt(f.v, "pct1")} of ordinary accounts hear from all their transfers`, "source: docs/results/sampling_checks.csv"] }; }),
+      { fmt: "pct1", max: 1, left: 120, label: "Share of ordinary accounts that hear from all their transfers" });
+    };
+    segmented(box, [["payers", "Hearing from payers"], ["payees", "Hearing from payees"]], draw, "payers");
+    box.appendChild(chart);
+    draw("payers");
+  }
+
+  // ---------------- section 16: memory (real) + road ahead ----------------
   function demoMemory() {
     const box = $("#demo-memory");
     const chart = h(box, "div");
@@ -864,7 +906,7 @@
   function run() {
     fillFacts();
     [demoParts, demoRare, demoLabels, demoSplit, demoLeak, demoCutoff, demoFloors, demoFeatures, demoSingle, demoTree,
-      demoTuning, demoViews, demoBudget, demoPR, demoReliance, demoChecks, demoWindow, demoMP, demoWindows, demoMemory, demoRoad]
+      demoTuning, demoViews, demoBudget, demoPR, demoReliance, demoChecks, demoWindow, demoMP, demoWindows, demoSampling, demoCoverage, demoMemory, demoRoad]
       .forEach(f => { try { f(); } catch (e) { console.error(f.name, e); } });
     setupQuestions();
     setupDownload();

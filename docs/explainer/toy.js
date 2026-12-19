@@ -74,6 +74,16 @@ window.MW_TOY = {
     { from: "X", to: "Z", t: 72 },
     { from: "Z", to: "Y", t: 80 }
   ],
+  // Sampling demo: a made-up busy account paid by 30 made-up accounts. order[seed] is the order in which
+  // the sampler would pick them for that made-up random seed.
+  sampling: {
+    payers: 30,
+    order: {
+      1: [27, 17, 12, 11, 24, 2, 6, 30, 8, 21, 10, 29, 18, 14, 1, 20, 23, 7, 13, 22, 15, 16, 4, 9, 3, 25, 26, 28, 19, 5],
+      2: [4, 23, 18, 16, 1, 26, 5, 8, 15, 17, 21, 25, 13, 19, 11, 14, 24, 29, 7, 20, 9, 10, 22, 6, 12, 27, 3, 2, 30, 28],
+      3: [27, 22, 10, 15, 11, 6, 2, 23, 7, 13, 14, 17, 28, 26, 4, 30, 9, 24, 1, 25, 3, 29, 21, 16, 20, 12, 5, 18, 19, 8]
+    }
+  },
   // Message passing demo: which nodes are "suspicious" before any passing.
   mp_start: { P2: 1, Y: 0.6 }
 };
