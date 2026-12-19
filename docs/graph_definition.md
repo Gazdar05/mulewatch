@@ -49,7 +49,7 @@ The seeds are exactly the tree's learning rows: `model.learning_rows`, Sep 3-6, 
 
 Their checksum equals the tree's learning rows (`docs/graph_manifest.json`, `seeds`).
 
-**Hubs (5a).** Hubs stay in the graph as neighbours, with their own inputs, but are never seeds. They are scored and reported like the tree's hubs. In Sep 1-6 the busiest hub made 101,368 transfers to other accounts (14,230 different receivers); the next made 61,947 (8,846 receivers). Across all receiving accounts, 99% receive at most 31 transfers (self-transfers left out). Whether to cap how many of a hub's neighbours are sampled or aggregated (5c) is decided on Days 13-14, with numbers.
+**Hubs (5a).** Hubs stay in the graph as neighbours, with their own inputs, but are never seeds. They are scored and reported like the tree's hubs. In Sep 1-6 the busiest hub made 101,368 transfers to other accounts (14,230 different receivers); the next made 61,947 (8,846 receivers). Across all receiving accounts, 99% receive at most 31 transfers (self-transfers left out). Whether to cap how many of a hub's neighbours are sampled or aggregated (5c) was decided on Day 13 as 4a: the neighbour budget is the cap in the sampled path, no transfer is deleted, and in the full-batch path a hub hears from every transfer (stated, not capped). Numbers and tests: `docs/sampling_definition.md`.
 
 ## Sizes (TRAIN and validation, measured)
 
