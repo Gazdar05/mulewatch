@@ -21,3 +21,6 @@ KGAT_*
 *.parquet
 *.bundle
 .ipynb_checkpoints/
+
+# Per-run training logs (the summary rows are in docs/results/gnn_runs.csv)
+runs/
