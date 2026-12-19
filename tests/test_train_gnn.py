@@ -46,3 +46,25 @@ def test_the_script_never_names_validation_test_or_stress_data():
     for word in ('"validation"', '"test"', '"stress"', "unlock_reason"):
         assert word not in text
     assert tg.FIT_DAYS == ("2022-09-03", "2022-09-04", "2022-09-05") and tg.CHECK_DAY == "2022-09-06"
+
+
+# ---------------------------------------------------------------- D11 as approved after the hard stop (2026-12-19)
+
+def test_shuffled_check_uses_the_fixed_epochs_of_the_default_sampled_run(tmp_path):
+    """Zayyan, 2026-12-19: shuffled labels are trained a fixed 27 epochs (the best epoch of the
+    default sampled holdout run) and scored once, with no picking of epochs on Sep 6."""
+    assert tg.fixed_epochs(tg.RUNS_CSV) == 27
+    log = tmp_path / "runs.csv"
+    log.write_text("run_id,best_epoch\npath-full-h64-l2-sum-lr0.001-s0,215\n"
+                   "path-sampled-h64-l2-sum-lr0.001-s0,31\n", encoding="utf-8")
+    assert tg.fixed_epochs(log) == 31
+
+
+def test_only_shuffled_runs_meet_the_shuffled_stop_line():
+    high = {"pr_auc": 0.0094, "pr_auc_new": 0.0094, "base_rate": 0.0037}
+    assert tg.stop_reasons(high, "shuffled-fixed")  # the line applies
+    assert tg.stop_reasons(high, "untrained") == []  # descriptive only: random weights, no label used
+    lucky = high | {"pr_auc_new": 0.0101}  # chance can put new accounts above all accounts
+    assert tg.stop_reasons(lucky, "grid") and tg.stop_reasons(lucky, "untrained") == []
+    cfg = gnn.load_config(ROOT / "configs" / "gnn.toml")
+    assert tg.run_id("shuffled-fixed", cfg) != tg.run_id("shuffled", cfg)

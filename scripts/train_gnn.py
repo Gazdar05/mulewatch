@@ -2,7 +2,8 @@
 
 Run each step on its own, in this order:
   .venv/Scripts/python scripts/train_gnn.py path      D3: both paths on the default settings -> the main path
-  .venv/Scripts/python scripts/train_gnn.py shuffled  D11: labels in random order, 3 seeds (must score like guessing)
+  .venv/Scripts/python scripts/train_gnn.py shuffled  D11: labels in random order, 3 seeds, fixed epochs (must score like guessing)
+  .venv/Scripts/python scripts/train_gnn.py untrained random weights, never trained, 10 seeds (what chance looks like)
   .venv/Scripts/python scripts/train_gnn.py seeds     D8: the default settings with 3 seeds (seed noise)
   .venv/Scripts/python scripts/train_gnn.py grid      D5: 16 settings, stability filter (D6 for width 128 x 3 layers)
 Every run adds one row to docs/results/gnn_runs.csv and writes runs/<run_id>.json (gitignored).
@@ -45,6 +46,11 @@ GRID = [dict(hidden=h, layers=l, aggr=a, lr=lr)
         for h, l, a, lr in itertools.product((64, 128), (2, 3), ("sum", "mean"), (1e-3, 3e-4))]
 SAMPLED_IF_FULL = {(128, 3)}  # D6: 7,158 MiB in full batch on the largest window (docs/gnn_memory.md)
 SHUFFLE_STOP = 2.0  # D11: shuffled-label PR-AUC must stay below 2 x the base rate
+# D11 as approved by Zayyan after the hard stop of 2026-12-19: the first version picked the best of
+# 19 epochs using the real Sep 6 labels (0.0140, a selection effect). Now shuffled labels are trained
+# for the fixed number of epochs that the default sampled holdout run chose, and scored once.
+DEFAULT_SAMPLED_RUN = "path-sampled-h64-l2-sum-lr0.001-s0"
+UNTRAINED_SEEDS = tuple(range(10))
 LEAK_STOP = 0.70  # any holdout PR-AUC above this stops the block (hard stop)
 
 
@@ -60,10 +66,18 @@ def run_id(kind: str, cfg: dict) -> str:
     return f"{kind}-{cfg['path']['main']}-h{m['hidden']}-l{m['layers']}-{m['aggr']}-lr{t['lr']:g}-s{t['seed']}"
 
 
+def fixed_epochs(runs_csv) -> int:
+    """The best epoch of the default sampled holdout run: the fixed length of the shuffled check."""
+    runs = pd.read_csv(runs_csv)
+    return int(runs.loc[runs["run_id"] == DEFAULT_SAMPLED_RUN, "best_epoch"].item())
+
+
 def stop_reasons(report: dict, kind: str) -> list[str]:
     """Hard stops of the block plan that a single holdout run can trigger."""
     out = []
-    if kind == "shuffled":
+    if kind == "untrained":
+        return out  # descriptive only: random weights, no label used
+    if kind.startswith("shuffled"):
         if report["pr_auc"] >= SHUFFLE_STOP * report["base_rate"]:
             out.append(f"shuffled-label PR-AUC {report['pr_auc']:.4f} is not below {SHUFFLE_STOP} x base rate "
                        f"{report['base_rate']:.4f}: information may be leaking")
@@ -122,7 +136,23 @@ def setup_gpu():
     return free
 
 
-def one_run(kind: str, cfg: dict, graphs: dict, checks: dict, note: str = "", shuffle_seed: int | None = None) -> dict:
+def _untrained(cfg: dict, fit) -> gnn.FitResult:
+    """Random weights, never trained: what chance looks like with these inputs (no label is used)."""
+    import time
+
+    import torch
+
+    torch.cuda.reset_peak_memory_stats()
+    start = time.perf_counter()
+    net = gnn.build_model(cfg).to("cuda")
+    weight = gnn.pos_weight(pd.concat([gnn.seed_frame(g) for g in fit], ignore_index=True))
+    return gnn.FitResult(net, 0, 0, [], weight, time.perf_counter() - start, torch.cuda.max_memory_allocated() / 2**20)
+
+
+def one_run(kind: str, cfg: dict, graphs: dict, checks: dict, note: str = "", shuffle_seed: int | None = None,
+            epochs: int | None = None) -> dict:
+    """One holdout run. With epochs: a fixed number of epochs, no early stopping, scored once on Sep 6.
+    kind 'untrained': no training at all."""
     import torch
 
     rid = run_id(kind, cfg)
@@ -132,18 +162,23 @@ def one_run(kind: str, cfg: dict, graphs: dict, checks: dict, note: str = "", sh
         fit = gnn.shuffled_graphs(fit, seed=shuffle_seed)
     check = graphs[CHECK_DAY]
     torch.cuda.empty_cache()
+    log = (lambda r: print(f"  epoch {r['epoch']:3d} loss {r['loss']:.4f} Sep 6 PR-AUC {r['check_pr_auc']:.4f}", flush=True)
+           if r["epoch"] % 10 == 0 or r["epoch"] < 4 else None)
     try:
-        result = gnn.train(fit, cfg, check_graph=check, device="cuda",
-                           log=lambda r: print(f"  epoch {r['epoch']:3d} loss {r['loss']:.4f} "
-                                               f"Sep 6 PR-AUC {r['check_pr_auc']:.4f}", flush=True)
-                           if r["epoch"] % 10 == 0 or r["epoch"] < 4 else None)
+        if kind == "untrained":
+            result = _untrained(cfg, fit)
+        elif epochs is not None:
+            result = gnn.train(fit, cfg, epochs=epochs, device="cuda", log=log)
+        else:
+            result = gnn.train(fit, cfg, check_graph=check, device="cuda", log=log)
     except torch.OutOfMemoryError:
         raise SystemExit(f"STOP: {rid} needs more than {FIT_LINE_MIB} MiB (hard stop: ask Zayyan)")
     scores = gnn.score(result.model, check, cfg, device="cuda")
     fit_seeds = pd.concat([gnn.seed_frame(g) for g in fit], ignore_index=True)
     report = gnn.holdout_report(fit_seeds, gnn.seed_frame(check), scores)
     st = cfg["stability"]
-    stable, why = gnn.stability([h["loss"] for h in result.history], scores, st["max_abs_score"], st["diverge_ratio"])
+    losses = [h["loss"] for h in result.history] or [1.0]  # untrained: no loss, only the scores are checked
+    stable, why = gnn.stability(losses, scores, st["max_abs_score"], st["diverge_ratio"])
     m, t = cfg["model"], cfg["train"]
     row = {"run_id": rid, "kind": kind, "note": note, "written_on": str(date.today()),
            "git_commit": git("rev-parse", "--short", "HEAD"),
@@ -182,7 +217,7 @@ def main_path(cfg: dict) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("step", choices=["path", "shuffled", "seeds", "grid"])
+    parser.add_argument("step", choices=["path", "shuffled", "untrained", "seeds", "grid"])
     args = parser.parse_args()
     cfg = gnn.load_config(CONFIG)
     if args.step != "path":
@@ -196,9 +231,14 @@ def main() -> int:
         print(f"\nD3 path rule: full {rows['full']['pr_auc']:.4f}, sampled {rows['sampled']['pr_auc']:.4f} "
               f"(sampled 95% range {rows['sampled']['pr_auc_low']:.4f}-{rows['sampled']['pr_auc_high']:.4f}) -> {answer}")
     elif args.step == "shuffled":
+        epochs = fixed_epochs(RUNS_CSV)
         for s in SEEDS:
-            one_run("shuffled", gnn.with_settings(cfg, seed=s), graphs, checks,
-                    note=f"D11 labels shuffled with seed {s}", shuffle_seed=s)
+            one_run("shuffled-fixed", gnn.with_settings(cfg, seed=s), graphs, checks, shuffle_seed=s, epochs=epochs,
+                    note=f"D11 labels shuffled with seed {s}; fixed {epochs} epochs, scored once (Zayyan, 2026-12-19)")
+    elif args.step == "untrained":
+        for s in UNTRAINED_SEEDS:
+            one_run("untrained", gnn.with_settings(cfg, seed=s), graphs, checks,
+                    note="random weights, never trained, no label used (diagnosis of the D11 hard stop)")
     elif args.step == "seeds":
         for s in SEEDS:
             one_run("seeds", gnn.with_settings(cfg, seed=s), graphs, checks, note="D8 seed noise")
