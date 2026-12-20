@@ -56,3 +56,4 @@ Tests written first with planted bugs caught; the full suite and `scripts/prepus
 | D5 rule, D7 rule P and the D8 agree line (`configs/gnn.toml` `[agree]`) | c7c22e7 | 0 GNN tries |
 | D17 headline rule (the table above) | 3e16245 | 0 tree v2 reads |
 | The 8 frozen GNN tries, `docs/model_plan_v2_gnn_tries.json`, sha256 `7552d3d5d73bcecda6ffd8c0783a708358681f60a176b6f38ff826fc270b4d85` | 14e4dc1 | 0 GNN tries |
+| All 8 GNN tries logged, before the final GNN fit (the D8 line is older: c7c22e7) | e2d6d2a | 8 GNN tries, 0 tree v2 reads |

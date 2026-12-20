@@ -1,4 +1,4 @@
-# GNN definition (Day 14: the model, training and the TRAIN holdout)
+# GNN definition (Day 14: the model, training and the TRAIN holdout; Day 15: validation and the final model)
 
 Approved by Zayyan in the block plan of 2026-12-19 (D2 model, D3 path rule, D4 recipe, D5 grid and stability filter, D6, D8 seeds, D11 shuffled labels, D13 settings file, D14 run log). Code: `src/mulewatch/gnn.py`, `scripts/train_gnn.py`. Settings: `configs/gnn.toml`. Tests: `tests/test_gnn.py` (no torch, also on CI), `tests/test_gnn_torch.py` (torch), `tests/test_train_gnn.py`. Run log: `docs/results/gnn_runs.csv` (one row per run, never replaced); per-epoch histories in `runs/*.json` (gitignored). The graph is defined in `docs/graph_definition.md` (Day 12) and the sampling in `docs/sampling_definition.md` (Day 13).
 
@@ -128,6 +128,93 @@ Planted bugs, each made the named test fail:
 
 ## What this does NOT allow us to claim
 
-- Nothing here is a validation or test result. The Sep 6 numbers choose settings on TRAIN only; the 8 validation tries come on Day 15.
+- The Sep 6 numbers of Day 14 are not results. They choose settings on TRAIN only. The validation numbers are in the Day 15 part below, and nothing here is a test result.
 - The GNN scores account-days, so these numbers are not comparable with published AMLworld results, which score transactions.
 - Nothing is a claim about real banks: evaluated on a public synthetic benchmark.
+
+# Day 15: eight validation tries and the final GNN
+
+Approved by Zayyan in the block plan of 2026-12-19 (D5, D7, D8, D11) and repeated on 2026-12-20 (`docs/block_conditions.md`). Code: `scripts/gnn_validation.py`, the Day 15 rules in `src/mulewatch/gnn.py`, `report.breakdowns`. Numbers: `docs/results/gnn_tuning_log.csv`, `results.csv`, `gnn_pattern_breakdown.csv`, `gnn_format_breakdown.csv`, `gnn_budget_curve.csv`. The notebook is `notebooks/15_gnn_validation.ipynb`.
+
+## The order, and proof that the rules came first
+
+| Step | Commit |
+|---|---|
+| Rule P (D7), the 8-tries rule (D5), the "two fits agree" line (D8) | c7c22e7 |
+| The 8 tries frozen, `docs/model_plan_v2_gnn_tries.json`, sha256 `7552d3d5d73bcecd...` | 14e4dc1 |
+| First GNN read of validation (try 1) | after 848e694 |
+| All 8 tries logged | e2d6d2a |
+| Final fit, manifest | 1c687ab |
+
+The first try row and the first validation log row were written after 848e694; every try row carries the commit and the sha256 of the frozen file. Commit 6f99723 (partial tries log, made while the tries were running) changed no code or settings.
+
+## The 8 tries
+
+The 8 best stable settings of the Day 14 grid. Their Sep 6 scores span 0.0460, wider than the seed noise of 0.0146, so they are not near-copies and the diversity rule was not needed. Each was fitted on Sep 3-6 (743,830 learning rows, no hubs) for the number of epochs its holdout run had chosen. Each then scored all 450,244 account-days of Sep 7-8.
+
+| Try | Epochs | PR-AUC (95% range) | Without hubs | New accounts | Largest raw score | Time | Peak memory |
+|---|---|---|---|---|---|---|---|
+| h128 l2 mean 1e-3 | 14 | 0.5432 (0.5193-0.5678) | 0.5513 | 0.4777 | 15.1 | 301 s | 497 MiB |
+| h128 l3 mean 1e-3 | 14 | 0.5504 (0.5257-0.5732) | 0.5587 | 0.4792 | 10.0 | 634 s | 1,888 MiB |
+| **h64 l2 mean 1e-3** | 13 | **0.5358 (0.5133-0.5619)** | 0.5441 | 0.4685 | 13.8 | 286 s | 296 MiB |
+| h64 l3 mean 1e-3 | 13 | 0.5346 (0.5115-0.5576) | 0.5424 | 0.4681 | 9.8 | 510 s | 1,027 MiB |
+| h128 l3 mean 3e-4 | 13 | 0.5331 (0.5100-0.5546) | 0.5407 | 0.4622 | 10.7 | 575 s | 1,887 MiB |
+| h128 l2 sum 1e-3 | 13 | 0.5193 (0.4976-0.5439) | 0.5271 | 0.4508 | 17.0 | 258 s | 499 MiB |
+| h128 l2 mean 3e-4 | 13 | 0.5154 (0.4926-0.5393) | 0.5237 | 0.4465 | 16.8 | 267 s | 499 MiB |
+| h64 l2 sum 1e-3 | 27 | 0.5135 (0.4904-0.5393) | 0.5218 | 0.4564 | 28.7 | 536 s | 295 MiB |
+
+Leak stops (D11), checked after every try: no score above 0.70, and new accounts always below all accounts. No try came near the memory line of 6,500 MiB.
+
+## Rule P and the final model
+
+Best try: h128 l3 mean, lower end 0.5257. Going from simplest to most complex, the first try at or above that line is **h64 l2 mean, learning rate 0.001**, the simplest one on the list. It scores 0.0147 below the best try, about the size of seed noise.
+
+It was fitted twice. The D8 line allowed a PR-AUC difference of 0.0015 and asked for 95 shared accounts in each day's top 100. The two fits gave **identical scores for every account**, so the sampled path is repeatable on this machine.
+
+Frozen in `docs/gnn_manifest.json`: model file sha256 `eba558e1d5b45089...` (`models/gnn_day15.pt`, not in git), scoring seed 0, F1 cut-off 3.6934 on the raw score.
+
+## Results on validation (Sep 7-8, 1,629 positive)
+
+| View | GNN PR-AUC (95% range) | Tree v1 | GNN at 100 a day: precision, recall / ceiling |
+|---|---|---|---|
+| All | **0.5358** (0.5133-0.5619) | 0.3929 (0.3685-0.4154) | 1.00, 12.28% / 12.28% |
+| Without the 15 hubs | 0.5441 (0.5222-0.5682) | 0.3995 (0.3713-0.4256) | 1.00, 12.48% / 12.48% |
+| New accounts | 0.4685 (0.4462-0.4903) | 0.3116 (0.2855-0.3363) | 1.00, 15.05% / 15.05% |
+| Sep 7 / Sep 8 | 0.5539 / 0.5203 | 0.4201 / 0.3691 | 1.00 / 1.00 |
+
+F1 at the cut-off chosen on these same days: 0.560 (tree v1: 0.437). Both are slightly flattering.
+
+**What is better.** The 95% ranges of the GNN and of tree v1 don't overlap in any of the three views. At 500 alerts a day the GNN's precision is 0.734 against 0.567. At 1,000 a day it finds more of all 8 named schemes, for example scatter-gather 91.8% against 75.3%.
+
+**What is not better.**
+- At 100 a day it finds 0 of 651 unlisted positives, like tree v1. At 1,000 a day it finds 9.7% against 7.8%.
+- It finds 0 of 208 positives whose laundering was paid by cheque, credit card, cash or Bitcoin, even at 1,000 a day.
+- At 100 a day it finds less than tree v1 for 5 of the 8 named schemes. Bipartite falls from 13.4% to 3.1%.
+
+A perfect list of 100 a day says that part of this simulator's laundering is easy to spot. It is also a reason to look for a leak again: Day 16 repeats the shuffled-label check for this exact setting, on TRAIN only.
+
+## Tests and planted bugs (Day 15)
+
+`tests/test_gnn.py` (rules, no torch), `tests/test_gnn_validation.py` (the script's guards), `tests/test_report.py`.
+
+| Planted bug | Caught in |
+|---|---|
+| rule P takes the best try; sum before mean; "above" instead of "at or above"; width before layers (4 bugs) | test_gnn.py |
+| unstable settings allowed as tries; the diversity rule never used (2) | test_gnn.py |
+| the agree line ignores the alert lists; uses the best day instead of the worst (2) | test_gnn.py |
+| a changed training setting slips into the settings file | test_gnn.py |
+| an uncommitted tries file accepted; a file changed after the commit accepted; freezing twice (3) | test_gnn_validation.py |
+| a ninth try; a logged try runs again; the final fit before all 8 tries (3) | test_gnn_validation.py |
+| the validation read logged after the scoring instead of before | test_gnn_validation.py |
+| validation labels handed to the graph; the Sep 8 graph used for Sep 7 (2) | test_gnn_validation.py |
+| the 0.70 and new-accounts stops switched off | test_gnn_validation.py |
+| another model file accepted; saved weights not loaded (2) | test_gnn_validation.py |
+| the new-accounts view keeps known accounts | test_report.py |
+
+22 of 22 caught.
+
+## What Day 15 does NOT allow us to claim
+
+- Not a final result. The setting and the cut-off were chosen on these two days, so the numbers are somewhat optimistic. The test days stay locked until Day 18.
+- Not yet a fair win over "the tree": tree v1 had 4 tries, the GNN 8. Tree v2 gets 8 on Day 17b.
+- Not comparable with published AMLworld results, which score transactions. Nothing here says anything about real banks.
