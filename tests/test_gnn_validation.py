@@ -19,10 +19,7 @@ import gnn_validation as gv  # noqa: E402
 
 from mulewatch import features, gnn, graph  # noqa: E402
 
-try:
-    HAS_TORCH = importlib.util.find_spec("torch") is not None
-except ValueError:  # hidden by scripts/prepush_check.py
-    HAS_TORCH = False
+HAS_TORCH = importlib.util.find_spec("torch") is not None
 RUNS = ROOT / "docs" / "results" / "gnn_runs.csv"
 
 
