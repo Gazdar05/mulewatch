@@ -1,0 +1,7 @@
+a,b,view,difference,low,high,share_of_draws_a_higher,verdict
+GNN,tree v1,all,0.142855,0.12385,0.164231,1,GNN is clearly higher
+GNN,tree v1,no hubs,0.144616,0.123491,0.166029,1,GNN is clearly higher
+GNN,tree v2,all,0.0814031,0.0643631,0.103378,1,GNN is clearly higher
+GNN,tree v2,no hubs,0.082124,0.0634648,0.103752,1,GNN is clearly higher
+tree v2,tree v1,all,0.0614517,0.0470111,0.0745387,1,tree v2 is clearly higher
+tree v2,tree v1,no hubs,0.0624918,0.0470542,0.0792621,1,tree v2 is clearly higher
