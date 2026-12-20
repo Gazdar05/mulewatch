@@ -45,7 +45,9 @@ SCHEMA = {
     "full": {"max_epochs": int, "patience": int},
     "sampled": {"max_epochs": int, "patience": int},
     "stability": {"max_abs_score": float, "diverge_ratio": float},
+    "agree": {"max_pr_auc_diff": float, "min_shared_top100": int},
 }
+TRIES = 8  # validation tries of the GNN (docs/model_plan_v2.json)
 CHOICES = {("model", "aggr"): AGGRS, ("model", "norm"): NORMS, ("train", "precision"): PRECISIONS,
            ("path", "main"): PATHS + ("undecided",)}
 # Short names for with_settings(): hidden=128, path="sampled", full_patience=10, ...
@@ -96,6 +98,11 @@ def with_settings(cfg: dict, **changes) -> dict:
 
 def config_checksum(cfg: dict) -> str:
     return hashlib.sha256(json.dumps(cfg, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def training_checksum(cfg: dict) -> str:
+    """The settings checksum without [agree], which judges two finished fits and changes no training."""
+    return config_checksum({k: v for k, v in cfg.items() if k != "agree"})
 
 
 def fanout(cfg: dict) -> tuple[int, ...]:
@@ -157,6 +164,54 @@ def path_rule(full: dict, sampled: dict) -> str:
     if full["pr_auc"] >= sampled["pr_auc"]:
         return "full"
     return "full" if full["pr_auc"] >= sampled["pr_auc_low"] else "sampled"
+
+
+def _simplest_first(runs: pd.DataFrame) -> pd.DataFrame:
+    """D7 order: fewer layers, smaller width, mean before sum, larger learning rate."""
+    key = runs.assign(_sum=runs["aggr"] == "sum", _rate=-runs["lr"])
+    return runs.loc[key.sort_values(["layers", "hidden", "_sum", "_rate"], kind="stable").index]
+
+
+def pick_tries(grid: pd.DataFrame, seed_noise: float, n: int = TRIES) -> tuple[pd.DataFrame, dict]:
+    """D5: the top n stable settings by TRAIN-holdout PR-AUC. If they are within seed noise of each
+    other, the best setting of each width x layers x aggregation instead (8 different shapes)."""
+    ok = grid[grid["stable"].astype(bool)].sort_values("pr_auc", ascending=False, kind="stable")
+    if len(ok) < n:
+        raise ValueError(f"only {len(ok)} stable settings, need {n}")
+    top = ok.head(n)
+    span = float(top["pr_auc"].iloc[0] - top["pr_auc"].iloc[-1])
+    facts = {"top8_span": span, "seed_noise": float(seed_noise)}
+    if span > seed_noise:
+        return top, facts | {"rule": "top 8", "reason": f"the top {n} span {span:.4f}, wider than the seed noise of "
+                             f"{seed_noise:.4f}, so they are not near-copies and the top {n} are used"}
+    shapes = ok.drop_duplicates(["hidden", "layers", "aggr"])
+    if len(shapes) != n:
+        raise ValueError(f"{len(shapes)} different shapes, the diversity rule needs {n}")
+    return shapes, facts | {"rule": "diverse", "reason": f"the top {n} span {span:.4f}, within the seed noise of "
+                            f"{seed_noise:.4f}, so the best setting of each width x layers x aggregation is used"}
+
+
+def rule_p(tries: pd.DataFrame) -> str:
+    """D7: the simplest try whose validation PR-AUC reaches the lower 95% end of the best try."""
+    low = tries.loc[tries["pr_auc"].idxmax(), "pr_auc_low"]
+    t = _simplest_first(tries)
+    return str(t.loc[t["pr_auc"] >= low, "try"].iloc[0])
+
+
+def fits_agree(a: pd.DataFrame, b: pd.DataFrame, pr_auc_a: float, pr_auc_b: float, line: dict) -> dict:
+    """D8: do two fits of the same settings agree? a, b: node_id, day, score. Both conditions of the
+    [agree] section must hold; the shared top 100 is the worst day's number."""
+    key = ["node_id", "day"]
+    m = a[key + ["score"]].merge(b[key + ["score"]], on=key, suffixes=("_a", "_b"), validate="one_to_one")
+    if not len(m) == len(a) == len(b):
+        raise ValueError("the two fits did not score the same account-days")
+    shared = min(len(set(d.nlargest(100, "score_a").index) & set(d.nlargest(100, "score_b").index))
+                 for _, d in m.groupby("day"))
+    diff = abs(pr_auc_a - pr_auc_b)
+    return {"agree": bool(diff <= line["max_pr_auc_diff"] and shared >= line["min_shared_top100"]),
+            "pr_auc_diff": float(diff), "shared_top100": int(shared),
+            "largest_score_diff": float((m["score_a"] - m["score_b"]).abs().max()),
+            "identical_scores": bool((m["score_a"] == m["score_b"]).all())}
 
 
 def holdout_report(fit_seeds: pd.DataFrame, check_seeds: pd.DataFrame, scores, draws: int = metrics.DRAWS) -> dict:
@@ -385,3 +440,31 @@ def train(fit_graphs, cfg: dict, check_graph=None, epochs: int | None = None, de
     seconds = time.perf_counter() - start
     peak = torch.cuda.max_memory_allocated(dev) / 2**20 if dev.type == "cuda" else float("nan")
     return FitResult(net, best_epoch, len(history), history, weight, seconds, peak)
+
+
+# ---------------------------------------------------------------- the frozen model file
+
+def save_model(net, cfg: dict, path) -> str:
+    """Write the weights and the checksum of their settings; returns the file's sha256."""
+    import torch
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    weights = {k: v.detach().cpu() for k, v in net.state_dict().items()}
+    torch.save({"weights": weights, "training_config_sha256": training_checksum(cfg)}, path)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_model(path, cfg: dict, sha256: str):
+    """The saved network on the CPU. Refuses another file or other settings."""
+    import torch
+
+    path = Path(path)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        raise ValueError(f"{path.name} does not have the recorded sha256")
+    saved = torch.load(path, weights_only=True, map_location="cpu")
+    if saved["training_config_sha256"] != training_checksum(cfg):
+        raise ValueError(f"{path.name} was fitted with other settings")
+    net = build_model(cfg)
+    net.load_state_dict(saved["weights"])
+    return net.eval()

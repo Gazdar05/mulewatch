@@ -32,3 +32,10 @@ patience = 8
 [stability]
 max_abs_score = 30.0 # a raw score (logit) above 30 counts as exploding, as for the tree
 diverge_ratio = 2.0  # the mean loss of the last 5 epochs above 2 x the lowest loss counts as diverging
+
+[agree]
+# D8, written on Day 15 before the final fit: the final GNN is fitted twice with the same settings and seed.
+# Both lines must hold on validation, or the final model is not frozen and Zayyan is asked.
+# Why these lines: one tenth of the Day 14 seed noise (0.0146), and nearly the same daily alert list.
+max_pr_auc_diff = 0.0015   # largest allowed gap between the two fits' pooled PR-AUC
+min_shared_top100 = 95     # of each day's 100 highest scores, at least this many accounts in both lists
