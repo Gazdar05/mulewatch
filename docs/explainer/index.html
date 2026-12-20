@@ -607,8 +607,35 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 18 -->
-<section id="s15" data-short="18 Road">
-<h2>18. Will it fit, and what is left</h2>
+<section id="s14e" data-short="18 Parts">
+<h2>18. Taking the GNN apart</h2>
+<h3>The idea</h3>
+<p>To see what a part of a model is doing, remove it, train again and look at the score. This is called an <b>ablation</b>. All of this was done on the training days only, to compare the versions with each other. These are not results.</p>
+<p>First, how big is luck? The same model was trained with three random starting points (<b>seeds</b>). Their scores differed by <b data-f="abg.spread" data-fmt="dec4"></b>. A change smaller than that is not called a difference.</p>
+<div class="try"><div class="ttl">Try it: hover over a bar (orange: further from the base than luck) <span class="toynote">REAL RESULTS, TRAINING DAYS</span></div><div id="demo-ablations" data-table="gnn_ablations"></div></div>
+<div class="result">
+<p>The base scores <b data-f="abg.base" data-fmt="dec4"></b>. With <b>no transfers to listen to</b> it falls to <b data-f="abg.nograph" data-fmt="dec4"></b>. Listening only to the accounts it <b>paid</b> gives <b data-f="abg.payees" data-fmt="dec4"></b>, while listening only to the accounts that <b>paid it</b> gives <b data-f="abg.payers" data-fmt="dec4"></b>: the money coming in carries the signal. Without the hand-made columns it gets <b data-f="abg.notree" data-fmt="dec4"></b>, and with every transfer since the first day <b data-f="abg.growing" data-fmt="dec4"></b>.</p>
+</div>
+<h3>A check that stopped the work</h3>
+<p>The model was also trained on <b>scrambled answers</b>. It should then score about as well as guessing. The line agreed in advance was twice that.</p>
+<div class="result">
+<p>The first run scored <b data-f="abg.shuf0" data-fmt="dec4"></b>, above the line of <b data-f="gnn.shuf.line" data-fmt="dec4"></b>, so the work stopped. Ten scrambled runs then averaged <b data-f="diag.shuffled.mean" data-fmt="dec4"></b> (<b data-f="diag.shuffled.over" data-fmt="int"></b> above the line). Ten networks that were never trained averaged <b data-f="diag.untrained.mean" data-fmt="dec4"></b> (<b data-f="diag.untrained.over" data-fmt="int"></b> above it). A network that never saw an answer can cross the line too, so the line sits inside the noise of this check. The failed run stays in the log, and the line was not moved.</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ What this can't show:</b> small effects, since each version ran once. A scrambled-answer check also can't find inputs that look into the future; other tests do that.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s14eq1"><p class="qtext">Why run the unchanged model three times before reading any ablation?</p><div class="model">To know how far the score moves by luck alone. Without that, a small change could be taken for the effect of the removed part.</div></div>
+<div class="mcq" data-id="s14em" data-answer="b"><p class="qtext">A never-trained network crossed the leak line. What does that tell us?</p>
+<div class="opt" data-opt="a">The network secretly saw the answers</div>
+<div class="opt" data-opt="b">Crossing the line can happen by luck, so it isn't proof of a leak by itself</div>
+<div class="opt" data-opt="c">The line should be quietly moved</div>
+<p class="why">A network with random weights can happen to rank accounts by an input that is useful on its own, and so beat guessing without having learned anything.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 19 -->
+<section id="s15" data-short="19 Road">
+<h2>19. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">

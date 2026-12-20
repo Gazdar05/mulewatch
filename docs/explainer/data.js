@@ -1010,6 +1010,54 @@ window.MW_DATA = {
    "v": 208,
    "src": "docs/results/gnn_format_breakdown.csv: sum of positives, formats other than ACH, view 'all'"
   },
+  "abg.base": {
+   "v": 0.511788,
+   "src": "docs/results/gnn_ablations.csv: row kind='base', column pr_auc"
+  },
+  "abg.nograph": {
+   "v": 0.396448,
+   "src": "docs/results/gnn_ablations.csv: row kind='no graph', column pr_auc"
+  },
+  "abg.notree": {
+   "v": 0.449634,
+   "src": "docs/results/gnn_ablations.csv: row kind='no tree columns', column pr_auc"
+  },
+  "abg.payees": {
+   "v": 0.412781,
+   "src": "docs/results/gnn_ablations.csv: row kind='hears from payees only', column pr_auc"
+  },
+  "abg.payers": {
+   "v": 0.498193,
+   "src": "docs/results/gnn_ablations.csv: row kind='hears from payers only', column pr_auc"
+  },
+  "abg.growing": {
+   "v": 0.463707,
+   "src": "docs/results/gnn_ablations.csv: row kind='growing graph', column pr_auc"
+  },
+  "abg.shuf0": {
+   "v": 0.00767526,
+   "src": "docs/results/gnn_ablations.csv: row kind='shuffled labels, seed 0', column pr_auc"
+  },
+  "abg.spread": {
+   "v": 0.021516000000000035,
+   "src": "computed: highest minus lowest of the three base seeds, from docs/results/gnn_ablations.csv"
+  },
+  "diag.shuffled.mean": {
+   "v": 0.005184692837084578,
+   "src": "docs/results/gnn_shuffle_diagnosis.csv: mean pr_auc, rows with kind 'shuffled'"
+  },
+  "diag.shuffled.over": {
+   "v": 2,
+   "src": "docs/results/gnn_shuffle_diagnosis.csv: rows with kind 'shuffled' above twice the base rate"
+  },
+  "diag.untrained.mean": {
+   "v": 0.004163097477605502,
+   "src": "docs/results/gnn_shuffle_diagnosis.csv: mean pr_auc, rows with kind 'untrained'"
+  },
+  "diag.untrained.over": {
+   "v": 1,
+   "src": "docs/results/gnn_shuffle_diagnosis.csv: rows with kind 'untrained' above twice the base rate"
+  },
   "plan.tries.gnn": {
    "v": 8,
    "src": "docs/model_plan_v2.json: validation_try_budget.gnn"
@@ -2199,6 +2247,101 @@ window.MW_DATA = {
      "pr_auc_new": 0.45635,
      "seconds": 535.7,
      "peak_mib": 295.0
+    }
+   ]
+  },
+  "gnn_ablations": {
+   "src": "docs/results/gnn_ablations.csv (where kind.str.startswith('shuffled') == False)",
+   "rows": [
+    {
+     "kind": "base",
+     "pr_auc": 0.511788,
+     "pr_auc_low": 0.478183,
+     "pr_auc_high": 0.54788
+    },
+    {
+     "kind": "base seed 1",
+     "pr_auc": 0.494098,
+     "pr_auc_low": 0.461337,
+     "pr_auc_high": 0.530246
+    },
+    {
+     "kind": "base seed 2",
+     "pr_auc": 0.490272,
+     "pr_auc_low": 0.456419,
+     "pr_auc_high": 0.525447
+    },
+    {
+     "kind": "no graph",
+     "pr_auc": 0.396448,
+     "pr_auc_low": 0.369795,
+     "pr_auc_high": 0.431132
+    },
+    {
+     "kind": "budget 10",
+     "pr_auc": 0.504908,
+     "pr_auc_low": 0.472286,
+     "pr_auc_high": 0.538856
+    },
+    {
+     "kind": "no edge inputs",
+     "pr_auc": 0.499796,
+     "pr_auc_low": 0.465849,
+     "pr_auc_high": 0.533401
+    },
+    {
+     "kind": "no tree columns",
+     "pr_auc": 0.449634,
+     "pr_auc_low": 0.419162,
+     "pr_auc_high": 0.48514
+    },
+    {
+     "kind": "hears from payers only",
+     "pr_auc": 0.498193,
+     "pr_auc_low": 0.468074,
+     "pr_auc_high": 0.535435
+    },
+    {
+     "kind": "hears from payees only",
+     "pr_auc": 0.412781,
+     "pr_auc_low": 0.381804,
+     "pr_auc_high": 0.447938
+    },
+    {
+     "kind": "ego ids",
+     "pr_auc": 0.497747,
+     "pr_auc_low": 0.468667,
+     "pr_auc_high": 0.530249
+    },
+    {
+     "kind": "transfers rolled up",
+     "pr_auc": 0.516901,
+     "pr_auc_low": 0.48662,
+     "pr_auc_high": 0.549699
+    },
+    {
+     "kind": "1 layer",
+     "pr_auc": 0.494085,
+     "pr_auc_low": 0.456025,
+     "pr_auc_high": 0.53258
+    },
+    {
+     "kind": "3 layers",
+     "pr_auc": 0.507551,
+     "pr_auc_low": 0.477242,
+     "pr_auc_high": 0.541403
+    },
+    {
+     "kind": "growing graph",
+     "pr_auc": 0.463707,
+     "pr_auc_low": 0.429553,
+     "pr_auc_high": 0.499804
+    },
+    {
+     "kind": "budget all",
+     "pr_auc": 0.497296,
+     "pr_auc_low": 0.467394,
+     "pr_auc_high": 0.532551
     }
    ]
   },
@@ -11381,7 +11524,7 @@ window.MW_DATA = {
   {
    "id": "Day 16",
    "title": "Day 16",
-   "text": "Ablations (e.g. layers, sampling size, with/without edge features, with/without baseline features).",
+   "text": "ablations on the TRAIN holdout only, reported only (docs/gnn_ablations.md). Clearly worse than the base (more than the 0.0215 distance between 3 seeds): no graph, hearing only from payees, no tree columns, a growing graph. No clear effect: layers, neighbour budget, edge inputs, ego ids, hearing only from payers, learning on transfers. One hard stop (the shuffled check of the frozen setting, 0.0077 against 0.0073), diagnosed as noise in the check and accepted by Zayyan; the line is unchanged. Notebook 16, explainer section 18. No validation, test or stress row read.",
    "src": "docs/TASKS.md line 34"
   },
   {

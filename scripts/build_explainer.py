@@ -301,6 +301,22 @@ def _facts() -> dict:
     f["gnnv.nonach.positives"] = {"v": int(other.positives.sum()),
                                   "src": f"{_rel(RES / 'gnn_format_breakdown.csv')}: sum of positives, formats other than ACH, view 'all'"}
 
+    ab = RES / "gnn_ablations.csv"
+    for name, key in (("base", "base"), ("no graph", "nograph"), ("no tree columns", "notree"),
+                      ("hears from payees only", "payees"), ("hears from payers only", "payers"),
+                      ("growing graph", "growing"), ("shuffled labels, seed 0", "shuf0")):
+        f[f"abg.{key}"] = from_csv(ab, "pr_auc", kind=name)
+    seeds = [from_csv(ab, "pr_auc", kind=k) for k in ("base", "base seed 1", "base seed 2")]
+    f["abg.spread"] = computed(max(x["v"] for x in seeds) - min(x["v"] for x in seeds),
+                               "highest minus lowest of the three base seeds", *seeds)
+    diag = RES / "gnn_shuffle_diagnosis.csv"
+    d = pd.read_csv(diag)
+    for kind in ("shuffled", "untrained"):
+        v = d[d.kind == kind].pr_auc
+        f[f"diag.{kind}.mean"] = {"v": _plain(v.mean()), "src": f"{_rel(diag)}: mean pr_auc, rows with kind '{kind}'"}
+        f[f"diag.{kind}.over"] = {"v": int((v > 2 * f["gnn.base"]["v"]).sum()),
+                                  "src": f"{_rel(diag)}: rows with kind '{kind}' above twice the base rate"}
+
     plan = DOCS / "model_plan_v2.json"
     f["plan.tries.gnn"] = from_json(plan, "validation_try_budget.gnn")
     f["plan.tries.tree_v2"] = from_json(plan, "validation_try_budget.tree_v2")
@@ -345,6 +361,8 @@ def _tables() -> dict:
                              "kind in ['shuffled', 'shuffled-fixed', 'untrained']"),
         "gnn_tries": table(RES / "gnn_tuning_log.csv", ["try", "hidden", "layers", "aggr", "lr", "pr_auc", "pr_auc_low",
                                                         "pr_auc_high", "pr_auc_new", "seconds", "peak_mib"]),
+        "gnn_ablations": table(RES / "gnn_ablations.csv", ["kind", "pr_auc", "pr_auc_low", "pr_auc_high"],
+                               "kind.str.startswith('shuffled') == False"),
         "gnn_patterns": table(RES / "gnn_pattern_breakdown.csv", ["typology", "positives", "share_100", "share_1000"],
                               "view == 'all'", sort="positives"),
     }

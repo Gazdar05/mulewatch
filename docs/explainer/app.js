@@ -826,6 +826,19 @@
     draw("share_1000");
   }
 
+  // ---------------- section 18: one part removed at a time (real, training days only) ----------------
+  function demoAblations() {
+    const box = $("#demo-ablations");
+    const rows = rowsOf("gnn_ablations");
+    const base = fact("abg.base").v, spread = fact("abg.spread").v;
+    const sorted = rows.filter(r => !r.kind.startsWith("base")).sort((a, b) => a.pr_auc - b.pr_auc);
+    hbars(box, [{ label: "base (nothing changed)", value: base, cls: "s2", tip: ["base", `Sep 6 score ${fmt(base, "dec4")}`] }].concat(sorted.map(r => ({
+      label: r.kind, value: r.pr_auc, lo: r.pr_auc_low, hi: r.pr_auc_high, text: fmt(r.pr_auc, "dec3"), cls: Math.abs(r.pr_auc - base) > spread ? "s3" : "s1",
+      tip: [r.kind, `Sep 6 score ${fmt(r.pr_auc, "dec4")}`, `95% range ${fmt(r.pr_auc_low, "dec4")} to ${fmt(r.pr_auc_high, "dec4")}`, "source: docs/results/gnn_ablations.csv"] }))),
+    { fmt: "dec3", left: 230, right: 70, bar: 18, gap: 7, max: 0.65, refs: [{ value: base - spread, label: "luck reaches here", cls: "barline", anchor: "end" }],
+      label: "Sep 6 score with one part removed or changed" });
+  }
+
   // ---------------- last section: memory (real) + road ahead ----------------
   function demoMemory() {
     const box = $("#demo-memory");
@@ -979,7 +992,7 @@
   function run() {
     fillFacts();
     [demoParts, demoRare, demoLabels, demoSplit, demoLeak, demoCutoff, demoFloors, demoFeatures, demoSingle, demoTree,
-      demoTuning, demoViews, demoBudget, demoPR, demoReliance, demoChecks, demoWindow, demoMP, demoWindows, demoSampling, demoCoverage, demoShuffle, demoGrid, demoTries, demoGnnPatterns, demoMemory, demoRoad]
+      demoTuning, demoViews, demoBudget, demoPR, demoReliance, demoChecks, demoWindow, demoMP, demoWindows, demoSampling, demoCoverage, demoShuffle, demoGrid, demoTries, demoGnnPatterns, demoAblations, demoMemory, demoRoad]
       .forEach(f => { try { f(); } catch (e) { console.error(f.name, e); } });
     setupQuestions();
     setupDownload();
