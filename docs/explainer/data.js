@@ -11648,7 +11648,7 @@ window.MW_DATA = {
    "id": "Day 18",
    "title": "Day 18",
    "text": "Fair comparison against the baseline on the SAME test window, SAME labels and SAME metrics (PR-AUC, minority F1, precision/recall at alert budget K, per-pattern). Test window touched once, for both models together (unlock logged in docs/test_unlock_log.md). Model card v2.",
-   "src": "docs/TASKS.md line 37"
+   "src": "docs/TASKS.md line 38"
   },
   {
    "id": "Phase 4",
@@ -11659,7 +11659,7 @@ window.MW_DATA = {
     "MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.",
     "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule."
    ],
-   "src": "docs/TASKS.md line 39"
+   "src": "docs/TASKS.md line 40"
   },
   {
    "id": "Phase 5",
@@ -11670,7 +11670,7 @@ window.MW_DATA = {
     "Figure guardrail: every number in an answer is checked against tool outputs; unsupported sentences are blocked or rewritten.",
     "30-50 questions with expected facts, scored automatically, plus error analysis. Ollama and GNN training never share the GPU."
    ],
-   "src": "docs/TASKS.md line 45"
+   "src": "docs/TASKS.md line 46"
   },
   {
    "id": "Phase 6",
@@ -11681,7 +11681,7 @@ window.MW_DATA = {
     "README with measured results and limits, model card, data card, licence check of every dependency, CDLA-Sharing-1.0 review of anything derived.",
     "Three-minute demo video (the guardrail refusing an unsupported figure), LinkedIn post, resume bullets. Wording: \"evaluated on a public synthetic benchmark\"."
    ],
-   "src": "docs/TASKS.md line 51"
+   "src": "docs/TASKS.md line 52"
   }
  ]
 };
