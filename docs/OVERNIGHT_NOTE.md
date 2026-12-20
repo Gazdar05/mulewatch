@@ -66,7 +66,7 @@ All local, nothing installed, downloaded or pushed. No validation, test or stres
 8. **Memory notes** updated (a Day 18 note; a stale "budget 25 open" line corrected).
 9. **Consistency check** of README, explainer and CLAUDE.md: the items above were the stale ones; three joined CLAUDE.md log entries were split back onto their own lines.
 
-**Final gate** (at the commit before this note's last update): 508 tests passed with torch; pre-push check passed (461 passed, 47 skipped without torch); explainer browser check PASS; protected files PASS. A final bundle is made after this note is committed (named in the last section).
+**Final gate** (at the commit before this note's last update): 508 tests passed with torch; pre-push check passed (461 passed, 47 skipped without torch); explainer browser check PASS; protected files PASS. A final bundle, `C:\mulewatch-bundles\mulewatch-overnight-<last commit>.bundle`, is made from the commit that holds this note.
 
 ## Open items for you
 
