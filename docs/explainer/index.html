@@ -654,8 +654,29 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 20 -->
-<section id="s15" data-short="20 Road">
-<h2>20. Will it fit, and what is left</h2>
+<section id="s14g" data-short="20 Tree v2">
+<h2>20. Giving the tree the same chances</h2>
+<h3>The idea</h3>
+<p>The GNN had eight tries on the validation days, the first tree only four. More tries means more chances to look good by luck. So a second tree was built with eight tries of its own, frozen before the first look. It adds <b>regularisation</b>: settings that keep any single part of the tree from shouting too loudly.</p>
+<div class="try"><div class="ttl">The eight tries of the second tree <span class="toynote">REAL RESULTS, VALIDATION DAYS</span></div><div id="demo-v2" data-table="v2_tries"></div></div>
+<div class="result">
+<p><b data-f="v2.collapsed" data-fmt="int"></b> of the <b data-f="v2.tries" data-fmt="int"></b> tries scored no better than guessing, although the same settings had done well on the training days. Why was not investigated; it shows how fragile this way of training the tree is.</p>
+<p>The rule picked a tree that scores <b data-f="v2.pr_auc.all" data-fmt="dec4"></b> (<b data-f="v2.pr_auc_low.all" data-fmt="dec4"></b> to <b data-f="v2.pr_auc_high.all" data-fmt="dec4"></b>). The first tree scores <b data-f="tree.pr_auc.all" data-fmt="dec4"></b> and the GNN <b data-f="gnnv.pr_auc.all" data-fmt="dec4"></b>. A rule written before the first look makes the second tree the <b>headline tree</b>, because even the low end of its range is above the first tree's score.</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Still not the answer:</b> all three models were chosen with the help of these days. The locked test days give the fair comparison.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14gm" data-answer="c"><p class="qtext">Why give the tree as many tries as the GNN?</p>
+<div class="opt" data-opt="a">So the tree trains faster</div>
+<div class="opt" data-opt="b">So the tree is sure to win</div>
+<div class="opt" data-opt="c">So neither model looks better only because it had more chances</div>
+<p class="why">Each try is a chance to fit the validation days by luck. Equal budgets keep the comparison fair.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 21 -->
+<section id="s15" data-short="21 Road">
+<h2>21. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">

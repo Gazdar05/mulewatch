@@ -323,6 +323,14 @@ def _facts() -> dict:
         f[f"prof.{path}.train_mib"] = from_csv(prof, "peak_mib", path=path, what="train")
         f[f"prof.{path}.score"] = from_csv(prof, "score_seconds", path=path, what="score", day="2022-09-06")
 
+    v2_run = from_json(DOCS / "tree_v2_manifest.json", "run_name")["v"]
+    for view, tag, cols in (("all", "all", ("pr_auc", "pr_auc_low", "pr_auc_high", "precision_100")), ("new accounts", "new", ("pr_auc",))):
+        for col in cols:
+            f[f"v2.{col}.{tag}"] = from_csv(res, col, run=v2_run, view=view)
+    v2t = pd.read_csv(RES / "tree_v2_tuning_log.csv")
+    f["v2.collapsed"] = {"v": int((v2t.pr_auc < 0.01).sum()), "src": f"{_rel(RES / 'tree_v2_tuning_log.csv')}: tries with pr_auc below 0.01"}
+    f["v2.tries"] = {"v": int(len(v2t)), "src": f"{_rel(RES / 'tree_v2_tuning_log.csv')}: number of rows"}
+
     plan = DOCS / "model_plan_v2.json"
     f["plan.tries.gnn"] = from_json(plan, "validation_try_budget.gnn")
     f["plan.tries.tree_v2"] = from_json(plan, "validation_try_budget.tree_v2")
@@ -369,6 +377,7 @@ def _tables() -> dict:
                                                         "pr_auc_high", "pr_auc_new", "seconds", "peak_mib"]),
         "gnn_ablations": table(RES / "gnn_ablations.csv", ["kind", "pr_auc", "pr_auc_low", "pr_auc_high"],
                                "kind.str.startswith('shuffled') == False"),
+        "v2_tries": table(RES / "tree_v2_tuning_log.csv", ["try", "pr_auc", "pr_auc_low", "pr_auc_high"]),
         "gnn_patterns": table(RES / "gnn_pattern_breakdown.csv", ["typology", "positives", "share_100", "share_1000"],
                               "view == 'all'", sort="positives"),
     }

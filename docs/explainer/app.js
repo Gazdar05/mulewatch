@@ -839,6 +839,15 @@
       label: "Sep 6 score with one part removed or changed" });
   }
 
+  // ---------------- section 20: the second tree's tries (real, validation) ----------------
+  function demoV2() {
+    const box = $("#demo-v2");
+    hbars(box, rowsOf("v2_tries").map(r => ({ label: r.try, value: r.pr_auc, lo: r.pr_auc_low, hi: r.pr_auc_high, text: fmt(r.pr_auc, "dec3"), cls: "s1",
+      tip: [r.try, `validation score ${fmt(r.pr_auc, "dec4")}`, "source: docs/results/tree_v2_tuning_log.csv"] })),
+    { fmt: "dec3", left: 250, right: 70, bar: 18, gap: 8, max: 0.65, refs: [{ value: fact("tree.pr_auc.all").v, label: "tree v1", cls: "baseline", anchor: "end" }, { value: fact("gnnv.pr_auc.all").v, label: "GNN", cls: "barline", anchor: "start" }],
+      label: "Validation score of the eight tries of the second tree" });
+  }
+
   // ---------------- last section: memory (real) + road ahead ----------------
   function demoMemory() {
     const box = $("#demo-memory");
@@ -992,7 +1001,7 @@
   function run() {
     fillFacts();
     [demoParts, demoRare, demoLabels, demoSplit, demoLeak, demoCutoff, demoFloors, demoFeatures, demoSingle, demoTree,
-      demoTuning, demoViews, demoBudget, demoPR, demoReliance, demoChecks, demoWindow, demoMP, demoWindows, demoSampling, demoCoverage, demoShuffle, demoGrid, demoTries, demoGnnPatterns, demoAblations, demoMemory, demoRoad]
+      demoTuning, demoViews, demoBudget, demoPR, demoReliance, demoChecks, demoWindow, demoMP, demoWindows, demoSampling, demoCoverage, demoShuffle, demoGrid, demoTries, demoGnnPatterns, demoAblations, demoV2, demoMemory, demoRoad]
       .forEach(f => { try { f(); } catch (e) { console.error(f.name, e); } });
     setupQuestions();
     setupDownload();

@@ -12,6 +12,7 @@ Generated from docs/results/results.csv by scripts/summarise_results.py; do not 
 | hubs first | diagnostic | 0.0185 (0.0103-0.0273) | 0.0036 | - | 0.033 | 0.138 | 1.7% / 12.3% |
 | tree 15/200 (all 40) | model | 0.3929 (0.3685-0.4154) | 0.3995 | 0.3116 | 0.437 | 0.900 | 11.0% / 12.3% |
 | gnn h64-l2-mean-lr0.001 (sampled, budget 25) | model | 0.5358 (0.5133-0.5619) | 0.5441 | 0.4685 | 0.560 | 1.000 | 12.3% / 12.3% |
+| tree v2 l2=0 hess=0.001 step=1 lr=0.1 | model | 0.4543 (0.4307-0.4777) | 0.4619 | 0.3839 | 0.474 | 1.000 | 12.3% / 12.3% |
 | tree ablation A all 40 | ablation | 0.3929 (0.3685-0.4154) | 0.3995 | 0.3116 | 0.437 | 0.900 | 11.0% / 12.3% |
 | tree ablation B without Day 8 | ablation | 0.4200 (0.3959-0.4457) | 0.4270 | 0.3434 | 0.444 | 0.990 | 12.2% / 12.3% |
 | tree ablation D Day 6 only | ablation | 0.4166 (0.3896-0.4428) | 0.4235 | 0.3441 | 0.438 | 0.990 | 12.2% / 12.3% |

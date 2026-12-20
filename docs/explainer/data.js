@@ -1082,6 +1082,34 @@ window.MW_DATA = {
    "v": 0.2,
    "src": "docs/results/gnn_profile.csv: row path='full', what='score', day='2022-09-06', column score_seconds"
   },
+  "v2.pr_auc.all": {
+   "v": 0.45435,
+   "src": "docs/results/results.csv: row run='tree v2 l2=0 hess=0.001 step=1 lr=0.1', view='all', column pr_auc"
+  },
+  "v2.pr_auc_low.all": {
+   "v": 0.430706,
+   "src": "docs/results/results.csv: row run='tree v2 l2=0 hess=0.001 step=1 lr=0.1', view='all', column pr_auc_low"
+  },
+  "v2.pr_auc_high.all": {
+   "v": 0.477706,
+   "src": "docs/results/results.csv: row run='tree v2 l2=0 hess=0.001 step=1 lr=0.1', view='all', column pr_auc_high"
+  },
+  "v2.precision_100.all": {
+   "v": 1.0,
+   "src": "docs/results/results.csv: row run='tree v2 l2=0 hess=0.001 step=1 lr=0.1', view='all', column precision_100"
+  },
+  "v2.pr_auc.new": {
+   "v": 0.383851,
+   "src": "docs/results/results.csv: row run='tree v2 l2=0 hess=0.001 step=1 lr=0.1', view='new accounts', column pr_auc"
+  },
+  "v2.collapsed": {
+   "v": 4,
+   "src": "docs/results/tree_v2_tuning_log.csv: tries with pr_auc below 0.01"
+  },
+  "v2.tries": {
+   "v": 8,
+   "src": "docs/results/tree_v2_tuning_log.csv: number of rows"
+  },
   "plan.tries.gnn": {
    "v": 8,
    "src": "docs/model_plan_v2.json: validation_try_budget.gnn"
@@ -1091,7 +1119,7 @@ window.MW_DATA = {
    "src": "docs/model_plan_v2.json: validation_try_budget.tree_v2"
   },
   "log.validation_reads": {
-   "v": 18,
+   "v": 27,
    "src": "docs/validation_use_log.md: numbered table rows"
   },
   "log.test_unlocks": {
@@ -2366,6 +2394,59 @@ window.MW_DATA = {
      "pr_auc": 0.497296,
      "pr_auc_low": 0.467394,
      "pr_auc_high": 0.532551
+    }
+   ]
+  },
+  "v2_tries": {
+   "src": "docs/results/tree_v2_tuning_log.csv",
+   "rows": [
+    {
+     "try": "l2=1 hess=0.001 step=1 lr=0.1",
+     "pr_auc": 0.00395541,
+     "pr_auc_low": 0.0037535,
+     "pr_auc_high": 0.00413618
+    },
+    {
+     "try": "l2=1 hess=1 step=1 lr=0.1",
+     "pr_auc": 0.00395541,
+     "pr_auc_low": 0.0037535,
+     "pr_auc_high": 0.00413618
+    },
+    {
+     "try": "l2=0 hess=0.001 step=1 lr=0.1",
+     "pr_auc": 0.45435,
+     "pr_auc_low": 0.430706,
+     "pr_auc_high": 0.477706
+    },
+    {
+     "try": "l2=0 hess=1 step=1 lr=0.1",
+     "pr_auc": 0.45435,
+     "pr_auc_low": 0.430706,
+     "pr_auc_high": 0.477706
+    },
+    {
+     "try": "l2=1 hess=0.001 step=1 lr=0.05",
+     "pr_auc": 0.00396272,
+     "pr_auc_low": 0.00376359,
+     "pr_auc_high": 0.0041451
+    },
+    {
+     "try": "l2=1 hess=1 step=1 lr=0.05",
+     "pr_auc": 0.00396272,
+     "pr_auc_low": 0.00376359,
+     "pr_auc_high": 0.0041451
+    },
+    {
+     "try": "l2=10 hess=0.001 step=0 lr=0.05",
+     "pr_auc": 0.393719,
+     "pr_auc_low": 0.368251,
+     "pr_auc_high": 0.419924
+    },
+    {
+     "try": "l2=10 hess=1 step=0 lr=0.05",
+     "pr_auc": 0.393719,
+     "pr_auc_low": 0.368251,
+     "pr_auc_high": 0.419924
     }
    ]
   },
@@ -11560,7 +11641,7 @@ window.MW_DATA = {
   {
    "id": "Day 17b",
    "title": "Day 17b",
-   "text": "tree v2, a regularised LightGBM with the same 8-try validation budget as the GNN (docs/model_plan_v2.json). Order as Day 9: TRAIN holdout, frozen tries, 8 validation tries, rule P, final model with its own manifest. Tree v1 stays frozen. Both trees are reported on Day 18.",
+   "text": "tree v2, a regularised LightGBM with 8 frozen validation tries (docs/tree_v2_definition.md). 36 settings on the TRAIN holdout, then 8 tries: four scored at guessing level (0.0040), a sign of the fragile setup; rule P picked 0.4543 (95% range 0.4307-0.4777), against tree v1 0.3929 and the GNN 0.5358. Two identical fits; shuffled labels pass. Headline tree by rule D17: v2. 14 of 14 planted bugs caught. Notebook 18, explainer section 20.",
    "src": "docs/TASKS.md line 36"
   },
   {
