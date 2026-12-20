@@ -1,0 +1,20 @@
+{
+  "passed": false,
+  "problems": [
+    "rule: ACH share, all, f1: 0.066452 now, 0.066949 recorded",
+    "rule: ACH share, 2022-09-07, f1: 0.063203 now, 0.063738 recorded",
+    "rule: ACH share, 2022-09-08, f1: 0.069670 now, 0.070127 recorded",
+    "rule: ACH share, no hubs, f1: 0.066536 now, 0.067033 recorded"
+  ],
+  "model_sha256": {
+    "GNN": "eba558e1d5b450899e30951a572c32efa561e0c7cbdd6284636c62a8c27cd306",
+    "tree v1": "389df7b19d875445fcf591473e04d7fa99475da90f83b72a2905f2ae3c7cf943",
+    "tree v2": "958b05d09cc6c2f830042dd1ec63a22b784e019966e18c2656c7539866bfe0a8"
+  },
+  "headline_tree": "tree v2",
+  "filled_empty_values": {},
+  "seconds": 2948.8,
+  "written_on": "2026-12-21",
+  "git_commit": "e93069a",
+  "uncommitted_code": false
+}
