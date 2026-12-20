@@ -77,6 +77,14 @@ def differences(got: pd.DataFrame, recorded: pd.DataFrame, runs: dict, columns=(
     return out
 
 
+def rule_cutoffs(truth: pd.DataFrame, rules: dict) -> dict:
+    """The F1 cut-off of each simple rule, chosen on the VALIDATION rows in full precision, the way
+    scripts/run_baselines.py chose it. The copy in results.csv keeps only 6 digits, which can leave out
+    accounts tied at exactly the cut-off (found by the rehearsal on 2026-12-21: the ACH share rule)."""
+    return {name: metrics.best_f1(*(lambda f: (f["label"], f["score"]))(metrics.join_scores(truth, s)))[1]
+            for name, s in rules.items()}
+
+
 def not_ready(reason, unlock_entries: int, dirty: list, protected: list, models_ok: bool, rehearsal_ok: bool) -> list[str]:
     """Every condition that must hold before the one opening. Empty = ready."""
     out = []
@@ -142,14 +150,17 @@ def score_models(data: dict, m: dict) -> tuple[dict, dict]:
             V2: model.score(trees[V2], data["rows"], m[V2]["columns"], raw=True)}, filled
 
 
-def run_part(con, part: str, m: dict, known, recorded: pd.DataFrame, **load) -> dict:
+def run_part(con, part: str, m: dict, known, rule_cut: dict, **load) -> dict:
     """Every table of one part. Nothing is chosen: the cut-offs come from the manifests and results.csv."""
+    t0 = time.perf_counter()
     data = part_inputs(con, part, **load)
+    print(f"  {part}: inputs built in {time.perf_counter() - t0:.0f} s", flush=True)
     scores, filled = score_models(data, m)
+    print(f"  {part}: models scored, {time.perf_counter() - t0:.0f} s so far", flush=True)
     cutoffs = {name: m[name]["f1_cutoff"] for name in scores}
     for rule, s in data["rules"].items():
         scores[f"rule: {rule}"] = s
-        cutoffs[f"rule: {rule}"] = float(recorded.query("run == @rule and part == 'validation' and view == 'all'")["f1_cutoff"].iloc[0])
+        cutoffs[f"rule: {rule}"] = rule_cut[rule]
     head = m[V2]["headline_rule"]["headline_tree"]
     out = {"scores": scores, "filled": filled, "headline_tree": f"tree {head}", "data": data}
     if part == "stress":
@@ -158,6 +169,7 @@ def run_part(con, part: str, m: dict, known, recorded: pd.DataFrame, **load) -> 
                                       for n, s in scores.items()])
         return out
     out["table"] = compare.evaluate_all(data["truth"], scores, cutoffs, part, known)
+    print(f"  {part}: tables done, {time.perf_counter() - t0:.0f} s so far", flush=True)
     pairs = [(GNN, V1), (GNN, V2), (V2, V1)]
     no_hubs = data["truth"][~data["truth"]["is_hub"]]
     keys = no_hubs[["node_id", "day"]]
@@ -167,6 +179,7 @@ def run_part(con, part: str, m: dict, known, recorded: pd.DataFrame, **load) -> 
             d = compare.paired_difference(truth, pick(scores[a]), pick(scores[b]))
             rows.append({"a": a, "b": b, "view": view, **d, "verdict": compare.verdict(d["low"], d["high"], a, b)})
     out["paired"] = pd.DataFrame(rows)
+    print(f"  {part}: paired differences done, {time.perf_counter() - t0:.0f} s so far", flush=True)
     out["breakdowns"] = {n: report.breakdowns(metrics.join_scores(data["truth"], scores[n]), data["tags"], known) for n in (GNN, V1, V2)}
     return out
 
@@ -204,7 +217,9 @@ def step_rehearse() -> None:
     con = db.connect(ROOT / "data" / "mulewatch.duckdb", read_only=True)
     gv.log_read("Day 18 preparation, rehearsal", "Validation transfers, features, truth and tags, with the three frozen models and the Day 5 rules",
                 "The Day 18 script run on validation: it must reproduce every recorded number (`compare_validation*.csv`)", "No")
-    out = run_part(con, "validation", m, known_accounts(con), recorded)
+    val_truth = baselines.truth(con, "validation", **tg.FILES)
+    cuts = rule_cutoffs(val_truth, baselines.rule_scores(con, "validation", **tg.FILES))
+    out = run_part(con, "validation", m, known_accounts(con), cuts)
     runs = {GNN: m[GNN]["run_name"], V1: V1_RUN, V2: m[V2]["run_name"]}
     runs |= {n: n.removeprefix("rule: ") for n in out["scores"] if n.startswith("rule: ")}
     found = differences(out["table"], recorded, runs, ("pr_auc", "f1", "hits_100", "recall_100", "recall_200"))
@@ -237,16 +252,16 @@ def step_final(reason: str | None) -> None:
         bool(rehearsal.get("passed")) and rehearsal.get("model_sha256") == shas)
     if problems:
         raise SystemExit("NOT OPENED:\n- " + "\n- ".join(problems))
-    recorded = pd.read_csv(tt.RESULTS_CSV)
     tg.setup_gpu()
     con = db.connect(ROOT / "data" / "mulewatch.duckdb", read_only=True)
     known = known_accounts(con)
+    cuts = rule_cutoffs(baselines.truth(con, "validation", **tg.FILES), baselines.rule_scores(con, "validation", **tg.FILES))
     load = {"unlock_reason": reason, "log_path": UNLOCK_LOG}
     with compare.opened_once():
-        out = run_part(con, "test", m, known, recorded, **load)
+        out = run_part(con, "test", m, known, cuts, **load)
         save(out, "test")
         show(out)
-        stress = run_part(con, "stress", m, known, recorded, **load)
+        stress = run_part(con, "stress", m, known, cuts, **load)
     stress["stress"].to_csv(RES / "compare_stress.csv", index=False, float_format="%.6g", lineterminator="\n")
     print(stress["stress"].to_string(index=False, float_format=lambda x: f"{x:.4f}"))
     print("headline tree:", out["headline_tree"], "| filled empty values:", out["filled"], stress["filled"])

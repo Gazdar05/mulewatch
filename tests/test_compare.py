@@ -157,3 +157,14 @@ def test_a_value_that_was_never_empty_on_train_gets_the_train_average():
     for c in ("bank_size_bin", logged):
         assert x[0, graph.NODE_INPUTS.index(c)] == pytest.approx(0, abs=1e-6)  # 0 = the TRAIN average after scaling
     assert rows["bank_size_bin"].isna().sum() == 1  # the trees still get the empty value
+
+
+def test_a_rule_cutoff_is_never_the_rounded_one_from_the_results_file():
+    """results.csv keeps 6 digits. 4/7 stored as 0.571429 leaves out every account tied at exactly 4/7."""
+    n = 700
+    truth = pd.DataFrame({"node_id": range(n), "day": D1, "label": [1] * 100 + [0] * (n - 100), "is_hub": False})
+    score = np.where(np.arange(n) < 100, 4 / 7, 0.1)
+    rules = {"r": truth[["node_id", "day"]].assign(score=score)}
+    cut = cm.rule_cutoffs(truth, rules)["r"]
+    assert cut == 4 / 7 and (score >= cut).sum() == 100  # the tied accounts are all flagged
+    assert (score >= round(cut, 6)).sum() == 0  # what the rounded value would do
