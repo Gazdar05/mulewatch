@@ -286,13 +286,17 @@ def build_model(cfg: dict, n_inputs: int = len(graph.NODE_INPUTS), edge_dim: int
                 for _ in range(m["layers"]))
             self.head = torch.nn.Sequential(torch.nn.Linear(hidden, hidden), torch.nn.ReLU(), torch.nn.Linear(hidden, 1))
 
-        def forward(self, b: sampling.Batch):
+        def embed(self, b: sampling.Batch):
+            """The description of every account in the batch, after the message steps."""
             x = self.inp(b.data[sampling.NODE].x)
             for conv in self.convs:
                 # x in float32, so each message and each sum over a hub's transfers is made in 32-bit numbers
                 out = conv({sampling.NODE: x.float()}, b.data.edge_index_dict, edge_attr_dict=b.data.edge_attr_dict)
                 x = torch.relu(out[sampling.NODE])
-            return self.head(x).squeeze(-1)[b.seed_pos].float()
+            return x
+
+        def forward(self, b: sampling.Batch):
+            return self.head(self.embed(b)).squeeze(-1)[b.seed_pos].float()
 
     return MuleGNN()
 
@@ -375,24 +379,28 @@ def score(net, g: sampling.DayGraph, cfg: dict, device="cpu", seed: int = 0) -> 
     return out
 
 
-def train(fit_graphs, cfg: dict, check_graph=None, epochs: int | None = None, device="cpu", log=None) -> FitResult:
+def train(fit_graphs, cfg: dict, check_graph=None, epochs: int | None = None, device="cpu", log=None,
+          make_model=None, batches=None, scorer=None, weight: float | None = None) -> FitResult:
     """Fit a new model on the labelled seeds of fit_graphs.
 
     Either check_graph (early stopping on its PR-AUC; the best epoch's weights are kept) or epochs
-    (a frozen number, for a final fit) must be given, never both.
+    (a frozen number, for a final fit) must be given, never both. make_model, batches, scorer and
+    weight are for the Day 16 ablations only; without them this is the Day 14 training.
     """
     import torch
 
     if (check_graph is None) == (epochs is None):
         raise ValueError("give either a check graph (early stopping) or a frozen number of epochs, not both")
     check_fit_days([g.day for g in fit_graphs], None if check_graph is None else check_graph.day)
-    weight = pos_weight(pd.concat([seed_frame(g) for g in fit_graphs], ignore_index=True))
+    make_model, batches, scorer = make_model or build_model, batches or _batches, scorer or score
+    if weight is None:
+        weight = pos_weight(pd.concat([seed_frame(g) for g in fit_graphs], ignore_index=True))
     dev = torch.device(device)
     path, seed = _main_path(cfg), cfg["train"]["seed"]
     max_epochs = epochs if epochs is not None else cfg[path]["max_epochs"]
     patience = cfg[path]["patience"]
 
-    net = build_model(cfg).to(dev)
+    net = make_model(cfg).to(dev)
     opt = torch.optim.AdamW(net.parameters(), lr=cfg["train"]["lr"], weight_decay=cfg["train"]["weight_decay"])
     amp = _amp(cfg, dev)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
@@ -405,7 +413,7 @@ def train(fit_graphs, cfg: dict, check_graph=None, epochs: int | None = None, de
         net.train()
         total, count = 0.0, 0
         for i in day_order(len(fit_graphs), seed, epoch):
-            for b in _batches(fit_graphs[i], cfg, seed=_batch_seed(seed, epoch, i), shuffle=True):
+            for b in batches(fit_graphs[i], cfg, seed=_batch_seed(seed, epoch, i), shuffle=True):
                 b = _to(b, dev)
                 with torch.autocast(dev.type, dtype=torch.float16, enabled=amp):
                     logits = net(b)
@@ -420,7 +428,7 @@ def train(fit_graphs, cfg: dict, check_graph=None, epochs: int | None = None, de
                 count += len(b.y)
         row = {"epoch": epoch, "loss": total / count, "check_pr_auc": float("nan")}
         if check_graph is not None:
-            s = score(net, check_graph, cfg, device=dev)
+            s = scorer(net, check_graph, cfg, device=dev)
             if np.isfinite(s).all():
                 row["check_pr_auc"] = metrics.pr_auc(check_graph.y.numpy(), s)
         history.append(row)

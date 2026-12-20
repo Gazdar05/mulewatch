@@ -95,8 +95,11 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
 
-def load_graphs():
-    """The day graphs of Sep 3-6 (TRAIN), seeds = the tree's learning rows, checked against Day 12."""
+def load_graphs(window_of=lambda day: graph.WINDOW, extra=None):
+    """The day graphs of Sep 3-6 (TRAIN), seeds = the tree's learning rows, checked against Day 12.
+
+    window_of and extra(con, edges) are for the Day 16 ablations: another window, or more TRAIN data
+    read from the same connection and returned under checks["extra"]."""
     import build_graph as bg
 
     manifest = json.loads(GRAPH_MANIFEST.read_text(encoding="utf-8"))
@@ -113,12 +116,13 @@ def load_graphs():
     for day in FIT_DAYS + (CHECK_DAY,):
         seeds = graph.seed_rows(rows, truth, day)
         seeds_all.append(seeds)
-        graphs[day] = sampling.day_graph(edges, rows, manifest["scaling"], day, seeds, n_nodes=n_nodes, hubs=hubs)
+        graphs[day] = sampling.day_graph(edges, rows, manifest["scaling"], day, seeds, n_nodes=n_nodes,
+                                          window=window_of(day), hubs=hubs)
     seeds_sha = bg.keys_checksum(pd.concat(seeds_all, ignore_index=True))
     if seeds_sha != manifest["seeds"]["checksum"]:
         raise SystemExit("seed rows differ from docs/graph_manifest.json")
-    del edges, rows, truth
-    return graphs, {"edges_sha256": edges_sha, "seeds_sha256": seeds_sha}
+    checks = {"edges_sha256": edges_sha, "seeds_sha256": seeds_sha}
+    return graphs, checks if extra is None else checks | {"extra": extra(con, edges)}
 
 
 # ---------------------------------------------------------------- one run
@@ -150,12 +154,12 @@ def _untrained(cfg: dict, fit) -> gnn.FitResult:
 
 
 def one_run(kind: str, cfg: dict, graphs: dict, checks: dict, note: str = "", shuffle_seed: int | None = None,
-            epochs: int | None = None) -> dict:
+            epochs: int | None = None, name: str | None = None, csv: Path = RUNS_CSV, **train_args) -> dict:
     """One holdout run. With epochs: a fixed number of epochs, no early stopping, scored once on Sep 6.
-    kind 'untrained': no training at all."""
+    kind 'untrained': no training at all. name, csv and train_args are for the Day 16 ablations."""
     import torch
 
-    rid = run_id(kind, cfg)
+    rid = run_id(name or kind, cfg)
     print(f"\n== {rid} ({note or kind})", flush=True)
     fit = [graphs[d] for d in FIT_DAYS]
     if shuffle_seed is not None:
@@ -170,10 +174,10 @@ def one_run(kind: str, cfg: dict, graphs: dict, checks: dict, note: str = "", sh
         elif epochs is not None:
             result = gnn.train(fit, cfg, epochs=epochs, device="cuda", log=log)
         else:
-            result = gnn.train(fit, cfg, check_graph=check, device="cuda", log=log)
+            result = gnn.train(fit, cfg, check_graph=check, device="cuda", log=log, **train_args)
     except torch.OutOfMemoryError:
         raise SystemExit(f"STOP: {rid} needs more than {FIT_LINE_MIB} MiB (hard stop: ask Zayyan)")
-    scores = gnn.score(result.model, check, cfg, device="cuda")
+    scores = train_args.get("scorer", gnn.score)(result.model, check, cfg, device="cuda")
     fit_seeds = pd.concat([gnn.seed_frame(g) for g in fit], ignore_index=True)
     report = gnn.holdout_report(fit_seeds, gnn.seed_frame(check), scores)
     st = cfg["stability"]
@@ -183,7 +187,7 @@ def one_run(kind: str, cfg: dict, graphs: dict, checks: dict, note: str = "", sh
     row = {"run_id": rid, "kind": kind, "note": note, "written_on": str(date.today()),
            "git_commit": git("rev-parse", "--short", "HEAD"),
            "uncommitted_code": bool(git("status", "--porcelain", "--", "src", "scripts", "configs")),
-           "config_sha256": gnn.config_checksum(cfg), **checks, "seed": t["seed"], "path": cfg["path"]["main"],
+           "config_sha256": gnn.training_checksum(cfg), **checks, "seed": t["seed"], "path": cfg["path"]["main"],
            "hidden": m["hidden"], "layers": m["layers"], "aggr": m["aggr"], "norm": m["norm"], "lr": t["lr"],
            "precision": t["precision"],
            "fanout": "all" if cfg["path"]["main"] == "full" else "x".join(map(str, gnn.fanout(cfg))),
@@ -195,7 +199,7 @@ def one_run(kind: str, cfg: dict, graphs: dict, checks: dict, note: str = "", sh
            "stable": stable, "unstable_reason": why}
     if result.peak_mib > FIT_LINE_MIB:
         raise SystemExit(f"STOP: {rid} peaked at {result.peak_mib:.0f} MiB, above the {FIT_LINE_MIB} MiB line")
-    gnn.append_run(RUNS_CSV, row)
+    gnn.append_run(csv, row)
     RUNS_DIR.mkdir(exist_ok=True)
     (RUNS_DIR / f"{rid}.json").write_text(json.dumps({"row": row, "config": cfg, "history": result.history},
                                                      indent=1, default=float) + "\n", encoding="utf-8")
