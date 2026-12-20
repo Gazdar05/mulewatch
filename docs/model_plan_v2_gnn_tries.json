@@ -1,0 +1,116 @@
+{
+  "frozen_on": "2026-12-20",
+  "gnn_runs_csv_sha256": "ca00eb1ea1855b3ec42fd67c69acf862014c3f70c623b0afcfcee7e9595c0d7d",
+  "purpose": "The 8 GNN validation tries, fixed before any of them is run (docs/model_plan_v2.json, docs/block_conditions.md D5). Nothing here may change after the first try.",
+  "selection": {
+    "top8_span": 0.046022999999999925,
+    "seed_noise": 0.014593999999999996,
+    "rule": "top 8",
+    "reason": "the top 8 span 0.0460, wider than the seed noise of 0.0146, so they are not near-copies and the top 8 are used"
+  },
+  "path": "sampled",
+  "neighbour_budget_per_direction_per_step": 25,
+  "fit_days": [
+    "2022-09-03",
+    "2022-09-04",
+    "2022-09-05",
+    "2022-09-06"
+  ],
+  "score_days": [
+    "2022-09-07",
+    "2022-09-08"
+  ],
+  "epochs_rule": "the best epoch of the TRAIN-holdout run (3 fitting days), used as it is for 4 fitting days",
+  "pick_rule": "D7, gnn.rule_p: fewer layers, smaller width, mean before sum, larger learning rate; the first try at or above the lower 95% end of the best try (200 bootstrap draws)",
+  "note": "TRAIN-holdout scores chose these settings. They are slightly optimistic and are not results.",
+  "tries": [
+    {
+      "name": "h128-l2-mean-lr0.001",
+      "hidden": 128,
+      "layers": 2,
+      "aggr": "mean",
+      "lr": 0.001,
+      "epochs": 14,
+      "seed": 0,
+      "holdout_run": "grid-sampled-h128-l2-mean-lr0.001-s0",
+      "training_config_sha256": "7b0d5d9770e3a2668510c6c7a303d932656f227eb2eda55d736d8712432c5886"
+    },
+    {
+      "name": "h128-l3-mean-lr0.001",
+      "hidden": 128,
+      "layers": 3,
+      "aggr": "mean",
+      "lr": 0.001,
+      "epochs": 14,
+      "seed": 0,
+      "holdout_run": "grid-sampled-h128-l3-mean-lr0.001-s0",
+      "training_config_sha256": "d46b001e7310ed62d837e71581fb3832da6f3b39f1451f4e2070a9bc13869a52"
+    },
+    {
+      "name": "h64-l2-mean-lr0.001",
+      "hidden": 64,
+      "layers": 2,
+      "aggr": "mean",
+      "lr": 0.001,
+      "epochs": 13,
+      "seed": 0,
+      "holdout_run": "grid-sampled-h64-l2-mean-lr0.001-s0",
+      "training_config_sha256": "8cc9a9ecac18fd598b01073a0c4732c037a0f244b6dde5aca7e75051482b8cf3"
+    },
+    {
+      "name": "h64-l3-mean-lr0.001",
+      "hidden": 64,
+      "layers": 3,
+      "aggr": "mean",
+      "lr": 0.001,
+      "epochs": 13,
+      "seed": 0,
+      "holdout_run": "grid-sampled-h64-l3-mean-lr0.001-s0",
+      "training_config_sha256": "447fb91e493a12f53eedb132f10edbdbc583ae0a4e9c007ae6867fa0c0343f30"
+    },
+    {
+      "name": "h128-l3-mean-lr0.0003",
+      "hidden": 128,
+      "layers": 3,
+      "aggr": "mean",
+      "lr": 0.0003,
+      "epochs": 13,
+      "seed": 0,
+      "holdout_run": "grid-sampled-h128-l3-mean-lr0.0003-s0",
+      "training_config_sha256": "fea316cc7ce26590dbaae1d6e90aef210f2eb0c90d0efed78254411ae80f7e53"
+    },
+    {
+      "name": "h128-l2-sum-lr0.001",
+      "hidden": 128,
+      "layers": 2,
+      "aggr": "sum",
+      "lr": 0.001,
+      "epochs": 13,
+      "seed": 0,
+      "holdout_run": "grid-sampled-h128-l2-sum-lr0.001-s0",
+      "training_config_sha256": "81367abb5640c22b9dab7925f7c93d05db71252e420781ccace4e3bd09565c26"
+    },
+    {
+      "name": "h128-l2-mean-lr0.0003",
+      "hidden": 128,
+      "layers": 2,
+      "aggr": "mean",
+      "lr": 0.0003,
+      "epochs": 13,
+      "seed": 0,
+      "holdout_run": "grid-sampled-h128-l2-mean-lr0.0003-s0",
+      "training_config_sha256": "1226d38ca8adb24ba86f8761089cd9701c3638362060612ff7f4587cf0c53668"
+    },
+    {
+      "name": "h64-l2-sum-lr0.001",
+      "hidden": 64,
+      "layers": 2,
+      "aggr": "sum",
+      "lr": 0.001,
+      "epochs": 27,
+      "seed": 0,
+      "holdout_run": "grid-sampled-h64-l2-sum-lr0.001-s0",
+      "training_config_sha256": "59b7e9b0fbeb7bb56b84226787feb2fe8bd4ea9c2faa67448a47f95425f6c645"
+    }
+  ]
+}
