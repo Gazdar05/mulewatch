@@ -1058,6 +1058,30 @@ window.MW_DATA = {
    "v": 1,
    "src": "docs/results/gnn_shuffle_diagnosis.csv: rows with kind 'untrained' above twice the base rate"
   },
+  "prof.sampled.epoch": {
+   "v": 19.14,
+   "src": "docs/results/gnn_profile.csv: row path='sampled', what='train', column epoch_seconds"
+  },
+  "prof.sampled.train_mib": {
+   "v": 294,
+   "src": "docs/results/gnn_profile.csv: row path='sampled', what='train', column peak_mib"
+  },
+  "prof.sampled.score": {
+   "v": 3.53,
+   "src": "docs/results/gnn_profile.csv: row path='sampled', what='score', day='2022-09-06', column score_seconds"
+  },
+  "prof.full.epoch": {
+   "v": 1.51,
+   "src": "docs/results/gnn_profile.csv: row path='full', what='train', column epoch_seconds"
+  },
+  "prof.full.train_mib": {
+   "v": 5019,
+   "src": "docs/results/gnn_profile.csv: row path='full', what='train', column peak_mib"
+  },
+  "prof.full.score": {
+   "v": 0.2,
+   "src": "docs/results/gnn_profile.csv: row path='full', what='score', day='2022-09-06', column score_seconds"
+  },
   "plan.tries.gnn": {
    "v": 8,
    "src": "docs/model_plan_v2.json: validation_try_budget.gnn"
@@ -11530,7 +11554,7 @@ window.MW_DATA = {
   {
    "id": "Day 17",
    "title": "Day 17",
-   "text": "8 GB memory and time profiling, written up with measured numbers.",
+   "text": "time and memory of the frozen GNN on TRAIN days (docs/gnn_profile.md). Sampled: 19.1 s per training round, 294 MiB, 2.6-3.5 s to score a day. Full batch: 1.5 s per round, 5,019 MiB, 0.2 s to score a day. Both fit below 6,500 MiB. 8 of 8 planted bugs caught. Notebook 17, explainer section 19.",
    "src": "docs/TASKS.md line 35"
   },
   {

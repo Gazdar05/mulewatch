@@ -317,6 +317,12 @@ def _facts() -> dict:
         f[f"diag.{kind}.over"] = {"v": int((v > 2 * f["gnn.base"]["v"]).sum()),
                                   "src": f"{_rel(diag)}: rows with kind '{kind}' above twice the base rate"}
 
+    prof = RES / "gnn_profile.csv"
+    for path in ("sampled", "full"):
+        f[f"prof.{path}.epoch"] = from_csv(prof, "epoch_seconds", path=path, what="train")
+        f[f"prof.{path}.train_mib"] = from_csv(prof, "peak_mib", path=path, what="train")
+        f[f"prof.{path}.score"] = from_csv(prof, "score_seconds", path=path, what="score", day="2022-09-06")
+
     plan = DOCS / "model_plan_v2.json"
     f["plan.tries.gnn"] = from_json(plan, "validation_try_budget.gnn")
     f["plan.tries.tree_v2"] = from_json(plan, "validation_try_budget.tree_v2")

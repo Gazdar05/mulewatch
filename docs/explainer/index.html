@@ -634,8 +634,28 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 19 -->
-<section id="s15" data-short="19 Road">
-<h2>19. Will it fit, and what is left</h2>
+<section id="s14f" data-short="19 Cost">
+<h2>19. What the GNN costs to run</h2>
+<h3>The idea</h3>
+<p>A model that doesn't fit on the machine is no use. So the chosen GNN was timed on the training days, on a laptop graphics card with 8 GB of memory, both ways: <b>sampled</b> (a limited number of neighbours at a time) and <b>full batch</b> (the whole graph at once).</p>
+<div class="result">
+<p><b>Sampled</b>, the path in use: one round of training takes <b data-f="prof.sampled.epoch" data-fmt="dec2"></b> seconds, needs at most <b data-f="prof.sampled.train_mib" data-fmt="mib"></b>, and scoring one day takes <b data-f="prof.sampled.score" data-fmt="dec2"></b> seconds.</p>
+<p><b>Full batch</b>: a round takes <b data-f="prof.full.epoch" data-fmt="dec2"></b> seconds and a day is scored in <b data-f="prof.full.score" data-fmt="dec2"></b>, but training needs <b data-f="prof.full.train_mib" data-fmt="mib"></b>.</p>
+</div>
+<div class="verdict good"><b class="tag">✔ Both fit:</b> the line for “fits” is <b data-f="mem.fit_line" data-fmt="mib"></b>. A round is not the same amount of learning on the two paths, so faster rounds don't mean faster learning.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14fm" data-answer="a"><p class="qtext">Why is the sampled path kept, although full batch is quicker per round?</p>
+<div class="opt" data-opt="a">It scored better on the training days and needs far less memory</div>
+<div class="opt" data-opt="b">Full batch doesn't fit at all</div>
+<div class="opt" data-opt="c">Sampled reads more of the future</div>
+<p class="why">The path was chosen by its score on a training day. The small memory use is a welcome extra.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 20 -->
+<section id="s15" data-short="20 Road">
+<h2>20. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">
