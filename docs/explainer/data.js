@@ -906,6 +906,110 @@ window.MW_DATA = {
    "v": 0.34843,
    "src": "docs/results/holdout.csv: row num_leaves=15, min_leaf=200, column pr_auc_all"
   },
+  "gnnv.pr_auc.all": {
+   "v": 0.535753,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='all', column pr_auc"
+  },
+  "gnnv.pr_auc_low.all": {
+   "v": 0.513291,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='all', column pr_auc_low"
+  },
+  "gnnv.pr_auc_high.all": {
+   "v": 0.561879,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='all', column pr_auc_high"
+  },
+  "gnnv.f1.all": {
+   "v": 0.560063,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='all', column f1"
+  },
+  "gnnv.precision_100.all": {
+   "v": 1.0,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='all', column precision_100"
+  },
+  "gnnv.recall_100.all": {
+   "v": 0.122775,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='all', column recall_100"
+  },
+  "gnnv.hits_100.all": {
+   "v": 200.0,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='all', column hits_100"
+  },
+  "gnnv.pr_auc.no_hubs": {
+   "v": 0.544066,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='no hubs', column pr_auc"
+  },
+  "gnnv.pr_auc.new": {
+   "v": 0.468499,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='new accounts', column pr_auc"
+  },
+  "gnnv.positives.unlisted": {
+   "v": 651,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='unlisted', column positives"
+  },
+  "gnnv.hits_100.unlisted": {
+   "v": 0.0,
+   "src": "docs/results/results.csv: row run='gnn h64-l2-mean-lr0.001 (sampled, budget 25)', view='unlisted', column hits_100"
+  },
+  "gnnv.f1_cutoff": {
+   "v": 3.693359375,
+   "src": "docs/gnn_manifest.json: f1_cutoff"
+  },
+  "gnnv.identical": {
+   "v": true,
+   "src": "docs/gnn_manifest.json: two_fits.identical_scores"
+  },
+  "gnnv.agree.diff": {
+   "v": 0.0015,
+   "src": "docs/gnn_manifest.json: two_fits.agree_line.max_pr_auc_diff"
+  },
+  "gnnv.agree.shared": {
+   "v": 95,
+   "src": "docs/gnn_manifest.json: two_fits.agree_line.min_shared_top100"
+  },
+  "gnnv.tries": {
+   "v": 8,
+   "src": "docs/results/gnn_tuning_log.csv: number of rows"
+  },
+  "gnnv.best": {
+   "v": 0.550449,
+   "src": "docs/results/gnn_tuning_log.csv: highest pr_auc"
+  },
+  "gnnv.best_low": {
+   "v": 0.525733,
+   "src": "docs/results/gnn_tuning_log.csv: pr_auc_low of the try with the highest pr_auc"
+  },
+  "gnnv.worst": {
+   "v": 0.513514,
+   "src": "docs/results/gnn_tuning_log.csv: lowest pr_auc"
+  },
+  "gnnv.seconds": {
+   "v": 286.1,
+   "src": "docs/results/gnn_tuning_log.csv: row try='h64-l2-mean-lr0.001', column seconds"
+  },
+  "gnnv.best_seconds": {
+   "v": 633.7,
+   "src": "docs/results/gnn_tuning_log.csv: row try='h128-l3-mean-lr0.001', column seconds"
+  },
+  "gnnv.unlisted.share_1000": {
+   "v": 0.0967742,
+   "src": "docs/results/gnn_pattern_breakdown.csv: row typology='UNLISTED', view='all', column share_1000"
+  },
+  "gnnv.precision_500": {
+   "v": 0.733667,
+   "src": "docs/results/gnn_budget_curve.csv: row k=500, view='all', column precision"
+  },
+  "gnnv.tree.precision_500": {
+   "v": 0.567,
+   "src": "docs/results/budget_curve.csv: row k=500, view='all', column precision"
+  },
+  "gnnv.nonach.found_1000": {
+   "v": 0.0,
+   "src": "docs/results/gnn_format_breakdown.csv: sum of found_1000, formats other than ACH, view 'all'"
+  },
+  "gnnv.nonach.positives": {
+   "v": 208,
+   "src": "docs/results/gnn_format_breakdown.csv: sum of positives, formats other than ACH, view 'all'"
+  },
   "plan.tries.gnn": {
    "v": 8,
    "src": "docs/model_plan_v2.json: validation_try_budget.gnn"
@@ -915,7 +1019,7 @@ window.MW_DATA = {
    "src": "docs/model_plan_v2.json: validation_try_budget.tree_v2"
   },
   "log.validation_reads": {
-   "v": 8,
+   "v": 18,
    "src": "docs/validation_use_log.md: numbered table rows"
   },
   "log.test_unlocks": {
@@ -1986,6 +2090,174 @@ window.MW_DATA = {
      "run_id": "untrained-sampled-h64-l2-sum-lr0.001-s9",
      "kind": "untrained",
      "pr_auc": 0.00536134
+    }
+   ]
+  },
+  "gnn_tries": {
+   "src": "docs/results/gnn_tuning_log.csv",
+   "rows": [
+    {
+     "try": "h128-l2-mean-lr0.001",
+     "hidden": 128,
+     "layers": 2,
+     "aggr": "mean",
+     "lr": 0.001,
+     "pr_auc": 0.543186,
+     "pr_auc_low": 0.519263,
+     "pr_auc_high": 0.567758,
+     "pr_auc_new": 0.477688,
+     "seconds": 301.4,
+     "peak_mib": 497.3
+    },
+    {
+     "try": "h128-l3-mean-lr0.001",
+     "hidden": 128,
+     "layers": 3,
+     "aggr": "mean",
+     "lr": 0.001,
+     "pr_auc": 0.550449,
+     "pr_auc_low": 0.525733,
+     "pr_auc_high": 0.573246,
+     "pr_auc_new": 0.479219,
+     "seconds": 633.7,
+     "peak_mib": 1887.7
+    },
+    {
+     "try": "h64-l2-mean-lr0.001",
+     "hidden": 64,
+     "layers": 2,
+     "aggr": "mean",
+     "lr": 0.001,
+     "pr_auc": 0.535753,
+     "pr_auc_low": 0.513291,
+     "pr_auc_high": 0.561879,
+     "pr_auc_new": 0.468499,
+     "seconds": 286.1,
+     "peak_mib": 296.0
+    },
+    {
+     "try": "h64-l3-mean-lr0.001",
+     "hidden": 64,
+     "layers": 3,
+     "aggr": "mean",
+     "lr": 0.001,
+     "pr_auc": 0.534565,
+     "pr_auc_low": 0.511481,
+     "pr_auc_high": 0.557572,
+     "pr_auc_new": 0.468105,
+     "seconds": 510.4,
+     "peak_mib": 1027.2
+    },
+    {
+     "try": "h128-l3-mean-lr0.0003",
+     "hidden": 128,
+     "layers": 3,
+     "aggr": "mean",
+     "lr": 0.0003,
+     "pr_auc": 0.533124,
+     "pr_auc_low": 0.510041,
+     "pr_auc_high": 0.554639,
+     "pr_auc_new": 0.462199,
+     "seconds": 575.1,
+     "peak_mib": 1886.9
+    },
+    {
+     "try": "h128-l2-sum-lr0.001",
+     "hidden": 128,
+     "layers": 2,
+     "aggr": "sum",
+     "lr": 0.001,
+     "pr_auc": 0.519261,
+     "pr_auc_low": 0.497641,
+     "pr_auc_high": 0.543947,
+     "pr_auc_new": 0.45081,
+     "seconds": 258.2,
+     "peak_mib": 498.7
+    },
+    {
+     "try": "h128-l2-mean-lr0.0003",
+     "hidden": 128,
+     "layers": 2,
+     "aggr": "mean",
+     "lr": 0.0003,
+     "pr_auc": 0.515425,
+     "pr_auc_low": 0.492559,
+     "pr_auc_high": 0.539347,
+     "pr_auc_new": 0.446483,
+     "seconds": 267.0,
+     "peak_mib": 498.6
+    },
+    {
+     "try": "h64-l2-sum-lr0.001",
+     "hidden": 64,
+     "layers": 2,
+     "aggr": "sum",
+     "lr": 0.001,
+     "pr_auc": 0.513514,
+     "pr_auc_low": 0.490371,
+     "pr_auc_high": 0.539306,
+     "pr_auc_new": 0.45635,
+     "seconds": 535.7,
+     "peak_mib": 295.0
+    }
+   ]
+  },
+  "gnn_patterns": {
+   "src": "docs/results/gnn_pattern_breakdown.csv (where view == 'all')",
+   "rows": [
+    {
+     "typology": "UNLISTED",
+     "positives": 651,
+     "share_100": 0.0,
+     "share_1000": 0.0967742
+    },
+    {
+     "typology": "STACK",
+     "positives": 281,
+     "share_100": 0.135231,
+     "share_1000": 0.718861
+    },
+    {
+     "typology": "SCATTER-GATHER",
+     "positives": 170,
+     "share_100": 0.294118,
+     "share_1000": 0.917647
+    },
+    {
+     "typology": "GATHER-SCATTER",
+     "positives": 128,
+     "share_100": 0.296875,
+     "share_1000": 0.890625
+    },
+    {
+     "typology": "CYCLE",
+     "positives": 101,
+     "share_100": 0.247525,
+     "share_1000": 0.871287
+    },
+    {
+     "typology": "BIPARTITE",
+     "positives": 97,
+     "share_100": 0.0309278,
+     "share_1000": 0.556701
+    },
+    {
+     "typology": "FAN-OUT",
+     "positives": 93,
+     "share_100": 0.150538,
+     "share_1000": 0.849462
+    },
+    {
+     "typology": "FAN-IN",
+     "positives": 87,
+     "share_100": 0.195402,
+     "share_1000": 0.793103
+    },
+    {
+     "typology": "RANDOM",
+     "positives": 56,
+     "share_100": 0.267857,
+     "share_1000": 0.875
     }
    ]
   }
@@ -11103,7 +11375,7 @@ window.MW_DATA = {
   {
    "id": "Day 15",
    "title": "Day 15",
-   "text": "freeze docs/model_plan_v2_gnn_tries.json (top 8 of the grid, plus the diversity rule) before any validation read; 8 validation tries; rule P; the 'two fits agree' line committed to configs/gnn.toml first; final fit twice; frozen model and manifest.",
+   "text": "rules D5, D7 and D8 committed (c7c22e7), 8 tries frozen (14e4dc1, the top 8 of the grid: span 0.0460, wider than the seed noise 0.0146), then 8 validation tries: PR-AUC 0.5135-0.5504, every one above tree v1's 0.3929. Rule P picked the simplest: width 64, 2 layers, mean, learning rate 0.001: 0.5358 (95% range 0.5133-0.5619), 0.4685 on new accounts, 0.5441 without hubs. Fitted twice with identical scores; frozen in docs/gnn_manifest.json with the F1 cut-off 3.6934. It finds 0 of 651 unlisted positives at 100 a day and none of the 208 non-ACH ones even at 1,000 a day. 22 of 22 planted bugs caught. Notebook 15, explainer section 17. The shuffled-label check is repeated for this setting on Day 16. Details: docs/gnn_definition.md (Day 15 part). Validation only; test and stress locked.",
    "src": "docs/TASKS.md line 33"
   },
   {

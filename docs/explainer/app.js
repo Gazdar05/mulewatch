@@ -785,7 +785,48 @@
     draw("sum");
   }
 
-  // ---------------- section 17: memory (real) + road ahead ----------------
+  // ---------------- section 17: the 8 tries and the GNN next to the tree (real, validation) ----------------
+  const tryName = r => `width ${r.hidden} · ${r.layers} layers · ${r.aggr} · step ${r.lr}`;
+  function demoTries() {
+    const box = $("#demo-tries");
+    const rows = rowsOf("gnn_tries");
+    const simple = rows.slice().sort((a, b) => a.layers - b.layers || a.hidden - b.hidden || (a.aggr === "mean" ? 0 : 1) - (b.aggr === "mean" ? 0 : 1) || b.lr - a.lr);
+    const line = fact("gnnv.best_low").v;
+    const chart = h(box, "div");
+    const out = h(box, "div", "readout");
+    let step = 0;
+    const draw = () => {
+      const found = simple.findIndex(r => r.pr_auc >= line);
+      hbars(chart, simple.map((r, i) => ({ label: `${i + 1}. ${tryName(r)}`, value: r.pr_auc, lo: r.pr_auc_low, hi: r.pr_auc_high, text: fmt(r.pr_auc, "dec3"),
+        cls: step && i === found ? "s2" : "s1",
+        tip: [tryName(r), `validation score ${fmt(r.pr_auc, "dec4")}`, `95% range ${fmt(r.pr_auc_low, "dec4")} to ${fmt(r.pr_auc_high, "dec4")}`, `new accounts ${fmt(r.pr_auc_new, "dec4")}`, `${comma(r.seconds)} seconds to train`, "source: docs/results/gnn_tuning_log.csv"] })),
+      { fmt: "dec3", left: 270, right: 70, bar: 18, gap: 8, max: 0.7, refs: [{ value: fact("tree.pr_auc.all").v, label: "tree v1", cls: "baseline", anchor: "end" }, { value: line, label: "good enough", cls: "barline", anchor: "start" }],
+        label: "Validation score of the 8 tries, simplest model first" });
+      out.textContent = step ? `The rule stops at number ${found + 1}: ${tryName(simple[found])}. It is the first one past the “good enough” line, so nothing more complex is needed.`
+        : "The tries are listed from the simplest model to the most complex one. The “good enough” line is the lower end of the best try's range.";
+    };
+    const row = h(box, "div", "btnrow");
+    const b = h(row, "button", "", "Apply the rule"); b.type = "button";
+    b.onclick = () => { step = 1 - step; b.textContent = step ? "Start again" : "Apply the rule"; draw(); };
+    draw();
+  }
+
+  function demoGnnPatterns() {
+    const box = $("#demo-gnn-patterns");
+    const chart = h(box, "div");
+    const tree = Object.fromEntries(rowsOf("patterns").map(r => [r.typology, r]));
+    const draw = col => {
+      const rows = rowsOf("gnn_patterns").flatMap(r => [["tree v1", tree[r.typology], "s0"], ["GNN", r, "s1"]].map(([who, d, cls]) => ({
+        label: `${r.typology.toLowerCase()} (${comma(r.positives)}) · ${who}`, value: d[col], cls, text: fmt(d[col], "pct1"),
+        tip: [`${r.typology}: ${who}`, `found at 100 a day: ${fmt(d.share_100, "pct1")}`, `found at 1,000 a day: ${fmt(d.share_1000, "pct1")}`, "source: docs/results/pattern_breakdown.csv, gnn_pattern_breakdown.csv"] })));
+      hbars(chart, rows, { fmt: "pct1", max: 1, left: 270, right: 70, bar: 14, gap: 5, label: "Share of each kind of laundering found, tree v1 and GNN" });
+    };
+    segmented(box, [["share_100", "100 alerts a day"], ["share_1000", "1,000 alerts a day"]], draw, "share_1000");
+    box.appendChild(chart);
+    draw("share_1000");
+  }
+
+  // ---------------- last section: memory (real) + road ahead ----------------
   function demoMemory() {
     const box = $("#demo-memory");
     const chart = h(box, "div");
@@ -938,7 +979,7 @@
   function run() {
     fillFacts();
     [demoParts, demoRare, demoLabels, demoSplit, demoLeak, demoCutoff, demoFloors, demoFeatures, demoSingle, demoTree,
-      demoTuning, demoViews, demoBudget, demoPR, demoReliance, demoChecks, demoWindow, demoMP, demoWindows, demoSampling, demoCoverage, demoShuffle, demoGrid, demoMemory, demoRoad]
+      demoTuning, demoViews, demoBudget, demoPR, demoReliance, demoChecks, demoWindow, demoMP, demoWindows, demoSampling, demoCoverage, demoShuffle, demoGrid, demoTries, demoGnnPatterns, demoMemory, demoRoad]
       .forEach(f => { try { f(); } catch (e) { console.error(f.name, e); } });
     setupQuestions();
     setupDownload();

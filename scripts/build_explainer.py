@@ -270,6 +270,37 @@ def _facts() -> dict:
     f["gnn.grid.peak"] = {"v": _plain(grid.peak_mib.max()), "src": f"{_rel(gr)}: highest peak_mib among grid rows"}
     f["gnn.tree.pr"] = from_csv(RES / "holdout.csv", "pr_auc_all", num_leaves=15, min_leaf=200)
 
+    man = DOCS / "gnn_manifest.json"
+    gnn_run = from_json(man, "run_name")["v"]
+    for view, tag, cols in (("all", "all", ("pr_auc", "pr_auc_low", "pr_auc_high", "f1", "precision_100", "recall_100",
+                                            "hits_100")),
+                            ("no hubs", "no_hubs", ("pr_auc",)), ("new accounts", "new", ("pr_auc",)),
+                            ("unlisted", "unlisted", ("positives", "hits_100"))):
+        for col in cols:
+            f[f"gnnv.{col}.{tag}"] = from_csv(res, col, run=gnn_run, view=view)
+    f["gnnv.f1_cutoff"] = from_json(man, "f1_cutoff")
+    f["gnnv.identical"] = from_json(man, "two_fits.identical_scores")
+    f["gnnv.agree.diff"] = from_json(man, "two_fits.agree_line.max_pr_auc_diff")
+    f["gnnv.agree.shared"] = from_json(man, "two_fits.agree_line.min_shared_top100")
+    gt = RES / "gnn_tuning_log.csv"
+    tries = pd.read_csv(gt)
+    top, picked = tries.loc[tries.pr_auc.idxmax()], from_json(man, "setting.name")["v"]
+    f["gnnv.tries"] = {"v": int(len(tries)), "src": f"{_rel(gt)}: number of rows"}
+    f["gnnv.best"] = {"v": _plain(top.pr_auc), "src": f"{_rel(gt)}: highest pr_auc"}
+    f["gnnv.best_low"] = {"v": _plain(top.pr_auc_low), "src": f"{_rel(gt)}: pr_auc_low of the try with the highest pr_auc"}
+    f["gnnv.worst"] = {"v": _plain(tries.pr_auc.min()), "src": f"{_rel(gt)}: lowest pr_auc"}
+    f["gnnv.seconds"] = from_csv(gt, "seconds", **{"try": picked})
+    f["gnnv.best_seconds"] = from_csv(gt, "seconds", **{"try": top["try"]})
+    gp, gb = RES / "gnn_pattern_breakdown.csv", RES / "gnn_budget_curve.csv"
+    f["gnnv.unlisted.share_1000"] = from_csv(gp, "share_1000", typology="UNLISTED", view="all")
+    f["gnnv.precision_500"] = from_csv(gb, "precision", k=500, view="all")
+    f["gnnv.tree.precision_500"] = from_csv(RES / "budget_curve.csv", "precision", k=500, view="all")
+    other = pd.read_csv(RES / "gnn_format_breakdown.csv").query("view == 'all' and payment_format != 'ACH'")
+    f["gnnv.nonach.found_1000"] = {"v": _plain(other.found_1000.sum()),
+                                   "src": f"{_rel(RES / 'gnn_format_breakdown.csv')}: sum of found_1000, formats other than ACH, view 'all'"}
+    f["gnnv.nonach.positives"] = {"v": int(other.positives.sum()),
+                                  "src": f"{_rel(RES / 'gnn_format_breakdown.csv')}: sum of positives, formats other than ACH, view 'all'"}
+
     plan = DOCS / "model_plan_v2.json"
     f["plan.tries.gnn"] = from_json(plan, "validation_try_budget.gnn")
     f["plan.tries.tree_v2"] = from_json(plan, "validation_try_budget.tree_v2")
@@ -312,6 +343,10 @@ def _tables() -> dict:
                                                  "pr_auc_high", "peak_mib"], "kind == 'grid'"),
         "gnn_shuffle": table(RES / "gnn_runs.csv", ["run_id", "kind", "pr_auc"],
                              "kind in ['shuffled', 'shuffled-fixed', 'untrained']"),
+        "gnn_tries": table(RES / "gnn_tuning_log.csv", ["try", "hidden", "layers", "aggr", "lr", "pr_auc", "pr_auc_low",
+                                                        "pr_auc_high", "pr_auc_new", "seconds", "peak_mib"]),
+        "gnn_patterns": table(RES / "gnn_pattern_breakdown.csv", ["typology", "positives", "share_100", "share_1000"],
+                              "view == 'all'", sort="positives"),
     }
 
 

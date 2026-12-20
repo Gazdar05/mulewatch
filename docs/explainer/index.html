@@ -561,7 +561,7 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <div class="result">
 <p><b data-f="gnn.grid.stable" data-fmt="int"></b> of <b data-f="gnn.grid.n" data-fmt="int"></b> settings stayed stable (no broken numbers, no exploding scores). Scores ran from <b data-f="gnn.grid.worst" data-fmt="dec4"></b> to <b data-f="gnn.grid.best" data-fmt="dec4"></b>; the most GPU memory any of them used was <b data-f="gnn.grid.peak" data-fmt="mib"></b>. For comparison, the tree on the same check scored <b data-f="gnn.tree.pr" data-fmt="dec4"></b>. Starting the same setting from three different random seeds moved its score by <b data-f="gnn.seed.spread" data-fmt="dec4"></b>, so differences smaller than that mean nothing.</p>
 </div>
-<div class="verdict mixed"><b class="tag">⚠ Not a result yet:</b> sixteen settings were tried and the best of them is slightly too good by luck, and the training rounds were picked using Sep 6. Whether the GNN beats the tree is decided only on the validation days (Day 15) and then on the test days (Day 18), with the same split and labels for both.</div>
+<div class="verdict mixed"><b class="tag">⚠ Not a result yet:</b> sixteen settings were tried and the best of them is slightly too good by luck, and the training rounds were picked using Sep 6. Whether the GNN beats the tree is checked on the validation days (Day 15, next section) and decided on the test days (Day 18), with the same split and labels for both.</div>
 <div class="questions">
 <h3>Check yourself</h3>
 <div class="q" data-id="s14cq1"><p class="qtext">Why did a scrambled-label model score above guessing in the first check, and why is the second check fair?</p><div class="model">The first run chose the training round with the best Sep 6 score. Even a model that learns nothing wanders up and down, so the best of many rounds looks lucky. The fair check fixes the number of rounds and scores once, so nothing is picked using the answers.</div></div>
@@ -575,8 +575,40 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 17 -->
-<section id="s15" data-short="17 Road">
-<h2>17. Will it fit, and what is left</h2>
+<section id="s14d" data-short="17 Tries">
+<h2>17. Eight tries on days the GNN never saw</h2>
+<h3>The idea</h3>
+<p>On Day 15 the GNN met the <b>validation days</b>, Sep 7 and 8, for the first time. Validation works like a practice exam: every time you look at your mark and change something, the mark gets a little too flattering. So the number of looks was fixed, and the <b>rule for choosing</b> was written down before the first look.</p>
+<p>The rule: line the models up from simplest to most complex, and take the <b>first one that is good enough</b>. “Good enough” means at or above the lower end of the best try's range of plausible values. That way we don't pay for extra complexity that may only be luck.</p>
+<div class="try"><div class="ttl">Try it: apply the rule to the eight tries (whiskers show the range of plausible values) <span class="toynote">REAL RESULTS, VALIDATION DAYS</span></div><div id="demo-tries" data-table="gnn_tries"></div></div>
+<div class="result">
+<p>The <b data-f="gnnv.tries" data-fmt="int"></b> tries scored from <b data-f="gnnv.worst" data-fmt="dec4"></b> to <b data-f="gnnv.best" data-fmt="dec4"></b>. Perfect is one, and guessing gets <b data-f="val.base_rate" data-fmt="dec4"></b>. The rule picked the simplest of the good ones: 64 numbers per account, 2 rounds of listening, neighbours averaged. It trains in <b data-f="gnnv.seconds" data-fmt="int"></b> seconds; the best-scoring try needed <b data-f="gnnv.best_seconds" data-fmt="int"></b>.</p>
+<p>Then it was trained twice from scratch. The line set in advance allowed the two scores to differ by at most <b data-f="gnnv.agree.diff" data-fmt="dec4"></b>. They came out <b>identical for every account</b>.</p>
+</div>
+<h3>Next to the tree</h3>
+<div class="result">
+<p>The GNN scores <b data-f="gnnv.pr_auc.all" data-fmt="dec4"></b> (plausible range <b data-f="gnnv.pr_auc_low.all" data-fmt="dec4"></b> to <b data-f="gnnv.pr_auc_high.all" data-fmt="dec4"></b>), the tree <b data-f="tree.pr_auc.all" data-fmt="dec4"></b> (<b data-f="tree.pr_auc_low.all" data-fmt="dec4"></b> to <b data-f="tree.pr_auc_high.all" data-fmt="dec4"></b>). The ranges don't touch. On accounts that were never positive before, it is <b data-f="gnnv.pr_auc.new" data-fmt="dec4"></b> against <b data-f="tree.pr_auc.new" data-fmt="dec4"></b>, so the lead is not memory of known mules. With 500 alerts a day, <b data-f="gnnv.precision_500" data-fmt="pct1"></b> of the GNN's alerts are right, against <b data-f="gnnv.tree.precision_500" data-fmt="pct1"></b> for the tree.</p>
+</div>
+<div class="try"><div class="ttl">Try it: which laundering does each model find? <span class="toynote">REAL RESULTS, VALIDATION DAYS</span></div><div id="demo-gnn-patterns" data-table="gnn_patterns"></div></div>
+<div class="result">
+<p>With a thousand alerts a day the GNN finds more of every named scheme. But the blind spots stay. With 100 alerts a day it finds <b data-f="gnnv.hits_100.unlisted" data-fmt="int"></b> of <b data-f="gnnv.positives.unlisted" data-fmt="int"></b> cases of <b>unlisted</b> laundering (laundering without a named shape). And even with a thousand alerts a day it finds <b data-f="gnnv.nonach.found_1000" data-fmt="int"></b> of <b data-f="gnnv.nonach.positives" data-fmt="int"></b> cases paid by cheque, card, cash or Bitcoin.</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Better, but not final:</b> the GNN is clearly ahead of this tree on these two days. But the setting was chosen on these same days, and the tree had fewer tries. The tree gets equal tries on Day 17b, and the locked test days decide.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s14dq1"><p class="qtext">Why take the simplest “good enough” model and not simply the one with the highest score?</p><div class="model">The scores have a range of plausible values. When a simpler model falls inside the best one's range, the difference may be luck. The simpler model trains faster, needs less memory and has fewer ways to go wrong.</div></div>
+<div class="q" data-id="s14dq2"><p class="qtext">At 100 alerts a day every single GNN alert was right. Why is that not proof of a great detector?</p><div class="model">It shows that the simulator contains some cases that are very easy to spot. All of them are named schemes paid by ACH. The hard cases, unlisted laundering, are not found at all in that list. A perfect list is also a reason to check for leaks.</div></div>
+<div class="mcq" data-id="s14dm" data-answer="c"><p class="qtext">Why were the eight settings saved in a file before the first look at validation?</p>
+<div class="opt" data-opt="a">So the training runs faster</div>
+<div class="opt" data-opt="b">So the test days can be used for tuning</div>
+<div class="opt" data-opt="c">So the choice of what to try can't be changed after seeing a score</div>
+<p class="why">If settings could be added after seeing a score, we would slowly tune the model to these two days, and the score would look better than the model is.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 18 -->
+<section id="s15" data-short="18 Road">
+<h2>18. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">
