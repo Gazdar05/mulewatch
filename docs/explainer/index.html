@@ -157,7 +157,7 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </aside>
 <div class="result">
 <h3>Where the project stands</h3>
-<p>The first model (a tree) is built and <b>frozen</b>. The graph for the next model (a GNN) is built. The final exam data, the <em>test</em> days, has been opened <b data-f="log.test_unlocks" data-fmt="int"></b> times; the practice data, the <em>validation</em> days, has been read <b data-f="log.validation_reads" data-fmt="int"></b> times, each one logged with a reason.</p>
+<p>Three models are built and <b>frozen</b>: two trees and a graph neural network (GNN), each scored on the practice days only. The final exam data, the <em>test</em> days, has been opened <b data-f="log.test_unlocks" data-fmt="int"></b> times; the practice data, the <em>validation</em> days, has been read <b data-f="log.validation_reads" data-fmt="int"></b> times, each one logged with a reason.</p>
 </div>
 <div class="verdict good"><b class="tag">✔ Good:</b> a locked test means the final score cannot be quietly tuned to look good. Logging every look at validation makes the process checkable by anyone.</div>
 <div class="try">
@@ -168,8 +168,11 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <details><summary><span class="done">✔</span> Split by date: learn on the past, test on the future</summary>Saved once, with a checksum, and shared by every model. (Section 4)</details>
 <details><summary><span class="done">✔</span> Features: turn transfers into numbers per account-day</summary>Forty columns, each using only the past and today. (Section 7)</details>
 <details><summary><span class="done">✔</span> Tree model: LightGBM, frozen after a fixed plan</summary>Sections 8 to 13.</details>
-<details><summary><span class="done">✔</span> Graph: accounts as nodes, transfers as edges</summary>Section 14.</details>
-<details><summary><span class="next">…</span> GNN, fair test, service, investigator, demo</summary>The road ahead (Section 17).</details>
+<details><summary><span class="done">✔</span> Graph: accounts as nodes, transfers as edges</summary>Sections 14 and 15.</details>
+<details><summary><span class="done">✔</span> GNN: trained, checked, frozen after 8 tries</summary>Sections 16 to 19.</details>
+<details><summary><span class="done">✔</span> Second tree: the same number of tries as the GNN</summary>Section 20.</details>
+<details><summary><span class="done">✔</span> Rehearsal: the final script run on known answers</summary>Section 21.</details>
+<details><summary><span class="next">…</span> Fair test, service, investigator, demo</summary>The road ahead (Section 22).</details>
 </div>
 </div>
 <div class="questions">
@@ -675,8 +678,28 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 21 -->
-<section id="s15" data-short="21 Road">
-<h2>21. Will it fit, and what is left</h2>
+<section id="s14h" data-short="21 Rehearsal">
+<h2>21. A rehearsal before the final exam</h2>
+<h3>The idea</h3>
+<p>The test days can be opened only once. If the script that scores them had a bug, there would be no second chance: running it again would be a second look. So the whole script was first run on the practice (validation) days, where every number is already known. It had to give back every recorded number exactly.</p>
+<div class="result">
+<p>The first rehearsal <b>failed</b> on one simple rule: its cut-off had been saved rounded, and a few accounts sitting exactly on the cut-off fell to the wrong side. The fix recomputes the cut-off in full, with a test that plants the rounded value and must catch it. The second rehearsal reproduced every number.</p>
+<p>Then a <b>dry run</b>: the practice days were treated as if they were locked, so the code that only runs on test days (building the transfers from the locked part, carrying the approval, writing one log line per part) ran once on days where the answer was known. It gave the same transfers and the same scores. Before any opening, the lines that would turn a test number into a "finding, not a result" were written down too. The test days have been opened <b data-f="log.test_unlocks" data-fmt="int"></b> times.</p>
+</div>
+<div class="verdict good"><b class="tag">✔ Ready, still locked:</b> the script has proved itself on known answers, and the rules for reading the test were fixed before anyone sees it.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14hm" data-answer="b"><p class="qtext">Why rehearse the final script on the validation days first?</p>
+<div class="opt" data-opt="a">To tune the models one last time</div>
+<div class="opt" data-opt="b">So a bug shows up where the answers are known, not during the one opening of the test</div>
+<div class="opt" data-opt="c">Because the test days are too large to score</div>
+<p class="why">Nothing is tuned in a rehearsal: the frozen models must reproduce the numbers already recorded. A bug found there costs nothing; a bug found during the opening would spoil the only look at the test.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 22 -->
+<section id="s15" data-short="22 Road">
+<h2>22. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">
