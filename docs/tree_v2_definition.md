@@ -33,3 +33,37 @@ That is 36 combinations. The code refuses any other setting.
 8. **Shuffled labels**, TRAIN only: the frozen setting with scrambled answers must stay below twice the base rate.
 
 The leak stops of the block stay on in every run: no score above 0.70, and new accounts never above all accounts.
+
+## Results (2026-12-21)
+
+Files: `docs/results/tree_v2_holdout.csv`, `tree_v2_tuning_log.csv`, `tree_v2_shuffled.csv`, `tree_v2_*_breakdown.csv`, `tree_v2_budget_curve.csv`, `docs/tree_v2_manifest.json`. Tries frozen in `docs/model_plan_v2_tries.json` (sha256 `4ed87fbbd084ed17...`) before any tree v2 validation read.
+
+### The 8 tries on validation
+
+| Try (lambda_l2, hessian, delta step, learning rate) | PR-AUC (95% range) |
+|---|---|
+| 0, 0.001 or 1, 1, 0.1 (two tries, identical) | **0.4543** (0.4307-0.4777) |
+| 10, 0.001 or 1, 0, 0.05 (two, identical) | 0.3937 (0.3683-0.4199) |
+| 1, 0.001 or 1, 1, 0.1 (two, identical) | 0.0040 (0.0038-0.0041) |
+| 1, 0.001 or 1, 1, 0.05 (two, identical) | 0.0040 (0.0038-0.0041) |
+
+- **Four of the 8 tries score at guessing level**, although the same settings scored 0.40-0.41 on the Sep 6 holdout (fit Sep 3-5). Fitted on Sep 3-6 with the frozen number of rounds, they collapsed. Their scores stay small (largest 8.0), so the raw-score filter does not catch this. The cause was not investigated. It is one more sign that this learning setup is fragile (model card, known limits).
+- The two hessian values gave identical results each time, so there are really 4 different models among the 8 tries. The tree had less real choice than "8 tries" suggests.
+
+### The final tree v2
+
+Rule P picked lambda_l2 0, hessian 0.001, delta step 1, learning rate 0.1, 448 rounds. Two fits gave identical scores.
+
+| View | Tree v2 | Tree v1 | GNN |
+|---|---|---|---|
+| All | **0.4543** (0.4307-0.4777) | 0.3929 (0.3685-0.4154) | 0.5358 (0.5133-0.5619) |
+| Without the 15 hubs | 0.4619 | 0.3995 | 0.5441 |
+| New accounts | 0.3839 | 0.3116 | 0.4685 |
+| Precision at 100 a day | 1.00 | 0.90 | 1.00 |
+| Precision at 500 a day | 0.615 | 0.567 | 0.734 |
+
+F1 0.474 at the cut-off 3.6176 (raw score), chosen on validation. **Headline tree by rule D17: v2** (lower end 0.4307, above 0.3929). Tree v1 stays frozen and is still reported.
+
+Shuffled labels (TRAIN, seeds 1-3): 0.0036, 0.0034, 0.0036 against a 0.0073 line. All pass.
+
+It shares the blind spots: 0 of 651 unlisted positives at 100 a day, and 1 of 208 non-ACH positives at 1,000 a day.
