@@ -1,0 +1,26 @@
+# Day 17b: settings of tree v2. Rules and reasons: docs/tree_v2_definition.md.
+# Tree v2 = tree v1 with regularisation (settings that keep single leaves from giving huge scores).
+# Same 40 columns, same learning rows (Sep 3-6 without the hubs), same class weight rule as tree v1.
+
+[fixed]
+num_leaves = 15      # as tree v1
+min_leaf = 200       # as tree v1
+max_rounds = 3000    # early stopping on Sep 6 picks the number; it is then frozen, not rescaled
+stop_after = 100     # stop after this many rounds without a better Sep 6 PR-AUC
+
+[grid]               # every combination: 3 x 3 x 2 x 2 = 36 settings
+lambda_l2 = [0.0, 1.0, 10.0]                 # penalty on large leaf values: higher = smaller steps
+min_sum_hessian_in_leaf = [1e-3, 1.0, 10.0]  # how much evidence a leaf needs before it may exist
+max_delta_step = [0.0, 1.0]                  # cap on one leaf's step (0 = no cap)
+learning_rate = [0.05, 0.1]                  # how big each tree's step is
+
+[v1]                 # tree v1's values: rule P counts how many settings differ from these
+lambda_l2 = 0.0
+min_sum_hessian_in_leaf = 1e-3
+max_delta_step = 0.0
+learning_rate = 0.05
+
+[stability]
+# A setting whose holdout fit (Sep 3-5) gives any Sep 6 row a raw score above this, in size, is not allowed
+# as a try. The same limit and the same rows as the GNN's filter (configs/gnn.toml).
+max_raw_score = 30.0

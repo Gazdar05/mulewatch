@@ -26,6 +26,10 @@ BASE_PARAMS = {"objective": "binary", "learning_rate": LEARNING_RATE, "seed": SE
                "deterministic": True, "force_row_wise": True, "num_threads": THREADS,
                "feature_fraction": 1.0, "bagging_fraction": 1.0, "verbose": -1}
 
+# Day 17b (tree v2): the only settings that may differ from tree v1 (docs/model_plan_v2.json, search_space).
+EXTRA_SETTINGS = ("lambda_l2", "min_sum_hessian_in_leaf", "max_delta_step", "learning_rate")
+TREE_V1_PR_AUC = 0.3929  # tree v1's frozen validation PR-AUC (docs/results/results.csv)
+
 
 class LeakageError(ValueError):
     """Something that is not allowed to reach the model tried to."""
@@ -82,12 +86,17 @@ def _matrix(rows: pd.DataFrame, columns: list[str]) -> np.ndarray:
 
 
 def fit(rows: pd.DataFrame, columns, num_leaves: int, min_leaf: int, rounds: int,
-        stop_rows: pd.DataFrame | None = None, stop_after: int = 100, max_depth: int = -1) -> lgb.Booster:
-    """Fit one tree model. With stop_rows (later TRAIN days only), stop when they stop improving."""
+        stop_rows: pd.DataFrame | None = None, stop_after: int = 100, max_depth: int = -1,
+        extra: dict | None = None) -> lgb.Booster:
+    """Fit one tree model. With stop_rows (later TRAIN days only), stop when they stop improving.
+    extra: tree v2's regularisation (EXTRA_SETTINGS only); without it this is tree v1's recipe."""
+    not_allowed = sorted(set(extra or {}) - set(EXTRA_SETTINGS))
+    if not_allowed:
+        raise ValueError(f"settings {not_allowed} may not be changed for tree v2")
     columns = check_columns(columns)
     _check_days(rows, "fitting rows")
     params = BASE_PARAMS | {"num_leaves": num_leaves, "min_child_samples": min_leaf, "max_depth": max_depth,
-                            "scale_pos_weight": class_weight(rows)}
+                            "scale_pos_weight": class_weight(rows)} | (extra or {})
     data = lgb.Dataset(_matrix(rows, columns), label=rows["label"].to_numpy(), feature_name=columns,
                        free_raw_data=False)
     if stop_rows is None:
@@ -156,6 +165,12 @@ def rule_p(tries: pd.DataFrame) -> tuple[int, int]:
         if t.loc[(n, m), "pr_auc"] >= best["pr_auc_low"]:
             return int(n), int(m)
     raise AssertionError("unreachable: the best try always qualifies")
+
+
+def headline_tree(v2_lower_end: float) -> str:
+    """D17 (docs/block_conditions.md, committed before any tree v2 validation read): tree v2 is the
+    headline tree only if the lower 95% end of its validation PR-AUC is ABOVE tree v1's 0.3929."""
+    return "v2" if v2_lower_end > TREE_V1_PR_AUC else "v1"
 
 
 def shuffled_labels(rows: pd.DataFrame, seed: int) -> pd.DataFrame:
