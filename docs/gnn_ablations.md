@@ -54,3 +54,32 @@ The first run with scrambled answers (seed 0) scored **0.0077** on Sep 6. The st
 **What this does not settle.** The scrambled runs averaged a little higher than the untrained ones, and 10 runs each cannot tell that apart. A shuffled-label check cannot find features that look into the future; other tests cover that.
 
 **Decision (Zayyan, 2026-12-21, option 1 of 3):** accept the finding and continue. The 0.0073 line is unchanged and no rule, setting or model changes. A stop in any later run still stops the work.
+
+## Results (TRAIN holdout; for comparing with each other only)
+
+Every number is a row of `docs/results/gnn_ablations.csv`. The base ran with 3 seeds: 0.5118, 0.4941, 0.4903, a distance of 0.0215. A change against the base (seed 0, 0.5118) smaller than that is not called a difference.
+
+| Name | Sep 6 PR-AUC | Change | Called a difference? |
+|---|---|---|---|
+| base | 0.5118 | | |
+| no graph | 0.3964 | -0.1154 | **yes, worse** |
+| hears from payees only | 0.4128 | -0.0990 | **yes, worse** |
+| no tree columns | 0.4496 | -0.0621 | **yes, worse** |
+| growing graph | 0.4637 | -0.0481 | **yes, worse** |
+| 1 layer | 0.4941 | -0.0177 | no |
+| budget all | 0.4973 | -0.0145 | no |
+| ego ids | 0.4977 | -0.0140 | no |
+| hears from payers only | 0.4982 | -0.0136 | no |
+| no edge inputs | 0.4998 | -0.0120 | no |
+| budget 10 | 0.5049 | -0.0069 | no |
+| 3 layers | 0.5076 | -0.0042 | no |
+| transfers rolled up | 0.5169 | +0.0051 | no |
+
+- **The network of transfers matters**, and so does the direction: hearing from the accounts that paid an account is enough, hearing only from the accounts it paid is not.
+- **The 40 hand-made columns still help.** The graph does not replace them.
+- **A longer memory did not help:** the growing graph scored lower than the 3-day window.
+- **No clear effect** from a second layer, the neighbour cap, the transfer details, the account marker or learning on transfers. One run each cannot show small effects.
+- All runs passed the leak stops and the stability filter. Peak GPU memory stayed at or below 1,030 MiB. The 3-layer run took 14,207 s, against 195-850 s for the others; the cause was not investigated.
+- The shuffled checks: seed 0 0.0077 (hard stop, above), seeds 1 and 2 0.0029 and 0.0035.
+
+Nothing changes because of these numbers: the frozen GNN, its settings and the budget of 25 stay.
