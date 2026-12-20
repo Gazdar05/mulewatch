@@ -1,0 +1,11 @@
+path,what,day,fits,peak_mib,accounts,transfers,first_epoch_seconds,epoch_seconds,score_seconds,run,gpu,free_mib_at_start,load_four_days_seconds,git_commit,edges_sha256,written_on
+sampled,train,Sep 3-6,True,294,743830,5315644,19.01,19.14,,"gnn h64-l2-mean-lr0.001 (sampled, budget 25)",NVIDIA GeForce RTX 5060 Laptop GPU,6505,16.0,b079833,d091555f6cade854,2026-12-21
+sampled,score,2022-09-03,True,188,147062,2076752,,,2.63,"gnn h64-l2-mean-lr0.001 (sampled, budget 25)",NVIDIA GeForce RTX 5060 Laptop GPU,6505,16.0,b079833,d091555f6cade854,2026-12-21
+sampled,score,2022-09-04,True,151,147142,1169261,,,2.66,"gnn h64-l2-mean-lr0.001 (sampled, budget 25)",NVIDIA GeForce RTX 5060 Laptop GPU,6505,16.0,b079833,d091555f6cade854,2026-12-21
+sampled,score,2022-09-05,True,122,225025,897462,,,3.3,"gnn h64-l2-mean-lr0.001 (sampled, budget 25)",NVIDIA GeForce RTX 5060 Laptop GPU,6505,16.0,b079833,d091555f6cade854,2026-12-21
+sampled,score,2022-09-06,True,133,224601,1172169,,,3.53,"gnn h64-l2-mean-lr0.001 (sampled, budget 25)",NVIDIA GeForce RTX 5060 Laptop GPU,6505,16.0,b079833,d091555f6cade854,2026-12-21
+full,train,Sep 3-6,True,5019,743830,5315644,2.11,1.51,,"gnn h64-l2-mean-lr0.001 (sampled, budget 25)",NVIDIA GeForce RTX 5060 Laptop GPU,6505,16.0,b079833,d091555f6cade854,2026-12-21
+full,score,2022-09-03,True,2516,147062,2076752,,,0.25,"gnn h64-l2-mean-lr0.001 (sampled, budget 25)",NVIDIA GeForce RTX 5060 Laptop GPU,6505,16.0,b079833,d091555f6cade854,2026-12-21
+full,score,2022-09-04,True,1625,147142,1169261,,,0.22,"gnn h64-l2-mean-lr0.001 (sampled, budget 25)",NVIDIA GeForce RTX 5060 Laptop GPU,6505,16.0,b079833,d091555f6cade854,2026-12-21
+full,score,2022-09-05,True,1362,225025,897462,,,0.2,"gnn h64-l2-mean-lr0.001 (sampled, budget 25)",NVIDIA GeForce RTX 5060 Laptop GPU,6505,16.0,b079833,d091555f6cade854,2026-12-21
+full,score,2022-09-06,True,1627,224601,1172169,,,0.2,"gnn h64-l2-mean-lr0.001 (sampled, budget 25)",NVIDIA GeForce RTX 5060 Laptop GPU,6505,16.0,b079833,d091555f6cade854,2026-12-21
