@@ -33,3 +33,24 @@ An **ablation** removes or changes one part of a model, trains it again, and loo
 **One leak check is run next to the list (D11):** the frozen setting is trained on scrambled answers for its fixed 13 epochs and scored once, with 3 seeds. Each must stay below twice the base rate. The Day 14 check used the default setting; this one uses the setting that was frozen.
 
 The transfer version reads the labels of TRAIN transfers as targets. They are never an input and never sit inside the graph. Its scores are still account-day scores, so they are comparable here, and not comparable with published transaction results.
+
+## Hard stop of 2026-12-21: the shuffled check of the frozen setting
+
+The first run with scrambled answers (seed 0) scored **0.0077** on Sep 6. The stop line is 0.0073 (twice the base rate of 0.0037). Work stopped. The failed run stays in `docs/results/gnn_ablations.csv`.
+
+### Diagnosis (looked for after the failure, so weaker than a test set in advance)
+
+`scripts/diagnose_shuffle.py`, TRAIN Sep 3-6 only, numbers in `docs/results/gnn_shuffle_diagnosis.csv`. The frozen setting and its 13 epochs.
+
+| Trained on | Runs | Average Sep 6 PR-AUC | Lowest - highest | Runs above 0.0073 |
+|---|---|---|---|---|
+| Scrambled answers | 10 | 0.0052 | 0.0029 - 0.0099 | 2 |
+| Nothing (random weights, no label used) | 10 | 0.0042 | 0.0027 - 0.0084 | 1 |
+
+- A network that never saw a label also crosses the line, so crossing it is not by itself evidence of a leak.
+- One input alone, the ACH share of an account's transfers, scores 0.0283 on Sep 6. A random network that happens to rank by it beats guessing by luck. The score of seed 0 has a rank correlation of 0.58 with it.
+- The shuffle works: each run kept the 1,979 positives, about as many stayed positive as chance predicts, and the real labels were not changed.
+
+**What this does not settle.** The scrambled runs averaged a little higher than the untrained ones, and 10 runs each cannot tell that apart. A shuffled-label check cannot find features that look into the future; other tests cover that.
+
+**Decision (Zayyan, 2026-12-21, option 1 of 3):** accept the finding and continue. The 0.0073 line is unchanged and no rule, setting or model changes. A stop in any later run still stops the work.
