@@ -90,3 +90,22 @@ def budget_curve(frame: pd.DataFrame, ks=CURVE_KS, known=None) -> pd.DataFrame:
                              "hits": float(on_list(frame, k)[mask].sum()),
                              "recall": float(on_list(frame, k)[mask].sum() / mask.sum()) if mask.any() else np.nan})
     return pd.DataFrame(rows)
+
+
+def breakdowns(frame: pd.DataFrame, tags: pd.DataFrame, known) -> dict[str, pd.DataFrame]:
+    """The three Day 10 reporting tables of one scorer: pattern_breakdown, format_breakdown, budget_curve.
+
+    Same views and columns as the tree's files, so two models can be put side by side.
+    frame: metrics.join_scores output; tags: positive_tags output; known: accounts positive in the learning days.
+    """
+    known = set(known)
+    views = {"all": frame, "no hubs": frame[~frame["is_hub"]], "new accounts": frame[~frame["node_id"].isin(known)]}
+    views |= {str(pd.Timestamp(day).date()): d for day, d in frame.groupby("day")}
+    out = {}
+    for by, name in (("typology", "pattern_breakdown"), ("payment_format", "format_breakdown")):
+        parts = [found_by(v.reset_index(drop=True), tags, by, ks=CURVE_KS).assign(view=n) for n, v in views.items()]
+        parts.append(found_by(frame, tags[tags["node_id"].isin(known)], by, ks=CURVE_KS)
+                     .assign(view="known accounts (full list)"))
+        out[name] = pd.concat(parts, ignore_index=True)
+    out["budget_curve"] = budget_curve(frame, known=known)
+    return out

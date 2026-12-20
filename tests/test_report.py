@@ -4,6 +4,8 @@ Pattern type and payment format are REPORTING tags: report.py reads them, a mode
 (tests/test_model.py checks that scores ignore them).
 """
 
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -118,3 +120,20 @@ def test_budget_curve_matches_metrics_evaluate():
         for k in (1, 2):
             assert c.loc[(view, k), "hits"] == pytest.approx(e.loc[view, f"hits_{k}"])
             assert c.loc[(view, k), "ceiling"] == pytest.approx(e.loc[view, f"ceiling_{k}"])
+
+
+def test_breakdowns_have_the_day_10_views_and_agree_with_the_single_functions():
+    """Day 15: one call gives the three tables of any scorer, with the same views as the tree's files."""
+    tags = pd.DataFrame({"node_id": [1, 2], "day": [D1, D2], "typology": ["CYCLE", "UNLISTED"],
+                         "payment_format": ["ACH", "Cheque"]})
+    out = report.breakdowns(FRAME, tags, known={1})
+    saved = pd.read_csv(Path(__file__).resolve().parents[1] / "docs" / "results" / "pattern_breakdown.csv")
+    assert set(out) == {"pattern_breakdown", "format_breakdown", "budget_curve"}
+    assert list(out["pattern_breakdown"].columns) == list(saved.columns)
+    assert set(out["pattern_breakdown"]["view"]) <= set(saved["view"])
+    alone = report.found_by(FRAME, tags, "typology", ks=report.CURVE_KS)
+    got = out["pattern_breakdown"].query("view == 'all'").drop(columns="view").reset_index(drop=True)
+    pd.testing.assert_frame_equal(got, alone)
+    new = out["pattern_breakdown"].query("view == 'new accounts'")
+    assert "CYCLE" not in set(new["typology"])  # account 1 is known, so its pattern leaves the new view
+    pd.testing.assert_frame_equal(out["budget_curve"], report.budget_curve(FRAME, known={1}))
