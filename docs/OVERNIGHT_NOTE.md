@@ -54,4 +54,23 @@ Only the permission check on the opening command. No hard stop from your list fi
 
 ## Safe work done after the block
 
-(filled in below as it is done)
+All local, nothing installed, downloaded or pushed. No validation, test or stress row read after the block.
+
+1. **docs/OVERNIGHT_NOTE.md** (this file), **CLAUDE.md** log entry, **TASKS.md** (Day 18 preparation done, the opening not done).
+2. **README:** the status line and reading list now include tree v2, model card v2, the Day 18 checklist and notebook 19.
+3. **docs/resume_facts.md:** validation numbers only, with ranges, the limits and the wording rules ("PR-AUC is not accuracy", always the range, selection optimism, not comparable with published transaction-level results, never a training-holdout number). No test numbers, because none exist.
+4. **docs/phase4_plan.md:** a plan only for Phases 4-6, with every install, download and push marked as needing your approval, and every scope choice marked as yours (which model to serve, Docker Desktop or WSL2, Evidently or custom drift, which local LLM, the evaluation set).
+5. **Explainer:** the "Where the project stands" box and the pipeline list were several days out of date (they said the GNN was not trained); now current. New section 21 on the rehearsal and dry run; the road is section 22. Browser check: 23 sections, 158 facts, PASS.
+6. **Notebook 19** (notebooks/19_day18_rehearsal.ipynb): attempt 1's failure, attempt 2's pass, the three models, paired differences, stop lines; 13 of 13 numbers checked. The test-results notebook will be number 20.
+7. **Scratch worktree removed** (it held only older copies of files that are committed in main; checked file by file before removing).
+8. **Memory notes** updated (a Day 18 note; a stale "budget 25 open" line corrected).
+9. **Consistency check** of README, explainer and CLAUDE.md: the items above were the stale ones; three joined CLAUDE.md log entries were split back onto their own lines.
+
+**Final gate** (at the commit before this note's last update): 508 tests passed with torch; pre-push check passed (461 passed, 47 skipped without torch); explainer browser check PASS; protected files PASS. A final bundle is made after this note is committed (named in the last section).
+
+## Open items for you
+
+1. **Open the test days** (command at the top), after you answer item 2. Or change the 0.15 stop line first if you disagree with it.
+2. **The wording rule:** yes or no to "clearly higher only if the paired 95% range leaves out 0".
+3. **CDLA-Sharing-1.0:** not read or summarised tonight, as your instructions said. It must be read before anything derived from the data is shown or shipped (Phase 6, the demo).
+4. **Push:** 50 local commits (with this note) since origin's 6f99723. Origin CI is probably red at 6f99723 (stale data.js in that commit); the local commits fix it. One push request when you are ready; `scripts/prepush_check.py` passes now.
