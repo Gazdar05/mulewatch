@@ -1,0 +1,165 @@
+{
+  "model_file": "models/gnn_day15.pt (gitignored)",
+  "model_sha256": "eba558e1d5b450899e30951a572c32efa561e0c7cbdd6284636c62a8c27cd306",
+  "run_name": "gnn h64-l2-mean-lr0.001 (sampled, budget 25)",
+  "picked_by": "gnn.rule_p on the 8 tries",
+  "tries_file_commit": "14e4dc1",
+  "tries_file_sha256": "7552d3d5d73bcecda6ffd8c0783a708358681f60a176b6f38ff826fc270b4d85",
+  "setting": {
+    "name": "h64-l2-mean-lr0.001",
+    "hidden": 64,
+    "layers": 2,
+    "aggr": "mean",
+    "lr": 0.001,
+    "epochs": 13,
+    "seed": 0,
+    "holdout_run": "grid-sampled-h64-l2-mean-lr0.001-s0",
+    "training_config_sha256": "8cc9a9ecac18fd598b01073a0c4732c037a0f244b6dde5aca7e75051482b8cf3"
+  },
+  "config": {
+    "model": {
+      "hidden": 64,
+      "layers": 2,
+      "aggr": "mean",
+      "norm": "layer"
+    },
+    "train": {
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "clip": 1.0,
+      "precision": "amp",
+      "seed": 0
+    },
+    "path": {
+      "main": "sampled",
+      "batch_size": 2048,
+      "fanout_per_step": 25
+    },
+    "full": {
+      "max_epochs": 400,
+      "patience": 40
+    },
+    "sampled": {
+      "max_epochs": 60,
+      "patience": 8
+    },
+    "stability": {
+      "max_abs_score": 30.0,
+      "diverge_ratio": 2.0
+    },
+    "agree": {
+      "max_pr_auc_diff": 0.0015,
+      "min_shared_top100": 95
+    }
+  },
+  "training_config_sha256": "8cc9a9ecac18fd598b01073a0c4732c037a0f244b6dde5aca7e75051482b8cf3",
+  "fitted_on": [
+    "2022-09-03",
+    "2022-09-04",
+    "2022-09-05",
+    "2022-09-06"
+  ],
+  "class_weight": 264.6535714285714,
+  "learning_rows": 743830,
+  "edges_sha256": "d091555f6cade8540bc465d7adc2e5893d32b67c5ccd4c5bf547724078180dde",
+  "seeds_sha256": "f08435424551d8b52605858855ece6f652f06d1139fa2caf2d750422b7079003",
+  "node_inputs": [
+    "out_count",
+    "in_count",
+    "self_count",
+    "partners",
+    "out_partners",
+    "in_partners",
+    "partner_banks",
+    "ach_out",
+    "ach_in",
+    "ach_share",
+    "cheque_count",
+    "credit_card_count",
+    "cash_count",
+    "wire_count",
+    "bitcoin_count",
+    "usd_out",
+    "usd_in",
+    "max_usd_out",
+    "max_usd_in",
+    "max_usd_ach",
+    "max_match",
+    "total_match",
+    "prev_out_count",
+    "prev_in_count",
+    "prev_partners",
+    "prev_ach_count",
+    "prev_usd_out",
+    "prev_usd_in",
+    "new_partners",
+    "new_partner_share",
+    "best_match_today",
+    "best_match_3d",
+    "match_gap_minutes",
+    "max_in_60min",
+    "median_gap_minutes",
+    "bank_size_bin",
+    "in_partners_3d",
+    "two_way_partners_3d",
+    "max_shared_middles_in",
+    "cycles3_3d",
+    "max_usd_out_empty",
+    "max_usd_in_empty",
+    "max_usd_ach_empty",
+    "max_match_empty",
+    "total_match_empty",
+    "new_partner_share_empty",
+    "best_match_today_empty",
+    "best_match_3d_empty",
+    "match_gap_minutes_empty",
+    "median_gap_minutes_empty",
+    "active_today"
+  ],
+  "edge_inputs": [
+    "log_usd",
+    "format_ACH",
+    "format_Bitcoin",
+    "format_Cash",
+    "format_Cheque",
+    "format_Credit Card",
+    "format_Reinvestment",
+    "format_Wire",
+    "self_transfer",
+    "age_days"
+  ],
+  "window_days": 3,
+  "validation_score_checksum": "0dfc3cb9fcf9d843fac656420d9302a51f306ae2cd857e4c3d21db3fcd335318",
+  "scoring_seed": 0,
+  "f1_cutoff": 3.693359375,
+  "f1_cutoff_note": "on the raw score (logit); chosen on validation (pooled Sep 7-8), frozen for the test",
+  "two_fits": {
+    "agree_line": {
+      "max_pr_auc_diff": 0.0015,
+      "min_shared_top100": 95
+    },
+    "agree_line_commit": "c7c22e7",
+    "pr_auc": [
+      0.535752671908914,
+      0.535752671908914
+    ],
+    "seconds": [
+      284.6,
+      276.3
+    ],
+    "peak_mib": [
+      294.2,
+      294.5
+    ],
+    "agree": true,
+    "pr_auc_diff": 0.0,
+    "shared_top100": 100,
+    "largest_score_diff": 0.0,
+    "identical_scores": true
+  },
+  "split_checksum": "671f1102e600301f",
+  "gpu_free_mib_at_start": 5615,
+  "written_on": "2026-12-20",
+  "git_commit": "e2d6d2a",
+  "uncommitted_code": false
+}
