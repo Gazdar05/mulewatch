@@ -832,7 +832,7 @@
     const rows = rowsOf("gnn_ablations");
     const base = fact("abg.base").v, spread = fact("abg.spread").v;
     const sorted = rows.filter(r => !r.kind.startsWith("base")).sort((a, b) => a.pr_auc - b.pr_auc);
-    hbars(box, [{ label: "base (nothing changed)", value: base, cls: "s2", tip: ["base", `Sep 6 score ${fmt(base, "dec4")}`] }].concat(sorted.map(r => ({
+    hbars(box, [{ label: "base (nothing changed)", value: base, cls: "s0", tip: ["base", `Sep 6 score ${fmt(base, "dec4")}`] }].concat(sorted.map(r => ({
       label: r.kind, value: r.pr_auc, lo: r.pr_auc_low, hi: r.pr_auc_high, text: fmt(r.pr_auc, "dec3"), cls: Math.abs(r.pr_auc - base) > spread ? "s3" : "s1",
       tip: [r.kind, `Sep 6 score ${fmt(r.pr_auc, "dec4")}`, `95% range ${fmt(r.pr_auc_low, "dec4")} to ${fmt(r.pr_auc_high, "dec4")}`, "source: docs/results/gnn_ablations.csv"] }))),
     { fmt: "dec3", left: 230, right: 70, bar: 18, gap: 7, max: 0.65, refs: [{ value: base - spread, label: "luck reaches here", cls: "barline", anchor: "end" }],
