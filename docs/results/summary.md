@@ -1,6 +1,6 @@
 # Results summary (validation, Sep 7-8)
 
-Generated from docs/results/results.csv by scripts/summarise_results.py; do not edit by hand. Evaluated on a public synthetic benchmark (IBM AMLworld HI-Small), validation days only; the test days are locked until Day 18. PR-AUC is pooled over both days with its 95% range (200 bootstrap draws over accounts); "new accounts" leaves out every account positive on Sep 3-6. F1 uses a cut-off chosen on these same days, so it is slightly flattering. Floor rules and the hubs-first diagnostic are from Day 5; the tree and its ablations from Days 9-10.
+Generated from docs/results/results.csv by scripts/summarise_results.py; do not edit by hand. Evaluated on a public synthetic benchmark (IBM AMLworld HI-Small), validation days only; the test days are locked until Day 18. PR-AUC is pooled over both days with its 95% range (200 bootstrap draws over accounts); "new accounts" leaves out every account positive on Sep 3-6. F1 uses a cut-off chosen on these same days, so it is slightly flattering. Floor rules and the hubs-first diagnostic are from Day 5; the tree and its ablations from Days 9-10; the GNN from Day 15 (docs/gnn_definition.md).
 
 | run | kind | PR-AUC | no hubs | new accounts | F1 | precision at 100 | recall at 100 / ceiling |
 |---|---|---|---|---|---|---|---|
@@ -11,6 +11,7 @@ Generated from docs/results/results.csv by scripts/summarise_results.py; do not 
 | ACH count | floor | 0.0251 (0.0223-0.0291) | 0.0255 | - | 0.078 | 0.045 | 0.6% / 12.3% |
 | hubs first | diagnostic | 0.0185 (0.0103-0.0273) | 0.0036 | - | 0.033 | 0.138 | 1.7% / 12.3% |
 | tree 15/200 (all 40) | model | 0.3929 (0.3685-0.4154) | 0.3995 | 0.3116 | 0.437 | 0.900 | 11.0% / 12.3% |
+| gnn h64-l2-mean-lr0.001 (sampled, budget 25) | model | 0.5358 (0.5133-0.5619) | 0.5441 | 0.4685 | 0.560 | 1.000 | 12.3% / 12.3% |
 | tree ablation A all 40 | ablation | 0.3929 (0.3685-0.4154) | 0.3995 | 0.3116 | 0.437 | 0.900 | 11.0% / 12.3% |
 | tree ablation B without Day 8 | ablation | 0.4200 (0.3959-0.4457) | 0.4270 | 0.3434 | 0.444 | 0.990 | 12.2% / 12.3% |
 | tree ablation D Day 6 only | ablation | 0.4166 (0.3896-0.4428) | 0.4235 | 0.3441 | 0.438 | 0.990 | 12.2% / 12.3% |

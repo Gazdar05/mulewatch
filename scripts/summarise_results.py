@@ -1,4 +1,4 @@
-"""Day 10: write docs/results/summary.md, a readable table generated from docs/results/results.csv.
+"""Day 10 (wording updated Day 15): write docs/results/summary.md, a readable table generated from docs/results/results.csv.
 
 Run:  .venv/Scripts/python scripts/summarise_results.py
 results.csv stays the official record; this file is only a view of it. Validation only.
@@ -45,7 +45,7 @@ def render(table: pd.DataFrame) -> str:
             "are locked until Day 18. PR-AUC is pooled over both days with its 95% range (200 bootstrap draws over "
             "accounts); \"new accounts\" leaves out every account positive on Sep 3-6. F1 uses a cut-off chosen on "
             "these same days, so it is slightly flattering. Floor rules and the hubs-first diagnostic are from Day 5; "
-            "the tree and its ablations from Days 9-10.\n\n" + head + body)
+            "the tree and its ablations from Days 9-10; the GNN from Day 15 (docs/gnn_definition.md).\n\n" + head + body)
 
 
 def main() -> int:
