@@ -48,3 +48,11 @@ Shuffled-label runs have their own stop line, and untrained networks are descrip
 ## Every day ends with
 
 Tests written first with planted bugs caught; the full suite and `scripts/prepush_check.py`; a notebook that reads saved results and checks its own numbers; an explainer section opened in headless Chrome; the docs and logs; `scripts/check_protected.py`; small commits; a bundle copy; a recap in plain words.
+
+## Record of the commits (each made before the step it guards)
+
+| Rule | Commit | What was read of validation by then |
+|---|---|---|
+| D5 rule, D7 rule P and the D8 agree line (`configs/gnn.toml` `[agree]`) | c7c22e7 | 0 GNN tries |
+| D17 headline rule (the table above) | 3e16245 | 0 tree v2 reads |
+| The 8 frozen GNN tries, `docs/model_plan_v2_gnn_tries.json`, sha256 `7552d3d5d73bcecda6ffd8c0783a708358681f60a176b6f38ff826fc270b4d85` | 14e4dc1 | 0 GNN tries |
