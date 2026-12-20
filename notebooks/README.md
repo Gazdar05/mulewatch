@@ -19,5 +19,6 @@
 17. `notebooks/15_gnn_validation.ipynb` (Day 15: the GNN on the validation days, next to the tree) reads only saved files: the Day 15 result tables in `docs/results/`, `docs/gnn_manifest.json` and `docs/model_plan_v2_gnn_tries.json`. No data and no GPU are needed.
 18. `notebooks/16_gnn_ablations.ipynb` (Day 16: the GNN with one part removed or changed) reads only `docs/results/gnn_ablations.csv` and `docs/results/gnn_shuffle_diagnosis.csv`. No data and no GPU are needed.
 19. `notebooks/17_gnn_profile.ipynb` (Day 17: how long the GNN takes and how much GPU memory it needs) reads only `docs/results/gnn_profile.csv`. No data and no GPU are needed.
+20. `notebooks/18_tree_v2.ipynb` (Day 17b: the second tree and the three models side by side) reads only saved result files and manifests. No data and no GPU are needed.
 
 First time only: `pip install -e ".[notebook]"` adds the notebook packages (ipykernel, matplotlib, nbclient).
