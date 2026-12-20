@@ -31,6 +31,23 @@ All models are reported whatever the result, also if the GNN loses.
 
 "A is clearly higher than B" may be written only if the 95% range of the paired difference in PR-AUC leaves out 0. Otherwise the words are "no clear difference". The main comparison is the GNN against the headline tree, all accounts. The same comparison without hubs is shown next to it.
 
+Status on 2026-12-21: Zayyan's overnight instructions delegated the opening but did not answer this rule. Until Zayyan says yes, the written reports give the numbers and the 95% ranges only, without the words "clearly higher". The `verdict` column that the script writes applies this rule mechanically; it is a computed column, not a claim.
+
+### When a test number is a finding, not a result (written 2026-12-21, before the opening)
+
+The opening stops being a result, and is written up only as an unexplained finding, if for any of the three models:
+
+- its test PR-AUC (both days together, all accounts) is above **0.70** (the block's stop line), or
+- its test PR-AUC is **far above** its validation PR-AUC, which means **more than 0.15 above it**.
+
+Why 0.15: on validation the two days of one model differ by at most 0.051 (tree v1: 0.420 on Sep 7, 0.369 on Sep 8; `compare_validation.csv`). 0.15 is about three times that gap. A smaller jump is within what a change of days can do. A larger one would need an explanation (for example leaked labels) before it could be called a result. The lines, per model: GNN 0.5358 + 0.15 = 0.6858, tree v2 0.4543 + 0.15 = 0.6043, tree v1 0.3929 + 0.15 = 0.5429. A test number far *below* validation is not a stop: it is reported as it is.
+
+Nothing is re-run because of this line: it decides only how the numbers are written up, and whether the work stops for Zayyan.
+
+### Dry run of the test-day code (2026-12-21, validation only)
+
+The rehearsal reads validation from saved files. On the test days three things run that the rehearsal never ran: the edges are built from the split (`graph.part_edges`), every reader carries the unlock reason and log path, and `compare.opened_once` must leave one log line per part. A dry run treated validation as a locked part, with the log sent to a scratch file (`scripts/day18_dryrun.py`, validation-use row 30). Result: validation refused without a reason; one log line for many reads; the built edges equal the saved ones (965,524 transfers, same order and checksum); the scores of all three models were identical; `docs/test_unlock_log.md` was unchanged.
+
 ### Three things said in advance
 
 - The 95% range covers luck in which accounts we saw. It does not cover a change of days, and the test has only two.
