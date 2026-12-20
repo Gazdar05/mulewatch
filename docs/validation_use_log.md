@@ -21,5 +21,6 @@ Every read of the validation days (Sep 7-8) is listed here, with its purpose. Va
 | 15 | 2026-12-20 | Day 15, GNN try 7 of 8 | Validation graph inputs and truth, with the try h128-l2-mean-lr0.0003 (13 epochs) fitted on Sep 3-6 | One of the 8 frozen tries (tries file commit 14e4dc1, `gnn_tuning_log.csv`) | Only through rule P, written before |
 | 16 | 2026-12-20 | Day 15, GNN try 8 of 8 | Validation graph inputs and truth, with the try h64-l2-sum-lr0.001 (27 epochs) fitted on Sep 3-6 | One of the 8 frozen tries (tries file commit 14e4dc1, `gnn_tuning_log.csv`) | Only through rule P, written before |
 | 17 | 2026-12-20 | Day 15, final GNN | Validation graph inputs and truth, with the picked setting h64-l2-mean-lr0.001 fitted twice on Sep 3-6 | Do the two fits agree (D8), the F1 cut-off, and the full report (`results.csv`) | The F1 cut-off only |
+| 18 | 2026-12-20 | Day 15, report | Validation graph inputs, truth, pattern types and payment formats, with the frozen GNN | Breakdowns and the budget curve (`gnn_pattern_breakdown.csv`, `gnn_format_breakdown.csv`, `gnn_budget_curve.csv`) | No |
 
 Apart from the reproducibility check above (row 6), Day 11 read validation 0 times. From Day 17b on, every validation try of tree v2 and of the GNN is one row here (budget: 8 each, docs/model_plan_v2.json); the rows above are reporting reads, not tries.
