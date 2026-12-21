@@ -1,0 +1,46 @@
+{
+ "model": "granite4:3b",
+ "host": "http://127.0.0.1:11434",
+ "options": {
+  "temperature": 0,
+  "seed": 0,
+  "num_ctx": 4096
+ },
+ "prompt": "In one short sentence, say what a ledger is.",
+ "gpu_total_mib": 8151,
+ "gpu_used_before_mib": 1603,
+ "models_loaded_before": [],
+ "gpu_used_with_model_mib": 4101,
+ "gpu_used_after_unload_mib": 1600,
+ "model_added_mib": 2498,
+ "ollama_ps_size_mib": 2386,
+ "ollama_ps_vram_mib": 2386,
+ "share_on_gpu": 1.0,
+ "fit_line_mib": 6500,
+ "F1_fit_pass": true,
+ "identical_text_3_runs": true,
+ "F2_determinism_pass": true,
+ "response": "A ledger is a comprehensive record or book of financial transactions, typically organized chronologically and categorized by accounts.",
+ "timings": [
+  {
+   "load_s": 15.375,
+   "total_s": 15.96,
+   "tokens_out": 22
+  },
+  {
+   "load_s": 0.021,
+   "total_s": 0.218,
+   "tokens_out": 22
+  },
+  {
+   "load_s": 0.009,
+   "total_s": 0.207,
+   "tokens_out": 22
+  }
+ ],
+ "listening_on_11434": [
+  "127.0.0.1"
+ ],
+ "bind_loopback_only": true,
+ "ollama_no_cloud": "not readable: the running server was started by Zayyan's tray app, whose environment this script cannot read or set"
+}
