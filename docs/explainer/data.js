@@ -1289,6 +1289,22 @@ window.MW_DATA = {
   "svc.reason_max_ach": {
    "v": 45,
    "src": "docs/service.md: strongest reason largest ACH amount"
+  },
+  "box.packages": {
+   "v": 25,
+   "src": "docs/docker.md: pinned packages in the image"
+  },
+  "box.base_mb": {
+   "v": 43.3,
+   "src": "docs/docker.md: base image size, compressed"
+  },
+  "box.runner_ram": {
+   "v": 16,
+   "src": "docs/docker.md: GitHub runner memory"
+  },
+  "box.rehearsal_passed": {
+   "v": 556,
+   "src": "docs/docker.md: CI rehearsal tests passed"
   }
  },
  "tables": {
@@ -11822,6 +11838,7 @@ window.MW_DATA = {
     "Day 19 (DONE 2026-12-21): CDLA-Sharing-1.0 read; 19 real account ids and 5 raw rows removed from public files (notebook 02 re-run, data dictionary); scripts/check_public_ids.py; credit lines. Pushed (dc3a576).",
     "Day 20 (DONE 2026-12-21): scores of the three frozen models for Sep 3-8 saved to data/scores/ (gitignored; checksum in docs/score_store_manifest.json): 1,194,134 account-days, every row labelled `in-sample` (Sep 3-6, the fitting days: never a result) or `validation` (Sep 7-8, equal to all three frozen validation checksums). No labels, no closed days; refuses unless the read is logged first and the unlock log holds its 2 lines. 9 planted bugs caught. Validation-use row 31 (a reporting read). Notebook 21, explainer section 23.",
     "Day 21 (DONE 2026-12-21): local scoring service (src/mulewatch/service.py, scripts/serve.py, docs/service.md): `/health`, `/alerts?day&k` (GNN places, tied scores share a place, K 1-1,000), `/score`, `/explain` (tree v2 TreeSHAP reasons that add up to its raw score, plus 3-day transfer totals, no single transfer). Sep 3-8 only (two independent guards), 127.0.0.1 only, start-up checks every saved file and stops on any difference; no labels. Packages: group A Day 21 part (fastapi 0.168.3, uvicorn 0.58.0, httpx 0.29.0 and 11 dependencies), approved by Zayyan. 50 tests, 11 planted bugs caught; notebook 22 (11 of 11 numbers); validation-use row 32 (reporting read). Finding: every GNN score is a 16-bit value (mixed-precision scoring), so ties appear from place 4; nothing changes. Docker and CI for the service: Day 22.",
+    "Day 22 (BUILT 2026-12-21, container job not run yet): service container (Dockerfile, docs/docker.md): no PyTorch (the service never loads it), base image pinned by digest, 25 hashed pins, no data copied in (real files mounted read-only; CI uses a toy folder), plain user, loopback only (checked from the socket table inside the container and from outside). Docker Desktop not installed: built and tested in CI. CI test job now installs the service extra and fails if torch is present (rehearsed on Python 3.11: 556 passed, 49 skipped). 14 planted bugs caught. Found: 3 service packages (idna, certifi, typing-extensions) were missing from the Day 21 list. The container job runs on the next push (needs Zayyan's yes).",
     "FastAPI scoring API in Docker: score an account, return risk, top reasons and the evidence subgraph. Unit and API tests in GitHub Actions.",
     "MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.",
     "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule. **Changed 2026-12-21: custom PSI/KS, training against validation only** (the later days stay closed)."
@@ -11837,7 +11854,7 @@ window.MW_DATA = {
     "Figure guardrail: every number in an answer is checked against tool outputs; unsupported sentences are blocked or rewritten.",
     "30-50 questions with expected facts, scored automatically, plus error analysis. Ollama and GNN training never share the GPU."
    ],
-   "src": "docs/TASKS.md line 52"
+   "src": "docs/TASKS.md line 53"
   },
   {
    "id": "Phase 6",
@@ -11848,7 +11865,7 @@ window.MW_DATA = {
     "README with measured results and limits, model card, data card, licence check of every dependency, CDLA-Sharing-1.0 review of anything derived.",
     "Three-minute demo video (the guardrail refusing an unsupported figure), LinkedIn post, resume bullets. Wording: \"evaluated on a public synthetic benchmark\"."
    ],
-   "src": "docs/TASKS.md line 58"
+   "src": "docs/TASKS.md line 59"
   }
  ]
 };

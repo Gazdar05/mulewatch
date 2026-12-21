@@ -763,8 +763,30 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 25 -->
-<section id="s15" data-short="25 Road">
-<h2>25. Will it fit, and what is left</h2>
+<section id="s14l" data-short="25 Container">
+<h2>25. Packing the service in a box</h2>
+<h3>The idea</h3>
+<p>A <b>container</b> is a sealed box holding a program and everything it needs: the right Python and the exact packages. The same box runs the same way on any computer. Ours holds the service and <b data-f="box.packages" data-fmt="int"></b> packages, each pinned to the version tested here and checked against the fingerprint its publisher lists. A file that differs stops the build.</p>
+<p>The box holds <b>no data</b>: no scores, no models, no transfers. Those stay on this laptop and are lent to the box read-only when it starts. The box needs no PyTorch either, because the service only reads saved scores. It runs as an ordinary user, not as the administrator, and it still listens only on itself.</p>
+<div class="result">
+<p>The box is built from a small official Python image of <b data-f="box.base_mb" data-fmt="dec1"></b> MB (compressed). Docker Desktop was <b>not</b> installed on this laptop: it would bring a virtual machine that may use half the memory, and the box can be built and tested for free on GitHub's machines, which have <b data-f="box.runner_ram" data-fmt="int"></b> GB of memory. There the box is started on a <b>toy folder</b> of random numbers laid out like the real files. A check inside the box reads the system's own list of open connections and fails unless the only one is the service on itself.</p>
+<p>A rehearsal on this laptop, in a fresh Python with exactly what the online check installs, passed <b data-f="box.rehearsal_passed" data-fmt="int"></b> tests without PyTorch. It also found three packages missing from the earlier list, which had been present only by luck. They are now pinned too.</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Not run yet:</b> the box itself is first built on GitHub at the next upload. Its size is measured then.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14lm" data-answer="b"><p class="qtext">Why does the online check use a toy folder instead of the real scores?</p>
+<div class="opt" data-opt="a">The real scores are too slow to read</div>
+<div class="opt" data-opt="b">The real files hold account ids and stay on this laptop; they are never uploaded</div>
+<div class="opt" data-opt="c">The toy folder gives better scores</div>
+<p class="why">The data files are never uploaded or copied into the box. A toy folder with the same layout lets every start-up check and answer be tested without them.</p></div>
+<div class="q" data-id="s14lq"><p class="qtext">What does "pinned with fingerprints" protect against?</p><div class="model">A package silently changing: a newer version, or a file that is not the one its publisher released. Either one stops the build instead of quietly changing what runs.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ 26 -->
+<section id="s15" data-short="26 Road">
+<h2>26. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">

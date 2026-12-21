@@ -376,6 +376,15 @@ def _facts() -> dict:
             ("reason_ach_share", r"ACH share (\d+) times", "strongest reason ACH share"),
             ("reason_max_ach", r"largest ACH amount (\d+) times", "strongest reason largest ACH amount")):
         f[f"svc.{key}"] = from_text(sd, pattern, what)
+
+    # Day 22: the container (docs/docker.md)
+    dd = DOCS / "docker.md"
+    for key, pattern, what in (
+            ("packages", r"All (\d+) pins are", "pinned packages in the image"),
+            ("base_mb", r"\| ([\d.]+) MB compressed", "base image size, compressed"),
+            ("runner_ram", r"4 CPUs, (\d+) GB RAM", "GitHub runner memory"),
+            ("rehearsal_passed", r"with only those packages: ([\d,]+) passed", "CI rehearsal tests passed")):
+        f[f"box.{key}"] = from_text(dd, pattern, what)
     return f
 
 
