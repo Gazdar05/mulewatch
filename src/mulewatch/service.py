@@ -175,7 +175,7 @@ def create_app(store: Store):
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "benchmark": BENCHMARK, "days": list(SERVED_DAYS),
+        return {"status": "ok", "toy": bool(store.info.get("toy", False)), "benchmark": BENCHMARK, "days": list(SERVED_DAYS),
                 "in_sample_days": list(ss.IN_SAMPLE_DAYS), "warning": ss.WARNING,
                 "store_checksum": store.info.get("store_checksum"), "model_sha256": store.info.get("model_sha256")}
 
@@ -259,7 +259,8 @@ def load_store(root: str | Path) -> Store:
     if len(check) != len(scores) or not np.allclose(check["score"], check["score_tree_v2"], rtol=0, atol=1e-9):
         raise ss.StoreMismatch("tree v2 on the saved features does not give the saved scores")
     return Store(scores=scores, features=feats, edges=edges, booster=booster, columns=columns,
-                 info={"store_checksum": store_man["checksum"], "model_sha256": store_man["model_sha256"]})
+                 info={"store_checksum": store_man["checksum"], "model_sha256": store_man["model_sha256"],
+                       "toy": bool(store_man.get("toy", False))})
 
 
 def make_server(app, port: int, host: str = APP_HOST):
