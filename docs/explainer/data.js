@@ -11773,7 +11773,7 @@ window.MW_DATA = {
    "items": [
     "FastAPI scoring API in Docker: score an account, return risk, top reasons and the evidence subgraph. Unit and API tests in GitHub Actions.",
     "MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.",
-    "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule."
+    "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule. **Changed 2026-12-21: custom PSI/KS, training against validation only** (the later days stay closed)."
    ],
    "src": "docs/TASKS.md line 42"
   },
@@ -11782,7 +11782,7 @@ window.MW_DATA = {
    "title": "Phase 5: Investigator, guardrail, evaluation set (days 24-29)",
    "text": "Exit test: published pass rate and failure cases.",
    "items": [
-    "LangGraph agent on local Ollama (7B Q4) with tools: account summary, neighbours, pattern lookup, read-only SQL on DuckDB.",
+    "LangGraph agent on local Ollama (7B Q4) with tools: account summary, neighbours, pattern lookup, read-only SQL on DuckDB. **Changed 2026-12-21 (plan approved by Zayyan, docs/phase4_plan.md): no free SQL and no pattern lookup** (the transactions table holds the closed days and the labels; the patterns file is ground truth). Fixed, parameterised tools on Sep 3-8 only, never returning labels.",
     "Figure guardrail: every number in an answer is checked against tool outputs; unsupported sentences are blocked or rewritten.",
     "30-50 questions with expected facts, scored automatically, plus error analysis. Ollama and GNN training never share the GPU."
    ],
