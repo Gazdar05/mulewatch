@@ -807,8 +807,30 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 27 -->
-<section id="s15" data-short="27 Road">
-<h2>27. Will it fit, and what is left</h2>
+<section id="s14n" data-short="27 Drift">
+<h2>27. Do the inputs change over time?</h2>
+<h3>The idea</h3>
+<p>A model learns from some days and is used on later ones. If the later inputs look different, the model works outside what it learned: that is <b>drift</b>. We compared the 40 inputs on the days the models learned from (Sep 3-6) with the validation days (Sep 7-8). <b>PSI</b> cuts the training values into bins and measures how the shares per bin move; the <b>KS statistic</b> is the largest gap between the two cumulative distributions. The labels were written down before computing. Both checks catch a planted shift easily (PSI <b data-f="drift.planted_psi" data-fmt="dec2"></b> for one column moved by one standard deviation).</p>
+<div class="result">
+<p>Of the 40 columns, <b data-f="drift.small" data-fmt="int"></b> are small, <b data-f="drift.moderate" data-fmt="int"></b> moderate and <b data-f="drift.large" data-fmt="int"></b> large; KS calls <b data-f="drift.ks_notable" data-fmt="int"></b> notable. The largest is the number of new partners, PSI <b data-f="drift.top_psi" data-fmt="dec3"></b>. Every flagged column looks back at the days before.</p>
+<p>Sep 3 and 4 were a Saturday and a Sunday, with fewer active accounts (<b data-f="drift.sat.rows" data-fmt="int"></b> on the Saturday). Day by day: the Saturday differs on <b data-f="drift.sat.columns" data-fmt="int"></b> columns. Monday Sep 5, which looks back over the whole weekend, drifts strongly on the history columns (mean PSI <b data-f="drift.mon.flagged" data-fmt="dec3"></b>) and hardly on the rest (<b data-f="drift.mon.others" data-fmt="dec3"></b>). Tuesday drifts on only <b data-f="drift.tue.columns" data-fmt="int"></b>. The validation days look back over no weekend.</p>
+<p>The models' own scores moved much less: PSI <b data-f="drift.score_gnn" data-fmt="dec3"></b> for the GNN and <b data-f="drift.score_tree_v2" data-fmt="dec3"></b> for tree v2 (the training-day scores are in-sample, so this is only a hint).</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Not small, and it follows the calendar:</b> the training days hold a weekend and the Monday after; validation is mid-week. That fits a weekly pattern but does not prove it. Nothing was changed.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14nm" data-answer="a"><p class="qtext">Why does Monday's "partners not seen in the 2 days before" drift so much?</p>
+<div class="opt" data-opt="a">Its 2 days before are the weekend, when fewer accounts are active, so more of Monday's partners look new</div>
+<div class="opt" data-opt="b">Laundering only happens on Mondays</div>
+<div class="opt" data-opt="c">The check is broken on Mondays</div>
+<p class="why">The column compares today with the look-back window. A quiet weekend in that window makes ordinary Monday partners look new, for reasons unrelated to laundering.</p></div>
+<div class="q" data-id="s14nq"><p class="qtext">Why report the size of the gap (D) and not a p-value?</p><div class="model">With hundreds of thousands of rows, almost any tiny difference gives a tiny p-value. The p-value says "different", not "how different". D measures how different.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ 28 -->
+<section id="s15" data-short="28 Road">
+<h2>28. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">

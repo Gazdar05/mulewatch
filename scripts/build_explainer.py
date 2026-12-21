@@ -401,6 +401,22 @@ def _facts() -> dict:
                                     "smallest top-100 overlap over the 6 days", f["onnx.rows"])
     f["onnx.converter_gap"] = from_json(od, "max_abs_onnx_vs_lightgbm_on_float32_inputs_all_rows")
     f["onnx.usd_in_rows"] = from_json(od, "columns_changed_by_float32_on_over_rows.usd_in")
+
+    # Day 24: drift (docs/drift_report.json, docs/drift_diagnosis.json, docs/results/drift.csv)
+    dr, dg, dcsv = DOCS / "drift_report.json", DOCS / "drift_diagnosis.json", RES / "drift.csv"
+    mv, sv_ = "views.train Sep 3-6 vs validation Sep 7-8", "views.model scores, Sep 3-6 (IN-SAMPLE) vs Sep 7-8, reported only"
+    f["drift.planted_psi"] = from_json(dr, "self_checks.planted_psi")
+    for lab in ("small", "moderate", "large"):
+        f[f"drift.{lab}"] = from_json(dr, f"{mv}.psi_labels.{lab}")
+    f["drift.ks_notable"] = from_json(dr, f"{mv}.ks_notable")
+    f["drift.top_psi"] = from_json(dr, f"{mv}.largest_psi.psi")
+    f["drift.score_gnn"] = from_csv(dcsv, "psi", view="model scores, Sep 3-6 (IN-SAMPLE) vs Sep 7-8, reported only", column="score_gnn")
+    f["drift.score_tree_v2"] = from_csv(dcsv, "psi", view="model scores, Sep 3-6 (IN-SAMPLE) vs Sep 7-8, reported only", column="score_tree_v2")
+    for day, key in (("2022-09-03", "sat"), ("2022-09-05", "mon"), ("2022-09-06", "tue")):
+        f[f"drift.{key}.flagged"] = from_json(dg, f"per_training_day.{day}.flagged_columns_mean_psi")
+        f[f"drift.{key}.others"] = from_json(dg, f"per_training_day.{day}.other_columns_mean_psi")
+        f[f"drift.{key}.columns"] = from_json(dg, f"per_training_day.{day}.columns_moderate_or_large")
+        f[f"drift.{key}.rows"] = from_json(dg, f"per_training_day.{day}.active_account_days")
     return f
 
 

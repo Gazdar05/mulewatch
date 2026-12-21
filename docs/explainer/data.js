@@ -1119,7 +1119,7 @@ window.MW_DATA = {
    "src": "docs/model_plan_v2.json: validation_try_budget.tree_v2"
   },
   "log.validation_reads": {
-   "v": 33,
+   "v": 35,
    "src": "docs/validation_use_log.md: numbered table rows"
   },
   "log.test_unlocks": {
@@ -1353,6 +1353,86 @@ window.MW_DATA = {
   "onnx.usd_in_rows": {
    "v": 26,
    "src": "docs/onnx_diagnosis.json: columns_changed_by_float32_on_over_rows.usd_in"
+  },
+  "drift.planted_psi": {
+   "v": 9.108878920033732,
+   "src": "docs/drift_report.json: self_checks.planted_psi"
+  },
+  "drift.small": {
+   "v": 34,
+   "src": "docs/drift_report.json: views.train Sep 3-6 vs validation Sep 7-8.psi_labels.small"
+  },
+  "drift.moderate": {
+   "v": 3,
+   "src": "docs/drift_report.json: views.train Sep 3-6 vs validation Sep 7-8.psi_labels.moderate"
+  },
+  "drift.large": {
+   "v": 3,
+   "src": "docs/drift_report.json: views.train Sep 3-6 vs validation Sep 7-8.psi_labels.large"
+  },
+  "drift.ks_notable": {
+   "v": 6,
+   "src": "docs/drift_report.json: views.train Sep 3-6 vs validation Sep 7-8.ks_notable"
+  },
+  "drift.top_psi": {
+   "v": 0.3375633766740527,
+   "src": "docs/drift_report.json: views.train Sep 3-6 vs validation Sep 7-8.largest_psi.psi"
+  },
+  "drift.score_gnn": {
+   "v": 0.0582662,
+   "src": "docs/results/drift.csv: row view='model scores, Sep 3-6 (IN-SAMPLE) vs Sep 7-8, reported only', column='score_gnn', column psi"
+  },
+  "drift.score_tree_v2": {
+   "v": 0.0132725,
+   "src": "docs/results/drift.csv: row view='model scores, Sep 3-6 (IN-SAMPLE) vs Sep 7-8, reported only', column='score_tree_v2', column psi"
+  },
+  "drift.sat.flagged": {
+   "v": 0.45372728374121546,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-03.flagged_columns_mean_psi"
+  },
+  "drift.sat.others": {
+   "v": 0.12985365354512626,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-03.other_columns_mean_psi"
+  },
+  "drift.sat.columns": {
+   "v": 23,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-03.columns_moderate_or_large"
+  },
+  "drift.sat.rows": {
+   "v": 147077,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-03.active_account_days"
+  },
+  "drift.mon.flagged": {
+   "v": 0.8353238207498312,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-05.flagged_columns_mean_psi"
+  },
+  "drift.mon.others": {
+   "v": 0.01515677669919533,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-05.other_columns_mean_psi"
+  },
+  "drift.mon.columns": {
+   "v": 8,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-05.columns_moderate_or_large"
+  },
+  "drift.mon.rows": {
+   "v": 225040,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-05.active_account_days"
+  },
+  "drift.tue.flagged": {
+   "v": 0.11226085166560698,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-06.flagged_columns_mean_psi"
+  },
+  "drift.tue.others": {
+   "v": 0.008345287489854476,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-06.other_columns_mean_psi"
+  },
+  "drift.tue.columns": {
+   "v": 3,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-06.columns_moderate_or_large"
+  },
+  "drift.tue.rows": {
+   "v": 224616,
+   "src": "docs/drift_diagnosis.json: per_training_day.2022-09-06.active_account_days"
   }
  },
  "tables": {
