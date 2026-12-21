@@ -50,7 +50,7 @@ Every day ends with the usual gate: tests first with planted bugs, pytest with a
 |---|---|---|---|---|
 | 19 (DONE) | Licence read; real ids and rows out of public files; credit lines | check_public_ids (5 planted bugs) | notebook 02 re-run; explainer footer | (done: 19 ids found, not 16, plus 5 raw rows) |
 | 20 (DONE) | Saved scores of all 3 models for Sep 3-8 (gitignored, checksums); validation read logged | Saved scores reproduce compare_validation.csv; Sep 9 refused | nb 21; explainer section | A mismatch with Day 18 numbers: stop and find out why |
-| 21 | FastAPI: `/score`, `/alerts?day&k`, `/explain` | No label field in any response; day lock; GNN rank = saved rank; wrong window planted | nb 22 | Evidence returns raw transfer rows: those stay local only |
+| 21 (DONE) | FastAPI: `/score`, `/alerts?day&k`, `/explain` | No label field in any response; day lock; GNN rank = saved rank; wrong window planted | nb 22 | Evidence returns raw transfer rows: those stay local only (done: docs/service.md; evidence is 3-day totals only, never raw transfer rows; 11 planted bugs caught; GNN scores are 16-bit values, so ties from place 4, nothing changed) |
 | 22 | Docker with CPU-only PyTorch; CI smoke test | Container start-and-score test | section | CPU scoring time not yet measured; if slow, serve saved scores |
 | 23 | MLflow import of the run logs; register the 3 models by sha256; tree v2 exported for the browser | Exported scores equal LightGBM scores on validation | nb 23 | Small score differences: tolerance set before checking |
 | 24 | Drift check written in-house (PSI and KS), training against validation | Planted shifted feature flagged; identical data gives 0 | nb 24; section | Little drift between neighbouring weeks: report honestly |
@@ -70,7 +70,7 @@ Every day ends with the usual gate: tests first with planted bugs, pytest with a
 
 | Group | What | Facts (sources) | Due |
 |---|---|---|---|
-| A. Python packages | fastapi, uvicorn, httpx; mlflow; onnxmltools plus onnxruntime; langgraph; ollama Python client | Each licence read from the package files before install, then reported | Days 21-29 |
+| A. Python packages | ~~fastapi, uvicorn, httpx~~ (installed Day 21 after Zayyan's yes; versions and licences in CLAUDE.md); mlflow; onnxmltools plus onnxruntime; langgraph; ollama Python client | Each licence read from the package files before install, then reported | Days 21-29 |
 | B. Programs | Ollama | MIT (github.com/ollama/ollama LICENSE, read 2026-12-21) | Day 26 |
 | | Docker Desktop, or Docker in WSL2 (Zayyan chooses) | Docker Desktop's terms not checked yet | Day 22 |
 | C. Downloads | Local LLM, recommended `qwen2.5:7b` | 4.7 GB; Apache 2.0 per the model page's readme; "tools" capability (ollama.com/library/qwen2.5, read 2026-12-21) | Day 26 |
