@@ -39,6 +39,10 @@ The LLM never sees the database, only tool outputs: the scores and ranks, tree v
   - `qwen2.5:3b` is not used: its readme puts it under "the Qwen license".
   - The fallbacks `qwen3:4b` and `qwen2.5:7b` each need their own yes, under a rule frozen before Day 26.
 - **Ollama.** Ollama v0.40.25 comes as the standalone zip (1,808,745,969 bytes), not the installer. That way it registers no login item and runs only when started. It binds 127.0.0.1:11434 and runs with `OLLAMA_NO_CLOUD=1`.
+  - **Update 2026-12-22:** Ollama v0.40.25 was already installed by Zayyan with the official installer (tray app, starts at login). It listens on 127.0.0.1:11434 only and held qwen2.5:3b and qwen2.5:7b, so the zip was not used.
+  - `granite4:3b` was pulled into it (licence text read: Apache 2.0).
+  - While Ollama runs, the GPU guard refuses GNN work by design. Quit it from the tray before GNN work or the full gate.
+  - Day 26 sets `OLLAMA_NO_CLOUD` and checks the bind address.
 - **Packages.** `ollama` client 0.6.5 (MIT, 17 kB). `langgraph` 1.3.5 (MIT) with about 22 new dependencies (about 11 MB). The exact list comes from `pip install --dry-run --report`, shown before installing, as the `investigator` extra with exact pins. CI installs that extra (pure Python), never Ollama or a model.
 
 ## Guardrails, each tested with planted bugs
