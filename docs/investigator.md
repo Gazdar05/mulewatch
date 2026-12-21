@@ -45,3 +45,46 @@ already loaded. It also refuses if the model is not loaded and less than 2,600 M
 2,498 MiB the model added, rounded up). Ollama and desktop apps are allowed. The Day 11 guard already
 refuses GNN work while Ollama runs, so the two can never share the card. 4 tests; 5 planted bugs, all
 caught.
+
+## Day 27: the tool layer (src/mulewatch/investigator/tools.py)
+
+Written 2026-12-22. Pure Python, no language model.
+
+**D27-1. The tools are the four service routes, called in-process.** `health`, `alerts`, `score` and
+`explain` go through FastAPI's TestClient on the app object: no socket, no URL, no database connection
+and no query text (G5). Any other tool name, or a parameter a route does not take, gets a fixed refusal.
+The service's checked loader reads the saved files once at start-up; the investigator's own code imports
+no database module, and a test reads its import list to prove it.
+
+**D27-2. The day lock runs here first** (G4), with the service's own strict rule, before any route is
+called. The routes and the score store check again behind it. A test replaces the route call with a
+recorder and shows it is never reached for Sep 2, 9, 10, 11, 18, a sloppy date or an empty one; another
+shows the unlock log is byte-identical after the refusals. If the route itself refuses a day, the same
+fixed day text is passed on.
+
+**D27-3. No label-like key anywhere** (G3). Before an answer is used, every key at every depth is
+searched with the score store's label pattern (label, laundering, typology, positive, pattern, role).
+A route that added `is_laundering`, or a nested `pattern`, is rejected with a fixed text, not passed on.
+
+**D27-4. A field filter keeps tool text away from the model** (part of G8). Each answer is rebuilt from
+the fields the routes promise. Unknown fields are dropped. Text survives only where it is a fixed value:
+a served day, a window date of Sep 1-8, a tree v2 column name, a payment format, or the exact benchmark
+and in-sample texts. A forged benchmark text or a "reason" naming an unknown column rejects the answer.
+So an instruction hidden in a tool answer cannot reach the model.
+
+**D27-5. Accounts are named by GNN place, never by id, in questions and public files.** `account_at_place`
+finds the account through the `alerts` route. If several accounts share the place, it refuses instead of
+guessing. It also refuses a place that no account holds because the places before it are shared. This
+matters here: every GNN score is a 16-bit value, so ties appear from place 4 on Sep 7 (Day 21).
+
+**D27-6. Refusals are fixed texts written in code,** with no number except "Sep 3-8 2022" and
+"1 and 1,000". A test checks that.
+
+Tests: tests/test_investigator_tools.py, 35 tests on the Day 21 toy store, plus one on the real saved
+store, local only (validation-use row 36, a reporting read). Thirteen bugs were planted, one at a time.
+The first run caught 12. The missed one, a route's own day refusal losing its text, had no test of its
+own, because the tool layer's check always answered first. A test now feeds a refusal straight from the
+route. Rerun: 13 of 13.
+
+**D27-7. Days 27 and 28 get explainer sections, not notebooks,** as the approved plan lists them. Their
+numbers are checked in notebook 26 (Day 29), which runs the tools, the checker and the wiring together.
