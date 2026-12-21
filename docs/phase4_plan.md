@@ -45,7 +45,7 @@ Exit test: a stranger can understand and run it in 10 minutes.
 | Step | What | Needs |
 |---|---|---|
 | 6.1 | GitHub Pages demo: precomputed alerts, subgraph pictures, the in-browser tree scorer (ONNX Runtime Web). The explainer page (docs/explainer/) is local today and not linked from the README; whether it becomes part of the demo is open. | **[Zayyan decides]**; publishing needs **[approval: push]** |
-| 6.2 | **CDLA-Sharing-1.0 review** of anything derived from the data that is shown or shipped (precomputed alerts, pictures, demo files). Not read tonight, as instructed: an open item for you. | **[Zayyan]** reads it or asks |
+| 6.2 | *(Read on 2026-12-21, see docs/data_card.md: demo files show results only, labels instead of real ids, no raw rows.)* **CDLA-Sharing-1.0 review** of anything derived from the data that is shown or shipped (precomputed alerts, pictures, demo files). Not read tonight, as instructed: an open item for you. | **[Zayyan]** reads it or asks |
 | 6.3 | Licence check of every dependency actually shipped (CLAUDE.md lists the ones read so far and the ones still unverified). | none |
 | 6.4 | README with measured results and limits, model cards (v1, v2), data card. Numbers only from docs/results and the test results after Day 18. | **[after Day 18]** |
 | 6.5 | Three-minute demo video, LinkedIn post, resume bullets (docs/resume_facts.md is the source). | **[Zayyan decides]** |

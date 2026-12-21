@@ -7,7 +7,13 @@ Status: DRAFT from Day 2 exploration. **The full analysis, with charts, is in [n
 - Paper: Altman et al., "Realistic Synthetic Financial Transactions for Anti-Money Laundering Models", arXiv:2306.16424 (v3). Its Table 4 gives HI-Small as 10 days, 515K accounts, 5M transactions, 3.6K laundering, 1 per 981. We measured 18 calendar days, 515,080 account ids, 5,078,345 transactions, 5,177 laundering (1 per 981). The paper's 3.6K is inconsistent with its own 1 per 981.
 
 ## Licence
-CDLA-Sharing-1.0, as recorded in the project rules. We have not yet reviewed the licence text in this repo. Before redistributing anything derived from the data (splits, features, models, demo data), read it. Raw data and the DuckDB file are not committed.
+CDLA-Sharing-1.0 ([text](https://cdla.dev/sharing-1-0/), read on 2026-12-21). Data credit: IBM, AMLworld synthetic data (Altman et al., arXiv:2306.16424).
+
+What it means here, in plain words (not legal advice):
+- **Results** (counts, charts, scores, model files, the explainer's numbers) carry no conditions (Section 3.5), as long as they hold no more than a *de minimis* (tiny) part of the data itself (Section 1.11).
+- **Publishing the data itself**, or changed copies of it, would have to go out under this same agreement, with its text or a link, credit kept, and changed files marked (Section 3). This repo does not publish the data: raw data, the DuckDB file, splits and features are not committed.
+- Since Day 19, no tracked file holds a real account id or a raw transaction row; `scripts/check_public_ids.py` checks every tracked file against all 515,080 account ids. Bank ids (such as `070`) do appear in a few docs and notebooks.
+- The Phase 6 demo must follow the same line: labels instead of real ids, no raw rows.
 
 ## What it contains
 5,078,345 transactions between 515,080 account ids in 30,528 bank ids over 2022-09-01 to 2022-09-18, with a transaction-level laundering flag (0.1019% positive) and a separate file of laundering "attempts" in 8 typologies (370 attempts, 3,209 transactions, all of which match laundering rows). The other 1,968 laundering rows have no typology, so per-pattern results can cover only 62% of positives.

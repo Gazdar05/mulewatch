@@ -107,7 +107,7 @@ No setting was chosen after that.
 5. **The number of rounds (922) was set on a 3-day fit and used unchanged for the 4-day fit.** This was fixed before the run, and is documented but not tested.
 6. **Validation only, two days, 1,629 positives.** The test (Sep 9-10) and stress (Sep 11-18) days are locked until Day 18. All numbers here may be optimistic: the settings, the cut-off and four tries all used validation.
 7. **Not comparable with published AMLworld results.** Published results on this data (for example the Multi-GNN papers) classify transactions and report F1 on transactions. MuleWatch scores account-days on its own time split and label rule, so the numbers measure different things and must not be ranked against each other.
-8. **The data licence** (CDLA-Sharing-1.0) applies to anything derived from the data. Its text has not been read yet.
+8. **The data licence** (CDLA-Sharing-1.0) applies to anything derived from the data. Its text has not been read yet. *(Update 2026-12-21: read; see docs/data_card.md.)*
 
 ## Next
 

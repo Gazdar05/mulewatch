@@ -57,7 +57,7 @@ Shuffled labels on the training days (fixed length, scored once): the first run 
 5. **Fragile training.** Tree v1 and tree v2 can both end up with exploding or collapsed scores for some settings (docs/model_card.md, docs/tree_v2_definition.md).
 6. **Not comparable with published AMLworld results,** which score transactions on another split. Nothing here beats or fails to beat a published result.
 7. **GNN runs on one machine.** Identical scores were shown on the same laptop and software versions only.
-8. **The data licence** (CDLA-Sharing-1.0) applies to anything derived from the data; its text has not been read yet.
+8. **The data licence** (CDLA-Sharing-1.0) applies to anything derived from the data; its text has not been read yet. *(Update 2026-12-21: read; see docs/data_card.md.)*
 
 ## Still to come (Day 18)
 
