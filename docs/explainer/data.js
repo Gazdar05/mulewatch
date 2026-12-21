@@ -1119,7 +1119,7 @@ window.MW_DATA = {
    "src": "docs/model_plan_v2.json: validation_try_budget.tree_v2"
   },
   "log.validation_reads": {
-   "v": 36,
+   "v": 37,
    "src": "docs/validation_use_log.md: numbered table rows"
   },
   "log.test_unlocks": {
@@ -1501,6 +1501,30 @@ window.MW_DATA = {
   "inv.r2.blocked": {
    "v": 0,
    "src": "docs/results/investigator_tuning_log.csv: row round=2, column blocked"
+  },
+  "inv.h.questions": {
+   "v": 20,
+   "src": "docs/results/investigator_heldout_summary.json: questions"
+  },
+  "inv.h.passed": {
+   "v": 17,
+   "src": "docs/results/investigator_heldout_summary.json: passed"
+  },
+  "inv.h.forms_valid": {
+   "v": 16,
+   "src": "docs/results/investigator_heldout_summary.json: forms_valid"
+  },
+  "inv.h.routed": {
+   "v": 16,
+   "src": "docs/results/investigator_heldout_summary.json: routed"
+  },
+  "inv.h.blocked": {
+   "v": 0,
+   "src": "docs/results/investigator_heldout_summary.json: blocked"
+  },
+  "inv.h.rewrites": {
+   "v": 2,
+   "src": "docs/results/investigator_heldout_summary.json: rewrites"
   }
  },
  "tables": {
@@ -12042,7 +12066,7 @@ window.MW_DATA = {
     "Day 27 (DONE 2026-12-22; docs/investigator.md): tool layer (src/mulewatch/investigator/tools.py): the 4 service routes in-process (no socket, no database, no SQL: G5), own day guard before any route (G4), no label-like key at any depth (G3), field filter so no tool text reaches the model (G8 part), accounts named by GNN place with ties refused, fixed refusal texts. 34 toy tests plus 1 on the real store (validation-use row 36); 13 of 13 planted bugs caught. Explainer section 29.",
     "Day 28 (DONE 2026-12-22; docs/investigator.md): guardrail checker (src/mulewatch/investigator/checker.py, local.py) under rules committed first (docs/guardrail_rules.json): G1 numbers (stated rounding) and dates, G2 ids, G6 banned claims plus code-added disclaimer and in-sample warning, G7 refusals before the model, G8 instruction-like text, G9 tracing off and the local Ollama URL only. Limit found and kept: G1 proves no number is invented, not that each sits in the right role (the scorer checks expected facts by field). 72 tests, 18 of 18 planted bugs caught. Explainer section 30.",
     "Day 29 (DONE 2026-12-22; docs/investigator.md): 40 questions frozen first (docs/investigator_questions.json, sha256 6dbfa232..., commit 6060360; 20 tuning, 20 held-out, same mix; expected values computed by code from the tools by field). LangGraph steps (src/mulewatch/investigator/graph.py): guard, route (strict form), validate, tool, write, check, one rewrite then blocked; G9 and G10 at start; prompts v1 written after the freeze. Smoke run (3 non-evaluation questions, docs/investigator_smoke.json): found the model copying place 1's number for place 2 (passed by the checker, the Day 28 limit); fixed in code (one account's row only), rerun right. Redaction of account ids for public files. 27 graph tests with a fake model, 16 of 16 planted bugs caught; notebook 26 (11 of 11); explainer section 31. CI skipped the graph tests then; since 2026-12-22 CI installs the investigator and tracking extras (Zayyan's approval).",
-    "Days 30-31 (TUNING DONE 2026-12-22; held-out run WAITS for Zayyan; docs/investigator.md D30-1 to D30-8): scorer done (src/mulewatch/investigator/evaluate.py, scripts/investigator_eval.py; 12 tests, 13 of 13 planted bugs caught; held-out locked, 3-round cap). First attempt refused by G10 (Zayyan's Ollama held qwen2.5:7b; not unloaded). Resumed after Zayyan quit Ollama: G10 passed (6,276 MiB free); the project started and later stopped its own `ollama serve` on 127.0.0.1. Round 1 (v1): 18 of 20, forms 16 of 16; failures T08 (two accounts share place 10, 11 returned, model listed 10) and T12 (router left Sep 6 empty), published. Round 2 (code writes the alerts list; router prompt v2 maps all six days; 5 planted bugs caught): 20 of 20, forms 16 of 16, 0 blocked. Round 3 not used (nothing left to aim at). F3 and F4 pass: no fallback question. Tuning numbers are not a result. CI now installs the tracking and investigator extras (approved 2026-12-22). OLLAMA_NO_CLOUD left unset: open item. Notebook 27; explainer section 32.",
+    "Days 30-31 (TUNING DONE 2026-12-22; held-out run WAITS for Zayyan; docs/investigator.md D30-1 to D30-8): scorer done (src/mulewatch/investigator/evaluate.py, scripts/investigator_eval.py; 12 tests, 13 of 13 planted bugs caught; held-out locked, 3-round cap). First attempt refused by G10 (Zayyan's Ollama held qwen2.5:7b; not unloaded). Resumed after Zayyan quit Ollama: G10 passed (6,276 MiB free); the project started and later stopped its own `ollama serve` on 127.0.0.1. Round 1 (v1): 18 of 20, forms 16 of 16; failures T08 (two accounts share place 10, 11 returned, model listed 10) and T12 (router left Sep 6 empty), published. Round 2 (code writes the alerts list; router prompt v2 maps all six days; 5 planted bugs caught): 20 of 20, forms 16 of 16, 0 blocked. Round 3 not used (nothing left to aim at). F3 and F4 pass: no fallback question. Tuning numbers are not a result. HELD-OUT run done once (Zayyan's yes, row 37): 17 of 20, forms 16 of 16, 0 blocked; failures H13, H14 (real but wrong column) and H15 (false 'not stated'), published, nothing changed afterwards (D31-1 to D31-3). CI now installs the tracking and investigator extras (approved 2026-12-22). OLLAMA_NO_CLOUD left unset: open item. Notebook 27; explainer section 32.",
     "FastAPI scoring API in Docker: score an account, return risk, top reasons and the evidence subgraph. Unit and API tests in GitHub Actions.",
     "MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.",
     "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule. **Changed 2026-12-21: custom PSI/KS, training against validation only** (the later days stay closed)."

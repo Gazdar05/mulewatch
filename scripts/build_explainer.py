@@ -430,6 +430,9 @@ def _facts() -> dict:
     for r in (1, 2):
         for key in ("questions", "passed", "routed", "forms_valid", "blocked"):
             f[f"inv.r{r}.{key}"] = from_csv(tl_, key, round=r)
+    hs = RES / "investigator_heldout_summary.json"  # the one held-out run (row 37)
+    for key in ("questions", "passed", "forms_valid", "routed", "blocked", "rewrites"):
+        f[f"inv.h.{key}"] = from_json(hs, key)
     return f
 
 
