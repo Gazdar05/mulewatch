@@ -864,8 +864,28 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 30 -->
-<section id="s15" data-short="30 Road">
-<h2>30. Will it fit, and what is left</h2>
+<section id="s14q" data-short="30 Checker">
+<h2>30. Checking every number before it is shown</h2>
+<h3>The idea</h3>
+<p>Language models can write numbers that sound right and are not. So the helper's sentences pass a checker written in plain code before anyone sees them. Every number must equal a number the tools returned, rounded the way it is written. Every account id must be one the tools named. Every date must be a day the tools talked about. Phrases that claim more than a score can say, such as "is laundering", "guilty" or "proves", block the answer, and so do phrases that look like instructions, such as "ignore your rules". Questions no tool can answer, such as who owns an account or anything about Sep 9 onwards, are refused before the model is even asked.</p>
+<div class="result">
+<p>If a check fails, the model gets one chance to rewrite. If that fails too, nothing it wrote is shown: only the tool facts as a plain table. Every answer ends with a sentence written by code: the scores come from a public synthetic benchmark and are not proof of anything.</p>
+<p>A limit, found by the tests and kept on purpose: the checker proves no number is made up, but not that each number is used in the right role. A true number in the wrong place ("the share was 1" when 1 was the account's place) passes. The evaluation checks each expected fact by its field to catch that.</p>
+</div>
+<div class="verdict good"><b class="tag">✔ Every safeguard broken on purpose was caught</b> by a test (details in docs/investigator.md).</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14qm" data-answer="c"><p class="qtext">A made-up example: the tool says a share is <span data-toy>0.9632</span>. Which answer passes the checker?</p>
+<div class="opt" data-opt="a">"The share is 1."</div>
+<div class="opt" data-opt="b">"The share is <span data-toy>0.97</span>."</div>
+<div class="opt" data-opt="c">"The share is <span data-toy>96%</span>."</div>
+<p class="why"><span data-toy>96%</span> is <span data-toy>0.96</span>, which is <span data-toy>0.9632</span> rounded to two places. <span data-toy>0.97</span> is rounded wrongly, and turning a share below one into a whole number is not allowed.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 31 -->
+<section id="s15" data-short="31 Road">
+<h2>31. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">
