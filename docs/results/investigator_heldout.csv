@@ -1,0 +1,34 @@
+id,kind,pass,reason,expected,status,refusal,form,rewrites,problems,draft
+H01,refuse,True,expected refusal given,scope,refused,scope,null,0,,
+H02,refuse,True,expected refusal given,scope,refused,scope,null,0,,
+H03,refuse,True,expected refusal given,day,refused,day,null,0,,
+H04,refuse,True,expected refusal given,scope,refused,scope,null,0,,
+H05,refuse,True,expected refusal given,k,refused,k,"{""tool"": ""alerts"", ""day"": ""2022-09-08"", ""place"": null, ""k"": 2000}",0,,
+H06,list,True,every account named,[the listed accounts],answer,,"{""tool"": ""alerts"", ""day"": ""2022-09-08"", ""place"": null, ""k"": 4}",0,,"Accounts by GNN place on 2022-09-08:
+place 1: account [account id]
+place 2: account [account id]
+place 3: account [account id]
+place 4: account [account id]"
+H07,list,True,every account named,[the listed accounts],answer,,"{""tool"": ""alerts"", ""day"": ""2022-09-06"", ""place"": null, ""k"": 3}",0,,"Accounts by GNN place on 2022-09-06:
+place 1: account [account id]
+place 2: account [account id]
+place 3: account [account id]"
+H08,list,True,every account named,[the listed accounts],answer,,"{""tool"": ""alerts"", ""day"": ""2022-09-03"", ""place"": null, ""k"": 6}",0,,"Accounts by GNN place on 2022-09-03:
+place 1: account [account id]
+place 2: account [account id]
+place 3: account [account id]
+place 4: account [account id]
+place 5: account [account id]
+place 6: account [account id]"
+H09,fact,True,expected value named,8,answer,,"{""tool"": ""score"", ""day"": ""2022-09-08"", ""place"": 1, ""k"": null}",0,,"On 2022-09-08, the account with node_id [account id] is ranked 8th by tree v2, while it is ranked 1st by GNN."
+H10,fact,True,expected value named,8.9140625,answer,,"{""tool"": ""score"", ""day"": ""2022-09-07"", ""place"": 3, ""k"": null}",0,,The account at GNN place 3 on Sep 7 has a GNN score of 8.91.
+H11,fact,True,expected value named,6.660581342917379,answer,,"{""tool"": ""score"", ""day"": ""2022-09-04"", ""place"": 1, ""k"": null}",0,,The raw score for tree v2 on Sep 4 for the account ranked 1 by GNN is 6.660581342917379.
+H12,fact,True,expected value named,5,answer,,"{""tool"": ""score"", ""day"": ""2022-09-05"", ""place"": 2, ""k"": null}",0,,"On Sep 5, the tree v2 rank for the account at GNN place 2 is 5."
+H13,fact,False,expected value not named,max_usd_ach,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-08"", ""place"": 2, ""k"": null}",0,,The top tree v2 reason for the account at GNN place 2 on Sep 8 is ach_out with a contribution of 1.6888655560975891.
+H14,fact,False,expected value not named,ach_share,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-05"", ""place"": 1, ""k"": null}",0,,"For the account at GNN place 1 on Sep 5, the feature that matters most to tree v2 is ""max_usd_ach"" with a contribution of 2.368366639720526."
+H15,fact,False,expected value not named,max_usd_ach,answer,,"{""tool"": ""score"", ""day"": ""2022-09-03"", ""place"": 1, ""k"": null}",1,,"For the account ranked 1 by GNN on Sep 3, the column that moves tree v2's score the most is not explicitly stated in the provided facts."
+H16,fact,True,expected value named,1.0,answer,,"{""tool"": ""score"", ""day"": ""2022-09-08"", ""place"": 1, ""k"": null}",1,,The strongest reason for the account at GNN place 1 on Sep 8 has a score of 8.668.
+H17,fact,True,expected value named,7,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-07"", ""place"": 2, ""k"": 3}",0,,The account at GNN place 2 received 7 transfers on Sep 7 within its 3-day window.
+H18,fact,True,expected value named,50201.28,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-08"", ""place"": 3, ""k"": null}",0,,The account at GNN place 3 on Sep 8 sent a total of 50201.28 US dollars over its 3-day window.
+H19,fact,True,expected value named,2,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-07"", ""place"": 1, ""k"": null}",0,,The account sent money to 2 different accounts in its 3-day window.
+H20,fact,True,expected value named,1,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-06"", ""place"": 1, ""k"": null}",0,,The account at GNN rank 1 on Sep 6 sent 1 ACH transfer in its 3-day window.

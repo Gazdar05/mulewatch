@@ -1,0 +1,18 @@
+{
+ "round": "held-out",
+ "prompts_version": "v2",
+ "prompts_sha256": "63b1c22cba88",
+ "code_commit": "343d8ac",
+ "uncommitted_code": false,
+ "questions": 20,
+ "passed": 17,
+ "pass_rate": 0.85,
+ "routed": 16,
+ "forms_valid": 16,
+ "form_valid_rate": 1.0,
+ "answers": 15,
+ "blocked": 0,
+ "refused": 5,
+ "rewrites": 2,
+ "seconds": 19.2
+}
