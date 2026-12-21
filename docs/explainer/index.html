@@ -884,8 +884,23 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 31 -->
-<section id="s15" data-short="31 Road">
-<h2>31. Will it fit, and what is left</h2>
+<section id="s14r" data-short="31 Steps">
+<h2>31. The helper's steps, and a bug the first run found</h2>
+<h3>The idea</h3>
+<p>The helper works in fixed steps. Code first refuses questions no tool can answer. The model then fills a small form (which tool, which day, which GNN place). Code checks the form and calls the tool. The model writes a short answer from the tool facts, and code checks it. If the check fails, the model gets one chance to fix it, and after that only the facts are shown. The questions the helper will be graded on were written and locked before any instruction for the model was written, so the instructions cannot be tailored to the test.</p>
+<div class="result">
+<p>The first live run found a real bug. Asked for tree v2's place of the account at GNN place 2 on Sep 7, the model gave the place of the account at GNN place 1. It had been shown the whole top list to find place 2, and it copied the wrong row. The checker let it through, because the number was real, just about another account: the limit from the previous section, seen live. The fix was in code: for a question about one account, the model now sees only that account. Rerun: right.</p>
+</div>
+<div class="verdict good"><b class="tag">✔ Fixed and guarded:</b> a test now fails if the model is ever shown other accounts for a one-account question.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s14rq"><p class="qtext">Why fix this by showing the model less, instead of telling it to be more careful?</p><div class="model">An instruction can be ignored; information the model never sees cannot be copied. Removing the wrong row makes the mistake impossible instead of less likely, and the checker can then catch any other number.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ 32 -->
+<section id="s15" data-short="32 Road">
+<h2>32. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">

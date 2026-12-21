@@ -78,7 +78,7 @@ Every day ends with the usual gate: tests first with planted bugs, pytest with a
 | 26 (DONE 2026-12-22: 4,101 MiB with the model, same text 3 times, loopback only; G10 added) | Ollama plus the model download; GPU memory and determinism measured; GPU guard joined | Guard refuses while training; same answer twice at temperature 0 | nb 25 | Fit next to the desktop's ~1.1 GB unknown: fall back to a smaller model or CPU (ask first) |
 | 27 (DONE 2026-12-22) | Tool layer, pure Python, no LLM | G3, G4, G5 | section | A label leaking through a feature-like field |
 | 28 (DONE 2026-12-22, plus G9) | Guardrail module (G1, G2, G6, G7, G8) on canned answers | All planted answers caught | section | Number matching too strict or too loose: rules set before testing |
-| 29 | LangGraph agent wiring; the 40 questions frozen and committed | 3 smoke questions end to end | nb 26 | Tool calling unreliable with a 7B model: fall back to a fixed plan |
+| 29 (DONE 2026-12-22) | LangGraph agent wiring; the 40 questions frozen and committed | 3 smoke questions end to end | nb 26 | Tool calling unreliable with a 7B model: fall back to a fixed plan |
 | 30-31 | Evaluation: 3 prompt rounds on the tuning half, one held-out run | Scorer tested with planted right and wrong answers | nb 27; section | Low pass rate: published with failures, no extra rounds |
 | 32 | Phase 5 gate, error analysis; **push request** | | | |
 | 33-34 | Static demo: validation-day alerts with unlinkable labels, in-browser tree v2 scorer, subgraph pictures | No real id or raw row in demo files | | The browser scorer library's licence to read first |

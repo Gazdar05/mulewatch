@@ -12001,6 +12001,7 @@ window.MW_DATA = {
     "Day 26 (DONE 2026-12-22; docs/investigator.md): fallback rule committed first (docs/investigator_fallback_rule.json: when to ASK, never to switch). granite4:3b in Zayyan's Ollama measured (scripts/measure_ollama.py): 2,386 MiB, 100% on the GPU, 4,101 MiB used in total (fit line 6,500; desktop 1,603), identical text 3 times at temperature 0, port 11434 on 127.0.0.1 only; unloaded after. F1 and F2 pass, so no fallback question. G10 in gpu_guard (refuses while another Python process uses the GPU, or without 2,600 MiB free): 4 tests, 5 planted bugs caught. OLLAMA_NO_CLOUD cannot be set from project code (tray app). Notebook 25 (12 of 12); explainer section 28.",
     "Day 27 (DONE 2026-12-22; docs/investigator.md): tool layer (src/mulewatch/investigator/tools.py): the 4 service routes in-process (no socket, no database, no SQL: G5), own day guard before any route (G4), no label-like key at any depth (G3), field filter so no tool text reaches the model (G8 part), accounts named by GNN place with ties refused, fixed refusal texts. 34 toy tests plus 1 on the real store (validation-use row 36); 13 of 13 planted bugs caught. Explainer section 29.",
     "Day 28 (DONE 2026-12-22; docs/investigator.md): guardrail checker (src/mulewatch/investigator/checker.py, local.py) under rules committed first (docs/guardrail_rules.json): G1 numbers (stated rounding) and dates, G2 ids, G6 banned claims plus code-added disclaimer and in-sample warning, G7 refusals before the model, G8 instruction-like text, G9 tracing off and the local Ollama URL only. Limit found and kept: G1 proves no number is invented, not that each sits in the right role (the scorer checks expected facts by field). 72 tests, 18 of 18 planted bugs caught. Explainer section 30.",
+    "Day 29 (DONE 2026-12-22; docs/investigator.md): 40 questions frozen first (docs/investigator_questions.json, sha256 6dbfa232..., commit 6060360; 20 tuning, 20 held-out, same mix; expected values computed by code from the tools by field). LangGraph steps (src/mulewatch/investigator/graph.py): guard, route (strict form), validate, tool, write, check, one rewrite then blocked; G9 and G10 at start; prompts v1 written after the freeze. Smoke run (3 non-evaluation questions, docs/investigator_smoke.json): found the model copying place 1's number for place 2 (passed by the checker, the Day 28 limit); fixed in code (one account's row only), rerun right. Redaction of account ids for public files. 27 graph tests with a fake model, 16 of 16 planted bugs caught; notebook 26 (11 of 11); explainer section 31. CI skips the graph tests (investigator extra not installed there).",
     "FastAPI scoring API in Docker: score an account, return risk, top reasons and the evidence subgraph. Unit and API tests in GitHub Actions.",
     "MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.",
     "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule. **Changed 2026-12-21: custom PSI/KS, training against validation only** (the later days stay closed)."
@@ -12016,7 +12017,7 @@ window.MW_DATA = {
     "Figure guardrail: every number in an answer is checked against tool outputs; unsupported sentences are blocked or rewritten.",
     "30-50 questions with expected facts, scored automatically, plus error analysis. Ollama and GNN training never share the GPU."
    ],
-   "src": "docs/TASKS.md line 59"
+   "src": "docs/TASKS.md line 60"
   },
   {
    "id": "Phase 6",
@@ -12027,7 +12028,7 @@ window.MW_DATA = {
     "README with measured results and limits, model card, data card, licence check of every dependency, CDLA-Sharing-1.0 review of anything derived.",
     "Three-minute demo video (the guardrail refusing an unsupported figure), LinkedIn post, resume bullets. Wording: \"evaluated on a public synthetic benchmark\"."
    ],
-   "src": "docs/TASKS.md line 65"
+   "src": "docs/TASKS.md line 66"
   }
  ]
 };
