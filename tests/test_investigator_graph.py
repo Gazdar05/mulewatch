@@ -220,3 +220,13 @@ def test_a_closed_day_in_the_form_is_refused_before_any_tool_is_called():
     inv.tools.call = lambda *a, **k: calls.append(a) or {}
     out = inv.ask("Which accounts are in the GNN's top 5 on Sep 7?")
     assert out["refusal"] == "day" and calls == []
+
+
+def test_a_one_account_question_shows_only_that_account_not_the_places_before_it():
+    # found by the Day 29 smoke run: shown the whole top-2 list, the model copied place 1's tree v2 place
+    llm = FakeLLM(forms=['{"tool": "score", "day": "2022-09-07", "place": 2, "k": null}'], texts=[rank_text])
+    out = make(llm).ask("What place does tree v2 give the account at GNN place 2 on Sep 7?")
+    shown = llm.write_calls[0]["facts"]
+    ids = {a["node_id"] for o in shown for a in o.get("alerts", [])} | {o["node_id"] for o in shown if "node_id" in o}
+    assert len(ids) == 1 and out["status"] == "answer"
+    assert all(o.get("account", {}).get("rank_gnn", 2) == 2 for o in shown)

@@ -145,7 +145,11 @@ class Investigator:
                 outputs.append(self.tools.call("alerts", day=f["day"], k=f["k"]))
             else:
                 node = self.tools.account_at_place(f["day"], f["place"])
-                outputs.append(self.tools.call("alerts", day=f["day"], k=f["place"]))
+                # only this account's row: shown the places before it, the model copied their numbers (Day 29 smoke)
+                a = self.tools.call("alerts", day=f["day"], k=f["place"])
+                row = [x for x in a["alerts"] if x["node_id"] == node]
+                outputs.append({k: v for k, v in a.items() if k in ("day", "sample", "benchmark", "warning")}
+                               | {"account": row[0]})
                 if f["tool"] == "score":
                     outputs.append(self.tools.call("score", day=f["day"], node_id=node))
                 else:
