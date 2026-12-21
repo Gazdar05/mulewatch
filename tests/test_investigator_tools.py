@@ -268,3 +268,24 @@ def test_real_tool_outputs_pass_the_filter_and_hold_no_label(real_tools):
         e = real_tools.call("explain", day=day, node_id=first, top=5)
         assert len(e["reasons"]) == 5 and not label_like_keys(e)
         assert ("warning" in e) == (day in ss.IN_SAMPLE_DAYS)
+
+
+# ---------- public files: redaction of account ids
+
+from mulewatch.investigator import redact as rd  # noqa: E402
+
+
+def test_every_account_id_the_tools_returned_is_redacted(tools):
+    a = tools.call("alerts", day="2022-09-07", k=8)
+    ids = rd.ids_in([a])
+    assert ids == {x["node_id"] for x in a["alerts"]}
+    text = "Accounts " + ", ".join(str(i) for i in sorted(ids)) + " lead; $12,345.67 and 40 stay."
+    out = rd.redact(text, ids)
+    assert out.count("[account id]") == len(ids) and "$12,345.67 and 40 stay" in out  # 40 is not an id here
+    # an id that is also a small number hides that number too: over-redaction is the safe side
+
+
+def test_any_other_long_digit_run_is_redacted_too():
+    assert rd.redact("Account 8812345 sent 14 transfers worth $1,234.50.", set()) == \
+        "Account [number of 5+ digits] sent 14 transfers worth $1,234.50."
+    assert rd.redact(None, {1}) is None
