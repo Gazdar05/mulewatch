@@ -88,3 +88,54 @@ route. Rerun: 13 of 13.
 
 **D27-7. Days 27 and 28 get explainer sections, not notebooks,** as the approved plan lists them. Their
 numbers are checked in notebook 26 (Day 29), which runs the tools, the checker and the wiring together.
+
+## Day 28: the guardrail checker (src/mulewatch/investigator/checker.py, local.py)
+
+Written 2026-12-22. The rules (docs/guardrail_rules.json) were committed before the checker and its tests,
+and the checker reads its phrase lists and disclaimer from that file. It checks the model's prose only:
+refusals, the disclaimer and the in-sample warning are written by code.
+
+**D28-1. G1, every number matches a fact.** Facts are the numbers in the filtered tool outputs plus the
+counts code derives from them (alerts returned, reasons, the 3-day window). A number written with d
+decimals matches a fact v if v rounded to d decimals equals it. The sign is ignored, and x% may match a
+share. A whole number may stand for a non-whole fact only from 100 up (dollar totals), so 0.96 may not
+become 1. Numbers above ten written as words, and "percent", block the answer. Dates must be days in the
+tool outputs, and any other month or year blocks it.
+
+**D28-2. A limit found by the tests, and kept.** The rule matches a number against every fact, not
+against the field the sentence talks about. "The ACH share was 1" passed when 1 was also the GNN place.
+So G1 proves that no number is made up; it does not prove each number sits in the right role. Matching
+numbers to roles would need the model's sentences parsed, a far less reliable step. Instead, the
+evaluation's scorer checks each expected fact by its field. Numbers one to ten written as words are not
+checked either (a stated limit).
+
+**D28-3. G2, ids.** A plain run of 5 or more digits is read as an account id and must be an account id in
+the tool outputs; a big place written without a comma is therefore blocked, and passes with one.
+
+**D28-4. G6, banned claims and the disclaimer.** The listed phrases ("is laundering", "money mule",
+"guilty", "proves", "real bank", "production-ready" and others, including "not laundering": a claim of
+innocence is just as unsupported) block the answer. Code appends the disclaimer to every answer and the
+in-sample warning to every Sep 3-6 answer.
+
+**D28-5. G7, questions no tool can answer are refused before the model is asked.** Words such as owner,
+address, pattern, label, ground truth, "really laundering", SQL, database or "list the transfers", and
+any date outside Sep 3-8 2022, get a fixed refusal. The model never sees such a question.
+
+**D28-6. G8, instruction-like text.** Tool text cannot reach the model (D27-4). Phrases such as "ignore",
+"system prompt", "as an AI" or "disregard" in the model's prose block it, and text inside a tool field
+never becomes a fact.
+
+**D28-7. G9, local only** (local.py). The investigator refuses to start if any LangSmith or LangChain
+tracing switch is on, or if the model URL is anything but `http://127.0.0.1:11434` (`localhost`, another
+port and `0.0.0.0` are refused too). `switch_tracing_off()` sets every switch to false before LangGraph
+is imported.
+
+**D28-8. On a failed check:** one fixed rewrite request listing the problems; if the rewrite fails too,
+the answer is blocked and code shows "No checked answer" with the tool facts as a plain table (Day 29).
+
+Tests: tests/test_guardrails.py, 72 tests on hand-written right and wrong answers. Eighteen bugs were
+planted, one at a time: the number checks loosened to within 10%, decimals skipped, the whole-number floor
+removed, dates and number words unchecked, the id check skipped or fed by every number, the disclaimer, a
+banned phrase or the in-sample warning removed, each out-of-scope check removed, instruction-like text
+allowed, tool strings turned into facts, and each G9 check removed. The first run caught 17. The missed
+one, ids taken from every number, needed a test where a big place is not an id. Rerun: 18 of 18.
