@@ -1,0 +1,56 @@
+{
+ "question": "does the drift of the flagged columns follow the weekend inside their look-back window?",
+ "flagged_columns": [
+  "prev_in_count",
+  "prev_partners",
+  "prev_ach_count",
+  "prev_usd_in",
+  "new_partners",
+  "new_partner_share",
+  "match_gap_minutes",
+  "in_partners_3d"
+ ],
+ "validation_lookback_weekend_days": {
+  "2022-09-07": 0,
+  "2022-09-08": 0
+ },
+ "per_training_day": {
+  "2022-09-03": {
+   "weekday": "Saturday",
+   "weekend_days_in_lookback": 0,
+   "active_account_days": 147077,
+   "flagged_columns_mean_psi": 0.45372728374121546,
+   "flagged_columns_max_psi": 0.7820416512357568,
+   "other_columns_mean_psi": 0.12985365354512626,
+   "columns_moderate_or_large": 23
+  },
+  "2022-09-04": {
+   "weekday": "Sunday",
+   "weekend_days_in_lookback": 1,
+   "active_account_days": 147157,
+   "flagged_columns_mean_psi": 0.320014519757836,
+   "flagged_columns_max_psi": 0.7310028213619808,
+   "other_columns_mean_psi": 0.11399257733509638,
+   "columns_moderate_or_large": 19
+  },
+  "2022-09-05": {
+   "weekday": "Monday",
+   "weekend_days_in_lookback": 2,
+   "active_account_days": 225040,
+   "flagged_columns_mean_psi": 0.8353238207498312,
+   "flagged_columns_max_psi": 2.105490711713131,
+   "other_columns_mean_psi": 0.01515677669919533,
+   "columns_moderate_or_large": 8
+  },
+  "2022-09-06": {
+   "weekday": "Tuesday",
+   "weekend_days_in_lookback": 1,
+   "active_account_days": 224616,
+   "flagged_columns_mean_psi": 0.11226085166560698,
+   "flagged_columns_max_psi": 0.5175419135176695,
+   "other_columns_mean_psi": 0.008345287489854476,
+   "columns_moderate_or_large": 3
+  }
+ },
+ "table": "docs/results/drift_by_day.csv"
+}
