@@ -267,5 +267,33 @@ own install. The project cannot set the variable for the tray app (D26), and did
 http://127.0.0.1:11434 (G9). Whether Ollama's cloud features stay off is not checked by this project; this
 is open for Zayyan.
 
-**Next: STOP.** The single held-out run needs Zayyan's own approval and its own validation-use row first
-(the scorer refuses without it), like the test unlock. No fallback model without Zayyan's yes.
+**Next:** the held-out run, approved by Zayyan on 2026-12-22 (D31-1 below). No fallback model without Zayyan's yes.
+
+**D31-1. The single held-out run** (Zayyan's approval 2026-12-22, 'yes'; validation-use row 37 committed first,
+343d8ac; prompts v2, code 343d8ac, nothing uncommitted; G10 passed; this project started and then stopped its own
+`ollama serve` on 127.0.0.1). 20 questions never used for tuning. Nothing was changed after reading the result.
+Results: docs/results/investigator_heldout.csv (ids redacted) and investigator_heldout_summary.json (the
+script's printed summary, saved as printed).
+
+**Result: 17 of 20 pass (85%).** 16 of 16 routing forms valid, 15 answers, 5 refusals, 0 blocked, 2 rewrites.
+All 5 refusals and all 3 list questions pass. All 3 failures are questions about tree v2's reasons:
+- **H13 and H14 (wrong role).** Asked for the top reason, the answer named a column that is a real fact in the
+  tool output but not the strongest one (H13 ach_out, expected max_usd_ach; H14 max_usd_ach, expected
+  ach_share). The checker passed both: this is exactly the limit recorded on Day 28 (D28-2), numbers and names
+  are matched against all facts, not their role. Seen on the held-out half for the first time on a column name.
+- **H15 (false "not stated").** The answer said the column "is not explicitly stated in the provided facts",
+  although the facts held it. No number was wrong, so the checker let it through after one rewrite. The scorer
+  correctly failed it.
+
+**D31-2. Reading it honestly.** Tuning ended at 20 of 20 after changes made with the answers in view; the
+held-out 17 of 20 is the number to quote, and it is lower, as expected. With 20 questions one question is 5
+percentage points, so the difference between 17 and 20, and any range around 85%, is wide: no interval was
+computed and none is claimed. The weak spot is specific (reason questions), not general: the other 17 pass.
+Evaluated on a public synthetic benchmark's validation days, with questions written by this project; it
+says nothing about other questions or real banks.
+
+**D31-3. Not done, on purpose.** No prompt, code or scoring change after this read, and no second held-out run:
+the half is spent. Fallback rule: it never takes held-out results as a reason, so no fallback question arises.
+Possible work for later, not started and not tuned on this half: have code (not the model) name the strongest
+reason, the way it already writes lists, which would remove the H13/H14 wrong-role failures by construction. That
+is a design change for Zayyan to decide; any new evaluation would need new questions.
