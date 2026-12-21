@@ -3,6 +3,8 @@ Decided by Zayyan on 2026-12-16. All day counts and ranges are planning estimate
 
 Design rule from day 1: the label rule (day 3) and the split (day 4) are saved as files of row IDs / account IDs that BOTH the tree model and the GNN load, so the Phase 3 comparison uses the same split, labels and test window.
 
+**Open item (2026-12-21): read CDLA-Sharing-1.0; then decide on the 16 account IDs in notebook 02 and docs/data_dictionary.md, and on the explainer.**
+
 ## Phase 0: Setup
 Exit test: row counts match the paper's table (done, except the paper's inconsistent 3.6K); GPU visible to PyTorch (moved to day 11, when PyTorch is installed).
 - Day 1 (DONE 2026-12-15): venv, dependencies, HI-Small downloaded, loaded into DuckDB, columns/types/duplicates/timestamps validated, row counts compared with the paper. See docs/day1_validation.md. Still open from the original day 1 text: WSL2 (needed only from Phase 3, to be approved then).
