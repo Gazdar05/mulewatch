@@ -2,6 +2,8 @@
 
 **Evaluated on a public synthetic benchmark (IBM AMLworld HI-Small), on the validation days only (Sep 7-8).** These results say nothing about real bank data. None of the models is production-ready or to be used for real decisions about people or accounts. **No test or stress number exists yet.** This card is completed after the one opening of the test days (Day 18) and not changed to suit what it shows.
 
+**Update 2026-12-21:** the test and stress days were opened once; see "Results on the test days" at the end. Everything above that section was written before the opening and is unchanged.
+
 Sources: decisions and rules in [docs/gnn_definition.md](gnn_definition.md), [docs/tree_v2_definition.md](tree_v2_definition.md), [docs/model_definition.md](model_definition.md); numbers in [docs/results/](results/); every read of validation in [docs/validation_use_log.md](validation_use_log.md); the plan for Day 18 in [docs/day18_checklist.md](day18_checklist.md). Tree v1 has its own card, [docs/model_card.md](model_card.md).
 
 ## The three models
@@ -60,3 +62,53 @@ Shuffled labels on the training days (fixed length, scored once): the first run 
 ## Still to come (Day 18)
 
 One opening of the test days (Sep 9-10) and the stress days (Sep 11-18) for all three models together, on the same split, labels and metrics, after Zayyan's approval. Test results are added to this card without changing the text above.
+
+## Results on the test days (Day 18, opened once on 2026-12-21)
+
+Opened once, for all three models together, after Zayyan's approval (`docs/test_unlock_log.md`: one line for test, one for stress). Nothing was changed after the opening: same models, cut-offs, metrics and views as on validation. Sources: `docs/results/compare_test*.csv`, `docs/results/compare_stress.csv`. Evaluated on a public synthetic benchmark.
+
+**Test days Sep 9-10 (494,707 account-days, 1,499 positive)**
+
+| View | Tree v1 | Tree v2 | GNN |
+|---|---|---|---|
+| PR-AUC, all (95% range) | 0.2827 (0.2627-0.3056) | 0.3677 (0.3443-0.3901) | **0.4027** (0.3795-0.4263) |
+| Sep 9 alone | 0.1809 | 0.2726 | 0.3376 |
+| Sep 10 alone | 0.4613 | 0.4961 | 0.5484 |
+| Without the 15 hubs | 0.2867 | 0.3729 | 0.4082 |
+| New accounts (never positive on Sep 3-6) | 0.2688 | 0.3516 | 0.3867 |
+| Precision at 100 alerts a day | 0.855 | 0.930 | 0.985 |
+| Precision at 500 alerts a day | 0.447 | 0.519 | 0.577 |
+| Recall at 100 alerts a day (best possible 0.1334) | 0.1141 | 0.1241 | 0.1314 |
+| F1 at the frozen cut-off | 0.327 | **0.417** | 0.380 |
+
+PR-AUC guessing level: 0.0030. Best simple rule: counterparties today 0.0260 (ACH count 0.0257).
+
+Paired difference in PR-AUC (the same 200 re-draws of the accounts; `compare_test_paired.csv`). By the wording rule Zayyan approved on 2026-12-21, "clearly higher" only when the range leaves out 0:
+
+| Comparison | All accounts | Without hubs | Wording |
+|---|---|---|---|
+| GNN minus tree v2 (the headline tree) | +0.0350 (0.0209 to 0.0509) | +0.0353 (0.0151 to 0.0521) | the GNN is clearly higher |
+| GNN minus tree v1 | +0.1200 (0.1021 to 0.1384) | +0.1215 (0.0995 to 0.1396) | the GNN is clearly higher |
+| Tree v2 minus tree v1 | +0.0850 (0.0716 to 0.0994) | +0.0862 (0.0722 to 0.1008) | tree v2 is clearly higher |
+
+What this says, plainly:
+
+- **The order is the same as on validation, but every model is lower.** GNN 0.5358 to 0.4027, tree v2 0.4543 to 0.3677, tree v1 0.3929 to 0.2827. No number crossed the stop lines written before the opening (above 0.70, or more than 0.15 above validation).
+- **The GNN's lead over the headline tree shrank** from +0.0814 on validation to +0.0350 on test. It is still above 0 in every re-draw, but it is a small lead on two days.
+- **On F1 at the frozen cut-off, tree v2 is higher than the GNN** (0.417 against 0.380). The GNN's cut-off, chosen on validation, flags 1,609 account-days on Sep 9 but 477 on Sep 10: its scores moved between days, so a fixed cut-off fits one day and not the other. Ranking (PR-AUC, alerts a day) favours the GNN; a fixed yes/no line favours tree v2.
+- **Sep 9 is much harder than Sep 10 for all three.** Two test days are not enough to say why.
+- **The blind spots stay.** All three find 0 of 648 unlisted positives at 100 alerts a day (4-8% at 1,000). Of the 169 positives paid by something other than ACH, the GNN and tree v1 find 2 each and tree v2 0 at 1,000 alerts a day.
+
+**Stress days Sep 11-18 (922 positives), share of positives flagged at the frozen cut-off** (the only stress number allowed, Day 5 decision)
+
+| Tree v1 | Tree v2 | GNN | Random rule | ACH share rule |
+|---|---|---|---|---|
+| 0.701 | 0.730 | 0.824 | 1.000 | 1.000 |
+
+This number cannot rank the models on its own. The random rule and the ACH-share rule reach 100% because their frozen cut-offs are low enough to flag every stress positive, and how many accounts each model flags on the stress days was not recorded (precision on stress is not reported, by the Day 5 rule). It shows only that the models still flag most stress positives at their validation cut-offs; it does not show how many alerts that costs.
+
+Added limits:
+
+9. **Test is two days, 1,499 positives.** The ranges cover luck in which accounts were drawn, not a change of days, and the two test days differ a lot.
+10. **Scores drift between days.** A cut-off frozen on validation flags very different numbers of accounts on different days (GNN: 1,609 on Sep 9, 477 on Sep 10).
+11. **Stress share without the alert count** says little (see above).
