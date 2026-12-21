@@ -1119,7 +1119,7 @@ window.MW_DATA = {
    "src": "docs/model_plan_v2.json: validation_try_budget.tree_v2"
   },
   "log.validation_reads": {
-   "v": 31,
+   "v": 32,
    "src": "docs/validation_use_log.md: numbered table rows"
   },
   "log.test_unlocks": {
@@ -1257,6 +1257,38 @@ window.MW_DATA = {
   "store.checksums_match": {
    "v": true,
    "src": "docs/score_store_manifest.json: validation_checksums_match_frozen"
+  },
+  "svc.max_k": {
+   "v": 1000,
+   "src": "docs/service.md: largest alert budget"
+  },
+  "svc.overlap_sep07": {
+   "v": 74,
+   "src": "docs/service.md: tree v2 top 100 overlap, Sep 7"
+  },
+  "svc.overlap_sep08": {
+   "v": 67,
+   "src": "docs/service.md: tree v2 top 100 overlap, Sep 8"
+  },
+  "svc.distinct_sep07": {
+   "v": 12066,
+   "src": "docs/service.md: different GNN scores, Sep 7"
+  },
+  "svc.rows_sep07": {
+   "v": 225074,
+   "src": "docs/service.md: account-days, Sep 7"
+  },
+  "svc.first_tie_sep07": {
+   "v": 4,
+   "src": "docs/service.md: first shared place, Sep 7"
+  },
+  "svc.reason_ach_share": {
+   "v": 53,
+   "src": "docs/service.md: strongest reason ACH share"
+  },
+  "svc.reason_max_ach": {
+   "v": 45,
+   "src": "docs/service.md: strongest reason largest ACH amount"
   }
  },
  "tables": {

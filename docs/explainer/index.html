@@ -741,8 +741,30 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 24 -->
-<section id="s15" data-short="24 Road">
-<h2>24. Will it fit, and what is left</h2>
+<section id="s14k" data-short="24 Service">
+<h2>24. A small service on this laptop</h2>
+<h3>The idea</h3>
+<p>A <b>service</b> is a program that answers questions sent to a web address. Ours answers only on this laptop and refuses to listen anywhere else. You can ask it for one day's alert list (the accounts the GNN ranks highest), the score of one account-day, or the reasons behind a score. You can ask for up to <b data-f="svc.max_k" data-fmt="int"></b> alerts a day.</p>
+<p>It reads the saved scores of the previous section and nothing else. It cannot answer about the closed test days: the web layer refuses any other day before asking anything, and the score file refuses it again. It reads no answer key, so it cannot say whether an account really laundered money. Before it answers anything, it checks every saved file against its fingerprint and refuses to start if one differs.</p>
+<div class="result">
+<p>Two models answer side by side: the GNN ranks the accounts, and tree v2 gives a second opinion with <b>reasons</b>. On the first practice day, tree v2's own top 100 holds <b data-f="svc.overlap_sep07" data-fmt="int"></b> of the GNN's 100; on the second day, <b data-f="svc.overlap_sep08" data-fmt="int"></b>. Tree v2 gives one reason per input, each a number, and they add up exactly to its score. For every alert on the first practice day, the strongest reason is about one payment type, ACH: the ACH share <b data-f="svc.reason_ach_share" data-fmt="int"></b> times and the largest ACH amount <b data-f="svc.reason_max_ach" data-fmt="int"></b> times.</p>
+<p>A surprise: the GNN gives only <b data-f="svc.distinct_sep07" data-fmt="int"></b> different scores among <b data-f="svc.rows_sep07" data-fmt="int"></b> account-days, and accounts share a place from place <b data-f="svc.first_tie_sep07" data-fmt="int"></b> on. The GNN computes its scores with short 16-bit numbers to save memory, so close scores round to the same value. All reported GNN results already used these rounded scores, with tied scores sharing a place, so nothing changes.</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Reasons, not proof:</b> the reasons say why the tree scored an account, not that it laundered money. They lean on ACH payments, which is the same blind spot as before: laundering paid in other ways is still missed.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14km" data-answer="c"><p class="qtext">Two accounts have exactly the same GNN score. What place do they get?</p>
+<div class="opt" data-opt="a">The one with the smaller account number goes first</div>
+<div class="opt" data-opt="b">One is picked at random</div>
+<div class="opt" data-opt="c">They share the same place, and the next account comes after both</div>
+<p class="why">This is the project's rule from the metrics day: tied scores share the best place. Breaking the tie by account number would make the result depend on how the accounts happen to be numbered.</p></div>
+<div class="q" data-id="s14kq"><p class="qtext">Why does the service check every saved file before it answers?</p><div class="model">So it can never quietly serve numbers that differ from the ones the reports describe. A file changed by even one byte stops it.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ 25 -->
+<section id="s15" data-short="25 Road">
+<h2>25. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">

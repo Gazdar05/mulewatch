@@ -363,6 +363,19 @@ def _facts() -> dict:
         f[f"store.{key}"] = {"v": int(sum(n for d, n in store["rows_per_day"].items() if d in store[days])),
                              "src": f"{_rel(sm)}: rows_per_day summed over {days}"}
     f["store.checksums_match"] = from_json(sm, "validation_checksums_match_frozen")
+
+    # Day 21: the local service (measured in notebooks/22_service.ipynb, written in docs/service.md)
+    sd = DOCS / "service.md"
+    for key, pattern, what in (
+            ("max_k", r"K runs from 1 to ([\d,]+) \|", "largest alert budget"),
+            ("overlap_sep07", r"holds (\d+) of the GNN's 100 on Sep 7", "tree v2 top 100 overlap, Sep 7"),
+            ("overlap_sep08", r"and (\d+) on Sep 8\. These are scores", "tree v2 top 100 overlap, Sep 8"),
+            ("distinct_sep07", r"only ([\d,]+) different scores among", "different GNN scores, Sep 7"),
+            ("rows_sep07", r"among the ([\d,]+) account-days of Sep 7", "account-days, Sep 7"),
+            ("first_tie_sep07", r"first shared place is place (\d+) on Sep 7", "first shared place, Sep 7"),
+            ("reason_ach_share", r"ACH share (\d+) times", "strongest reason ACH share"),
+            ("reason_max_ach", r"largest ACH amount (\d+) times", "strongest reason largest ACH amount")):
+        f[f"svc.{key}"] = from_text(sd, pattern, what)
     return f
 
 
