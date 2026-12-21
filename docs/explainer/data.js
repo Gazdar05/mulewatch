@@ -1433,6 +1433,34 @@ window.MW_DATA = {
   "drift.tue.rows": {
    "v": 224616,
    "src": "docs/drift_diagnosis.json: per_training_day.2022-09-06.active_account_days"
+  },
+  "llm.gpu_used_before_mib": {
+   "v": 1603,
+   "src": "docs/ollama_measure.json: gpu_used_before_mib"
+  },
+  "llm.gpu_used_with_model_mib": {
+   "v": 4101,
+   "src": "docs/ollama_measure.json: gpu_used_with_model_mib"
+  },
+  "llm.ollama_ps_size_mib": {
+   "v": 2386,
+   "src": "docs/ollama_measure.json: ollama_ps_size_mib"
+  },
+  "llm.fit_line_mib": {
+   "v": 6500,
+   "src": "docs/ollama_measure.json: fit_line_mib"
+  },
+  "llm.gpu_total_mib": {
+   "v": 8151,
+   "src": "docs/ollama_measure.json: gpu_total_mib"
+  },
+  "llm.same_text": {
+   "v": true,
+   "src": "docs/ollama_measure.json: identical_text_3_runs"
+  },
+  "llm.loopback": {
+   "v": true,
+   "src": "docs/ollama_measure.json: bind_loopback_only"
   }
  },
  "tables": {

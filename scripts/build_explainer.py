@@ -417,6 +417,13 @@ def _facts() -> dict:
         f[f"drift.{key}.others"] = from_json(dg, f"per_training_day.{day}.other_columns_mean_psi")
         f[f"drift.{key}.columns"] = from_json(dg, f"per_training_day.{day}.columns_moderate_or_large")
         f[f"drift.{key}.rows"] = from_json(dg, f"per_training_day.{day}.active_account_days")
+
+    # Day 26: the local language model (docs/ollama_measure.json)
+    om = DOCS / "ollama_measure.json"
+    for key in ("gpu_used_before_mib", "gpu_used_with_model_mib", "ollama_ps_size_mib", "fit_line_mib", "gpu_total_mib"):
+        f[f"llm.{key}"] = from_json(om, key)
+    f["llm.same_text"] = from_json(om, "identical_text_3_runs")
+    f["llm.loopback"] = from_json(om, "bind_loopback_only")
     return f
 
 

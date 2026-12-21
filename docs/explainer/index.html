@@ -829,8 +829,23 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 28 -->
-<section id="s15" data-short="28 Road">
-<h2>28. Will it fit, and what is left</h2>
+<section id="s14o" data-short="28 Helper">
+<h2>28. A small language model on the laptop</h2>
+<h3>The idea</h3>
+<p>The next step is a helper that answers questions about the alerts in plain words. It uses a small <b>language model</b> (granite4:3b) that runs on this laptop's graphics card, so nothing is sent to the internet. The model only writes sentences; code checks every number before anything is shown. Before building on it, three things were measured against lines written down first: does it fit on the card, does it repeat itself when randomness is switched off, and does it listen only on this computer?</p>
+<div class="result">
+<p>The card has <b data-f="llm.gpu_total_mib" data-fmt="mib"></b>. The desktop already used <b data-f="llm.gpu_used_before_mib" data-fmt="mib"></b>. The model takes <b data-f="llm.ollama_ps_size_mib" data-fmt="mib"></b>, all of it on the card, for <b data-f="llm.gpu_used_with_model_mib" data-fmt="mib"></b> in total, under the <b data-f="llm.fit_line_mib" data-fmt="mib"></b> line. Same words every time: <b data-f="llm.same_text" data-fmt="yesno"></b>. Listening only on this computer: <b data-f="llm.loopback" data-fmt="yesno"></b>.</p>
+</div>
+<div class="verdict good"><b class="tag">✔ It fits and repeats itself:</b> no reason to ask about a different model. The helper and the GNN still never share the card: each refuses to start while the other is using it.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s14oq"><p class="qtext">Why does it matter that the model gives the same words every time?</p><div class="model">An evaluation must be repeatable. If the same question gave different answers on different runs, a pass rate would partly measure luck.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ 29 -->
+<section id="s15" data-short="29 Road">
+<h2>29. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">
