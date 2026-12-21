@@ -173,7 +173,8 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <details><summary><span class="done">✔</span> Second tree: the same number of tries as the GNN</summary>Section 20.</details>
 <details><summary><span class="done">✔</span> Rehearsal: the final script run on known answers</summary>Section 21.</details>
 <details><summary><span class="done">✔</span> Fair test: the one look at the test days</summary>Section 22.</details>
-<details><summary><span class="next">…</span> Service, investigator, demo</summary>The road ahead (Section 23).</details>
+<details><summary><span class="done">✔</span> Saved scores for the service</summary>Section 23.</details>
+<details><summary><span class="next">…</span> Service, investigator, demo</summary>The road ahead (Section 24).</details>
 </div>
 </div>
 <div class="questions">
@@ -720,8 +721,28 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 23 -->
-<section id="s15" data-short="23 Road">
-<h2>23. Will it fit, and what is left</h2>
+<section id="s14j" data-short="23 Saved scores">
+<h2>23. Saving the scores for the service</h2>
+<h3>The idea</h3>
+<p>The service that comes next should not re-run three models for every question. So the frozen models scored every account-day from Sep 3 to Sep 8 once, and the scores were saved in a file that stays on this laptop (it holds account ids, so it is never published).</p>
+<div class="result">
+<p>The file holds <b data-f="store.rows" data-fmt="int"></b> account-days. Of these, <b data-f="store.validation_rows" data-fmt="int"></b> are on the practice (validation) days, and their scores are exactly the ones behind every reported practice number (checked by a fingerprint of the scores: <b data-f="store.checksums_match" data-fmt="yesno"></b>).</p>
+<p>The other <b data-f="store.in_sample_rows" data-fmt="int"></b> are on the days the models <b>learned from</b>. Scores there are <b>in-sample</b>: a model always looks better on what it has already seen. Every one of those rows is labelled in-sample, so it can never be quoted as a result. The test days are not in the file at all: they stay closed.</p>
+</div>
+<div class="verdict good"><b class="tag">✔ Same scores, clearly labelled:</b> the service will show the numbers the reports describe, and nothing from the closed days.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14jm" data-answer="b"><p class="qtext">Why are the scores for the training days labelled "in-sample"?</p>
+<div class="opt" data-opt="a">Because they are from the test days</div>
+<div class="opt" data-opt="b">Because the models learned from those days, so the scores there are flattering</div>
+<div class="opt" data-opt="c">Because they were computed with a different model</div>
+<p class="why">A model has already seen the answers for the days it learned from. Its scores there look better than it really is, so they are kept for the service but never reported as a result.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 24 -->
+<section id="s15" data-short="24 Road">
+<h2>24. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">
