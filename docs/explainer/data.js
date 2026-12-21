@@ -12000,6 +12000,7 @@ window.MW_DATA = {
     "Day 25 (DONE 2026-12-22): Phase 4 gate. Full suite 647 passed (only tests/test_check_gpu.py::test_collect_on_this_machine set aside: it refuses by design while Ollama runs), prepush_check 598 passed and 48 skipped without torch, check_protected PASS (unlock log 2 lines), check_public_ids PASS, explainer current and drawn. Pushed once with Zayyan's approval of 2026-12-22 (28bfb62..b605384, fast-forward, no force); origin equals local; CI green including the container job.",
     "Day 26 (DONE 2026-12-22; docs/investigator.md): fallback rule committed first (docs/investigator_fallback_rule.json: when to ASK, never to switch). granite4:3b in Zayyan's Ollama measured (scripts/measure_ollama.py): 2,386 MiB, 100% on the GPU, 4,101 MiB used in total (fit line 6,500; desktop 1,603), identical text 3 times at temperature 0, port 11434 on 127.0.0.1 only; unloaded after. F1 and F2 pass, so no fallback question. G10 in gpu_guard (refuses while another Python process uses the GPU, or without 2,600 MiB free): 4 tests, 5 planted bugs caught. OLLAMA_NO_CLOUD cannot be set from project code (tray app). Notebook 25 (12 of 12); explainer section 28.",
     "Day 27 (DONE 2026-12-22; docs/investigator.md): tool layer (src/mulewatch/investigator/tools.py): the 4 service routes in-process (no socket, no database, no SQL: G5), own day guard before any route (G4), no label-like key at any depth (G3), field filter so no tool text reaches the model (G8 part), accounts named by GNN place with ties refused, fixed refusal texts. 34 toy tests plus 1 on the real store (validation-use row 36); 13 of 13 planted bugs caught. Explainer section 29.",
+    "Day 28 (DONE 2026-12-22; docs/investigator.md): guardrail checker (src/mulewatch/investigator/checker.py, local.py) under rules committed first (docs/guardrail_rules.json): G1 numbers (stated rounding) and dates, G2 ids, G6 banned claims plus code-added disclaimer and in-sample warning, G7 refusals before the model, G8 instruction-like text, G9 tracing off and the local Ollama URL only. Limit found and kept: G1 proves no number is invented, not that each sits in the right role (the scorer checks expected facts by field). 72 tests, 18 of 18 planted bugs caught. Explainer section 30.",
     "FastAPI scoring API in Docker: score an account, return risk, top reasons and the evidence subgraph. Unit and API tests in GitHub Actions.",
     "MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.",
     "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule. **Changed 2026-12-21: custom PSI/KS, training against validation only** (the later days stay closed)."
@@ -12015,7 +12016,7 @@ window.MW_DATA = {
     "Figure guardrail: every number in an answer is checked against tool outputs; unsupported sentences are blocked or rewritten.",
     "30-50 questions with expected facts, scored automatically, plus error analysis. Ollama and GNN training never share the GPU."
    ],
-   "src": "docs/TASKS.md line 58"
+   "src": "docs/TASKS.md line 59"
   },
   {
    "id": "Phase 6",
@@ -12026,7 +12027,7 @@ window.MW_DATA = {
     "README with measured results and limits, model card, data card, licence check of every dependency, CDLA-Sharing-1.0 review of anything derived.",
     "Three-minute demo video (the guardrail refusing an unsupported figure), LinkedIn post, resume bullets. Wording: \"evaluated on a public synthetic benchmark\"."
    ],
-   "src": "docs/TASKS.md line 64"
+   "src": "docs/TASKS.md line 65"
   }
  ]
 };
