@@ -90,3 +90,33 @@ def check_now(floor_mib: int = DEFAULT_FLOOR_MIB) -> int:
         own_pid=os.getpid(),
         running=running,
     )
+
+
+# ---------- G10 (Day 26): the reverse check, run before the investigator starts its local model
+
+LLM_NEED_MIB = 2600  # granite4:3b added 2,498 MiB on Day 26 (docs/ollama_measure.json), rounded up
+GNN_NAMES = ("python",)  # a GNN job is a Python process using CUDA
+
+
+def llm_check(memory_text: str, apps_text: str, model_loaded: bool, need_mib: int = LLM_NEED_MIB,
+              own_pid: int | None = None) -> int:
+    """Raise GpuBusy if a GNN job (another Python process) uses the GPU, or if the model is not loaded
+    yet and there is not enough free memory for it. Ollama and desktop apps are allowed. Returns free MiB."""
+    try:
+        free, total = parse_memory(memory_text)
+    except (ValueError, IndexError) as err:
+        raise GpuBusy(f"could not read free GPU memory: {memory_text!r}") from err
+    gnn = [f"{pid} {name}" for pid, name in parse_apps(apps_text)
+           if pid != own_pid and any(w in name.replace("\\", "/").rsplit("/", 1)[-1].lower() for w in GNN_NAMES)]
+    if gnn:
+        raise GpuBusy(f"a Python process (a GNN job?) is using the GPU: {'; '.join(gnn)}")
+    if not model_loaded and free < need_mib:
+        raise GpuBusy(f"only {free} MiB free of {total}; the local model needs {need_mib} MiB")
+    return free
+
+
+def llm_check_now(model_loaded: bool) -> int:
+    smi = ["nvidia-smi", "--format=csv,noheader,nounits"]
+    return llm_check(_run(smi + ["--query-gpu=memory.free,memory.total"]),
+                     _run(smi + ["--query-compute-apps=pid,process_name,used_memory"]),
+                     model_loaded=model_loaded, own_pid=os.getpid())

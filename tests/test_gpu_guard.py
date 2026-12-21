@@ -81,3 +81,30 @@ def test_parse_tasklist_csv():
 def test_unreadable_memory_refused():
     with pytest.raises(gg.GpuBusy, match="read"):
         gg.check("[N/A], 8151\n", NO_APPS, floor_mib=6000)
+
+
+# ---------- G10: the reverse check, before the investigator starts (Day 26)
+
+def test_llm_refused_while_a_gnn_job_uses_the_gpu():
+    with pytest.raises(gg.GpuBusy, match="python.exe"):
+        gg.llm_check(MEMORY_OK, OTHER, model_loaded=False)
+    with pytest.raises(gg.GpuBusy, match="python.exe"):  # also when the model is already loaded
+        gg.llm_check(MEMORY_OK, OTHER, model_loaded=True)
+
+
+def test_llm_allows_itself_desktop_apps_and_ollama():
+    assert gg.llm_check(MEMORY_OK, OTHER, model_loaded=False, own_pid=5151) == 7029
+    gg.llm_check(MEMORY_OK, DESKTOP + OLLAMA, model_loaded=False)
+
+
+def test_llm_needs_room_unless_the_model_is_already_loaded():
+    low = f"{gg.LLM_NEED_MIB - 1}, 8151\n"
+    with pytest.raises(gg.GpuBusy, match="free"):
+        gg.llm_check(low, NO_APPS, model_loaded=False)
+    gg.llm_check(low, NO_APPS, model_loaded=True)
+    gg.llm_check(f"{gg.LLM_NEED_MIB}, 8151\n", NO_APPS, model_loaded=False)
+
+
+def test_llm_unreadable_memory_refused():
+    with pytest.raises(gg.GpuBusy, match="could not read"):
+        gg.llm_check("[N/A], 8151\n", NO_APPS, model_loaded=False)
