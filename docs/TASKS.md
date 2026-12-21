@@ -41,6 +41,9 @@ Start of phase needs approval for: PyTorch, PyTorch Geometric, WSL2. Approved by
 
 ## Phase 4: Service and MLOps (days 19-23)
 Exit test: CI green; container starts and scores.
+Plan approved by Zayyan on 2026-12-21: docs/phase4_plan.md (day numbers there replace the ones in this heading).
+- Day 19 (DONE 2026-12-21): CDLA-Sharing-1.0 read; 19 real account ids and 5 raw rows removed from public files (notebook 02 re-run, data dictionary); scripts/check_public_ids.py; credit lines. Pushed (dc3a576).
+- Day 20 (DONE 2026-12-21): scores of the three frozen models for Sep 3-8 saved to data/scores/ (gitignored; checksum in docs/score_store_manifest.json): 1,194,134 account-days, every row labelled `in-sample` (Sep 3-6, the fitting days: never a result) or `validation` (Sep 7-8, equal to all three frozen validation checksums). No labels, no closed days; refuses unless the read is logged first and the unlock log holds its 2 lines. 9 planted bugs caught. Validation-use row 31 (a reporting read). Notebook 21, explainer section 23.
 - FastAPI scoring API in Docker: score an account, return risk, top reasons and the evidence subgraph. Unit and API tests in GitHub Actions.
 - MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.
 - Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule. **Changed 2026-12-21: custom PSI/KS, training against validation only** (the later days stay closed).
