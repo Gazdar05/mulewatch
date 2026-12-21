@@ -157,7 +157,7 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </aside>
 <div class="result">
 <h3>Where the project stands</h3>
-<p>Three models are built and <b>frozen</b>: two trees and a graph neural network (GNN), each scored on the practice days only. The final exam data, the <em>test</em> days, has been opened <b data-f="log.test_unlocks" data-fmt="int"></b> times; the practice data, the <em>validation</em> days, has been read <b data-f="log.validation_reads" data-fmt="int"></b> times, each one logged with a reason.</p>
+<p>Three models are built and <b>frozen</b>: two trees and a graph neural network (GNN). The final exam data, the <em>test</em> days, was opened once on Day 18 for all three together (opening count: <b data-f="log.test_unlocks" data-fmt="int"></b>; Section 22); the practice data, the <em>validation</em> days, has been read <b data-f="log.validation_reads" data-fmt="int"></b> times, each one logged with a reason.</p>
 </div>
 <div class="verdict good"><b class="tag">✔ Good:</b> a locked test means the final score cannot be quietly tuned to look good. Logging every look at validation makes the process checkable by anyone.</div>
 <div class="try">
@@ -172,7 +172,8 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <details><summary><span class="done">✔</span> GNN: trained, checked, frozen after 8 tries</summary>Sections 16 to 19.</details>
 <details><summary><span class="done">✔</span> Second tree: the same number of tries as the GNN</summary>Section 20.</details>
 <details><summary><span class="done">✔</span> Rehearsal: the final script run on known answers</summary>Section 21.</details>
-<details><summary><span class="next">…</span> Fair test, service, investigator, demo</summary>The road ahead (Section 22).</details>
+<details><summary><span class="done">✔</span> Fair test: the one look at the test days</summary>Section 22.</details>
+<details><summary><span class="next">…</span> Service, investigator, demo</summary>The road ahead (Section 23).</details>
 </div>
 </div>
 <div class="questions">
@@ -282,7 +283,7 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <h3>The idea</h3>
 <p><b>Leakage</b> means an input contains information that would not be known at the moment of scoring, such as the future or the label itself. Leaky models look brilliant in testing and fail in real use. This project treats it as the most important risk and writes tests that plant leaks on purpose to prove they would be caught.</p>
 <div class="result">
-<p>Test days opened: <b data-f="log.test_unlocks" data-fmt="int"></b> times. The graph builder deletes every transfer after the scored day and checks that nothing changes; all its checks pass: <b data-f="graph.all_checks_pass" data-fmt="yesno"></b>. A further check (Section 13) trains on shuffled labels and gets about the same as guessing, which is what you see when there is no leak.</p>
+<p>Test days opened: <b data-f="log.test_unlocks" data-fmt="int"></b> (once, on Day 18, after every model was frozen). The graph builder deletes every transfer after the scored day and checks that nothing changes; all its checks pass: <b data-f="graph.all_checks_pass" data-fmt="yesno"></b>. A further check (Section 13) trains on shuffled labels and gets about the same as guessing, which is what you see when there is no leak.</p>
 </div>
 <div class="try"><div class="ttl">Try it: spot the leaks <span class="toynote">MADE-UP EXAMPLE</span></div><div id="demo-leak"></div></div>
 <div class="verdict good"><b class="tag">✔ Good:</b> leak checks are automatic tests, not a promise. A planted bug in each place (the time filter, the inputs, the scaling) makes a test fail.</div>
@@ -684,7 +685,7 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <p>The test days can be opened only once. If the script that scores them had a bug, there would be no second chance: running it again would be a second look. So the whole script was first run on the practice (validation) days, where every number is already known. It had to give back every recorded number exactly.</p>
 <div class="result">
 <p>The first rehearsal <b>failed</b> on one simple rule: its cut-off had been saved rounded, and a few accounts sitting exactly on the cut-off fell to the wrong side. The fix recomputes the cut-off in full, with a test that plants the rounded value and must catch it. The second rehearsal reproduced every number.</p>
-<p>Then a <b>dry run</b>: the practice days were treated as if they were locked, so the code that only runs on test days (building the transfers from the locked part, carrying the approval, writing one log line per part) ran once on days where the answer was known. It gave the same transfers and the same scores. Before any opening, the lines that would turn a test number into a "finding, not a result" were written down too. The test days have been opened <b data-f="log.test_unlocks" data-fmt="int"></b> times.</p>
+<p>Then a <b>dry run</b>: the practice days were treated as if they were locked, so the code that only runs on test days (building the transfers from the locked part, carrying the approval, writing one log line per part) ran once on days where the answer was known. It gave the same transfers and the same scores. Before any opening, the lines that would turn a test number into a "finding, not a result" were written down too. At that point the test days had never been opened.</p>
 </div>
 <div class="verdict good"><b class="tag">✔ Ready, still locked:</b> the script has proved itself on known answers, and the rules for reading the test were fixed before anyone sees it.</div>
 <div class="questions">
@@ -698,8 +699,29 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 22 -->
-<section id="s15" data-short="22 Road">
-<h2>22. Will it fit, and what is left</h2>
+<section id="s14i" data-short="22 Test">
+<h2>22. The one look at the test days</h2>
+<h3>The idea</h3>
+<p>Every model, setting and cut-off was frozen. Then the test days (Sep 9-10) and the stress days (Sep 11-18) were opened <b>once</b>, for all three models together. Whatever came out is reported as it is: nothing may change because of it.</p>
+<div class="result">
+<p>PR-AUC on the two test days (with its likely range): GNN <b data-f="test.gnn.pr_auc" data-fmt="dec4"></b> (<b data-f="test.gnn.pr_auc_low" data-fmt="dec4"></b> to <b data-f="test.gnn.pr_auc_high" data-fmt="dec4"></b>), second tree <b data-f="test.v2.pr_auc" data-fmt="dec4"></b> (<b data-f="test.v2.pr_auc_low" data-fmt="dec4"></b> to <b data-f="test.v2.pr_auc_high" data-fmt="dec4"></b>), first tree <b data-f="test.v1.pr_auc" data-fmt="dec4"></b> (<b data-f="test.v1.pr_auc_low" data-fmt="dec4"></b> to <b data-f="test.v1.pr_auc_high" data-fmt="dec4"></b>). On the practice days they scored <b data-f="gnnv.pr_auc.all" data-fmt="dec4"></b>, <b data-f="v2.pr_auc.all" data-fmt="dec4"></b> and <b data-f="tree.pr_auc.all" data-fmt="dec4"></b>: <b>the same order, but all lower</b>, because the practice days had helped choose each model.</p>
+<p>The GNN is ahead of the second tree by <b data-f="test.gnn_v2.difference" data-fmt="dec4"></b> (range <b data-f="test.gnn_v2.low" data-fmt="dec4"></b> to <b data-f="test.gnn_v2.high" data-fmt="dec4"></b>, measured on the same re-drawn accounts for both). The range leaves out zero, so by the rule written before the opening the GNN is clearly higher on ranking. But on a fixed yes/no cut-off (F1) the second tree wins: <b data-f="test.v2.f1" data-fmt="dec3"></b> against the GNN's <b data-f="test.gnn.f1" data-fmt="dec3"></b>, because the GNN's scores shifted between the two days.</p>
+<p>The two test days differ a lot. The GNN scores <b data-f="test.gnn.pr_auc.sep9" data-fmt="dec4"></b> on Sep 9 and <b data-f="test.gnn.pr_auc.sep10" data-fmt="dec4"></b> on Sep 10. On the stress days the GNN flags <b data-f="stress.gnn.share" data-fmt="pct1"></b> of the positives at its frozen cut-off, but a random rule flags <b data-f="stress.random.share" data-fmt="pct1"></b>, so that share alone cannot rank models.</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ A real but modest win:</b> the graph helps the ranking on unseen days, on a public synthetic benchmark. The blind spots stay: laundering with no named shape, and anything not paid by ACH, are still almost invisible to all three models.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14im" data-answer="a"><p class="qtext">Every model scored lower on the test days than on the practice days. What is the most likely reason?</p>
+<div class="opt" data-opt="a">The practice days were used to choose each model, so their scores were a little flattering</div>
+<div class="opt" data-opt="b">The test files were broken</div>
+<div class="opt" data-opt="c">The models were retrained on the test days</div>
+<p class="why">Picking the best of several tries on the same days lifts the score by luck. The test days played no part in any choice, so they give the fairer number. (Two days also differ by chance.)</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 23 -->
+<section id="s15" data-short="23 Road">
+<h2>23. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">
