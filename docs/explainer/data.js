@@ -11969,6 +11969,7 @@ window.MW_DATA = {
     "Day 22 (DONE 2026-12-21; pushed 28bfb62, CI green including the container job, accepted by Zayyan): service container (Dockerfile, docs/docker.md): no PyTorch (the service never loads it), base image pinned by digest, 25 hashed pins, no data copied in (real files mounted read-only; CI uses a toy folder), plain user, loopback only (checked from the socket table inside the container and from outside). Docker Desktop not installed: built and tested in CI. CI test job now installs the service extra and fails if torch is present (rehearsed on Python 3.11: 556 passed, 49 skipped). 14 planted bugs caught. Found: 3 service packages (idna, certifi, typing-extensions) were missing from the Day 21 list. The container job runs on the next push (needs Zayyan's yes).",
     "Day 23 (DONE 2026-12-22; docs/mlflow_onnx.md): MLflow 3.19 copy of the 9 run logs (290 runs, every cell read back identical) in a local SQLite file (mlruns/, gitignored); the CSV files stay the official record. Registry of the 3 frozen models by reference, sha256 recomputed at every check. Telemetry switched off before mlflow is imported (tested in a clean child process). Tree v2 exported to ONNX (opset 15) under a rule committed first (1e-4 on every account-day): **FAIL**, 32 of 1,194,134 over, largest 0.064, top 100 identical every day. Cause measured: the converter is faithful (3.8e-07 on the same float32 inputs); float32 rounding of dollar inputs crosses split thresholds. So the ONNX file is not used for the browser and not registered; the rule and the tree are unchanged; the demo route is for Zayyan. Validation-use row 33 (reporting read). 20 tests, 12 of 12 real planted bugs caught; notebook 23 (16 of 16); explainer section 26. CI does not install the tracking extra yet (needs a rehearsal download).",
     "Day 24 (DONE 2026-12-22; docs/drift.md): in-house drift check (src/mulewatch/drift.py, scripts/drift_check.py; PSI on training deciles plus an empty bin, KS statistic D), Sep 3-6 against Sep 7-8 only, rule committed first (docs/drift_rule.json). Self-checks pass (itself 0; planted shift PSI 9.11). **Not small:** 34 of 40 columns small, 3 moderate, 3 large (`new_partners` 0.338), 6 KS-notable, all history columns. Diagnosis per day: it follows the calendar (Sep 3-4 weekend; Monday Sep 5 looks back over it, history columns mean PSI 0.835, the rest 0.015). Consistent with a weekly pattern, not proof. Model scores barely move (GNN 0.058, tree v2 0.013; in-sample caveat). Nothing changed. Validation-use rows 34-35 (reporting reads). 14 tests, 11 of 11 planted bugs caught; notebook 24 (19 of 19); explainer section 27. No scheduler (no new days to monitor).",
+    "Day 25 (DONE 2026-12-22): Phase 4 gate. Full suite 647 passed (only tests/test_check_gpu.py::test_collect_on_this_machine set aside: it refuses by design while Ollama runs), prepush_check 598 passed and 48 skipped without torch, check_protected PASS (unlock log 2 lines), check_public_ids PASS, explainer current and drawn. Pushed once with Zayyan's approval of 2026-12-22 (28bfb62..b605384, fast-forward, no force); origin equals local; CI green including the container job.",
     "FastAPI scoring API in Docker: score an account, return risk, top reasons and the evidence subgraph. Unit and API tests in GitHub Actions.",
     "MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.",
     "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule. **Changed 2026-12-21: custom PSI/KS, training against validation only** (the later days stay closed)."
@@ -11984,7 +11985,7 @@ window.MW_DATA = {
     "Figure guardrail: every number in an answer is checked against tool outputs; unsupported sentences are blocked or rewritten.",
     "30-50 questions with expected facts, scored automatically, plus error analysis. Ollama and GNN training never share the GPU."
    ],
-   "src": "docs/TASKS.md line 55"
+   "src": "docs/TASKS.md line 56"
   },
   {
    "id": "Phase 6",
@@ -11995,7 +11996,7 @@ window.MW_DATA = {
     "README with measured results and limits, model card, data card, licence check of every dependency, CDLA-Sharing-1.0 review of anything derived.",
     "Three-minute demo video (the guardrail refusing an unsupported figure), LinkedIn post, resume bullets. Wording: \"evaluated on a public synthetic benchmark\"."
    ],
-   "src": "docs/TASKS.md line 61"
+   "src": "docs/TASKS.md line 62"
   }
  ]
 };
