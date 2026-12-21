@@ -148,11 +148,15 @@ def test_smoke_check_accepts_only_a_loopback_listener_on_the_port():
     assert cs.socket_problems([HEADER + row("0100007F", 8000), six], 8000)  # IPv6 any-address
 
 
-# ---------- CI: service extra, no torch, container job
+# ---------- CI: service, tracking and investigator extras, no torch, container job
 
-def test_ci_installs_the_service_extra_checks_torch_is_absent_and_builds_the_container():
-    assert 'pip install -e ".[service]"' in CI and "gnn" not in re.sub(r"#.*", "", CI)
+def test_ci_installs_the_approved_extras_checks_torch_is_absent_and_builds_the_container():
+    # tracking and investigator extras added to CI with Zayyan's approval of 2026-12-22
+    assert 'pip install -e ".[service,tracking,investigator]"' in CI and "gnn" not in re.sub(r"#.*", "", CI)
     assert "find_spec('torch')" in CI
+    for module in ("fastapi", "mlflow", "onnxruntime", "onnxmltools", "langgraph", "ollama"):
+        assert f"'{module}'" in CI, module  # the step that fails if an extra's tests would only skip
+    assert "ollama serve" not in CI and "ollama pull" not in CI  # no Ollama, no model in CI
     for step in ("docker build", "make_toy_root.py", ":/mulewatch-root:ro", "container_smoke.py", "--max-time"):
         assert step in CI, step
     assert "needs: test" in CI

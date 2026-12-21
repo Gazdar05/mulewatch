@@ -7,10 +7,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      # the service extra (Day 22) so tests/test_service.py runs here; never the gnn extra
-      - run: pip install pytest && pip install -e ".[service]"
+      # the service extra (Day 22), and the tracking and investigator extras (approved by Zayyan 2026-12-22),
+      # installed inside GitHub's runner only, so the service, MLflow, ONNX and investigator tests run here.
+      # Never the gnn extra; no Ollama and no model: the investigator tests use a scripted fake model.
+      - run: pip install pytest && pip install -e ".[service,tracking,investigator]"
       - name: torch must not be installed in CI
         run: python -c "import importlib.util as u, sys; sys.exit('torch is installed' if u.find_spec('torch') else 0)"
+      - name: the extras are installed (their tests must run, not skip)
+        run: python -c "import importlib.util as u, sys; m=[n for n in ('fastapi','mlflow','onnxruntime','onnxmltools','langgraph','ollama') if not u.find_spec(n)]; sys.exit(f'missing: {m}' if m else 0)"
       - run: pytest
 
   container:
