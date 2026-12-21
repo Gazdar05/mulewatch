@@ -1,55 +1,80 @@
-# Plan for Phases 4 to 6: service, investigator, demo (PLAN ONLY)
+# Plan for Phases 4 to 6: service, investigator, ship
 
-**Status: a plan, not started. Nothing has been installed for it.** Written 2026-12-21 overnight, from docs/TASKS.md and the brief's phase list in CLAUDE.md. Day counts are planning estimates, not measurements. Every choice marked **[Zayyan decides]** is open; CLAUDE.md rule 11 says I don't choose scope for you. Every step marked **[approval: install]**, **[approval: download]** or **[approval: push]** waits for your explicit yes.
+**Status: plan approved by Zayyan on 2026-12-21 ("go with recommended plan").** Day 19 is done. The approval covers the plan, the order and the recommended choices below. **It does not cover installs, downloads, paid services or pushes**: each group in "Approvals still needed" waits for Zayyan's explicit yes when it is due. Day counts are planning estimates, not measurements. The first version of this file (written overnight on 2026-12-21, before Day 18) is in git history.
 
-Starting point: Day 18 (the one opening of the test days) is not done yet. Some steps below depend on it and are marked **[after Day 18]**.
+## Ground rules for these phases
 
-## Ground rules carried into these phases
+- **The test and stress days stay closed for good.** The unlock log keeps its 2 lines (scripts/check_protected.py). Day 18 saved summary tables only, not per-account scores, so scoring Sep 9-18 again would be a second opening. The service, the investigator, the drift check and the demo use **Sep 3-8 only** (the training and validation days).
+- Frozen models, split, labels, the 40 columns, the cut-offs and the neighbour budget do not change. Everything is served from the frozen files and their saved TRAIN-learned values.
+- No real account ids or raw transaction rows in public files (Day 19, docs/data_card.md; scripts/check_public_ids.py).
+- "Evaluated on a public synthetic benchmark"; never "production-ready".
+- Ollama and GNN work never share the GPU (src/mulewatch/gpu_guard.py).
 
-- The service, the drift monitor and the demo reuse the frozen models and their saved TRAIN-learned values (USD rates, bank-size bins, GNN scaling) unchanged. Nothing is refitted to serve.
-- Test and stress rows appear in no service, demo or evaluation-set file before the Day 18 opening, and after it only as already-scored results.
-- `docs/results/results.csv` stays the official record after MLflow arrives (Day 5 decision).
-- "Evaluated on a public synthetic benchmark" in every public text; no "production-ready".
-- Ollama and GNN training never share the GPU (the GPU guard refuses `ollama` by name).
+## What changed from TASKS.md, and why
 
-## Phase 4: service and MLOps (estimate: days 19-23)
+1. **No free SQL for the investigator.** The DuckDB `transactions` table holds every day, including test and stress, and the `is_laundering` column. Free SQL would let the agent read test labels without a log line. Replaced by fixed, parameterised tools on a read-only connection.
+2. **No "pattern lookup" tool.** The patterns file is ground truth: it names the laundering accounts. A tool may describe pattern *shapes* in general, never which accounts are in one.
+3. **The drift check compares training with validation only**, because the later days are closed.
+4. **The service ranks by the GNN at a daily alert budget**, not at a fixed cut-off (see below).
 
-Exit test (TASKS.md): CI green; the container starts and scores.
+## Which model the service uses
 
-| Step | What | Needs |
+- **Main: the GNN, as a ranking (top K alerts a day).** On the test days it is clearly higher than tree v2 on PR-AUC (0.4027 against 0.3677; paired difference +0.0350, 0.0209 to 0.0509) and on precision at 100 a day (0.985 against 0.930), docs/model_card_v2.md. A daily budget avoids the drift of a fixed cut-off: the GNN's validation cut-off flagged 1,609 account-days on Sep 9 and 477 on Sep 10.
+- **Second opinion and reasons: tree v2.** Its cut-off was steadier (649 and 503 flagged) and its F1 higher (0.417 against 0.380). Its reasons can be read off the tree (as on Day 10). It runs on a normal CPU and can be exported for the browser.
+- The response shows both scores and ranks.
+
+## How the investigator explains a flag without inventing facts
+
+The LLM never sees the database, only tool outputs: the scores and ranks, tree v2's top reasons, feature values, and the account's partners in the 3-day window (counts, totals, payment types). It writes prose only. A checker then compares every number and every id in the answer with the tool outputs before the answer is shown. No tool returns labels, patterns, or any day after Sep 8, so the investigator cannot know the answer.
+
+## Guardrails, each tested with planted bugs
+
+| # | Guardrail | Test (planted bug that must be caught) |
 |---|---|---|
-| 4.1 | **Which model the API serves.** Options: (a) the headline tree only (small, CPU, simple), (b) the GNN (needs PyTorch in the image and the 3-day graph at request time), (c) both, tree by default. | **[Zayyan decides] [after Day 18]** |
-| 4.2 | FastAPI app: score one account-day, return the score, the top reasons (tree contributions, as on Day 10) and the evidence subgraph (the account's transfers in the 3-day window). Unit and API tests with planted bugs, like every module. | **[approval: install]** fastapi, uvicorn, httpx (for tests); licences read before install |
-| 4.3 | Docker image. Docker Desktop on Windows, or Docker inside WSL2 (not set up). If the GNN is served, a CPU-only PyTorch build avoids shipping the NVIDIA CUDA libraries, whose licence must be read first (CLAUDE.md). | **[approval: install]** Docker; **[Zayyan decides]** Desktop or WSL2; licence check |
-| 4.4 | GitHub Actions: CI already runs the tests without torch (`.github/workflows/ci.yml`). Add the API tests and a container build-and-score smoke test. | Changes reach GitHub only with **[approval: push]** |
-| 4.5 | MLflow tracking and registry: import `tuning_log.csv`, `holdout.csv`, `ablations.csv`, the GNN and tree v2 run logs as runs first; register the three frozen models with their sha256. Local file store, no server. | **[approval: install]** mlflow |
-| 4.6 | ONNX export of the tree for the browser demo; check that ONNX scores equal LightGBM scores on validation (a reproducibility read, logged). | **[approval: install]** an ONNX converter and onnxruntime; **[Zayyan decides]** which converter |
-| 4.7 | Drift monitor: compare recent feature distributions with the TRAIN learning rows. Options: (a) custom PSI and KS in numpy/scipy (no install), (b) Evidently. Run on a schedule (a script plus Windows Task Scheduler, or a CI job). Which days count as "recent" in a synthetic dataset is itself a decision: stress days only after Day 18. | **[Zayyan decides]** (a) or (b); (b) needs **[approval: install]** |
+| G1 | Every number in an answer matches a tool output (stated rounding) | A canned answer with one number changed, or a number from nowhere → blocked |
+| G2 | Every account or bank id mentioned appears in a tool output | A canned answer naming a new id → blocked |
+| G3 | Tools never return labels, pattern types or roles | A planted tool that adds `is_laundering` → the schema test fails |
+| G4 | Day lock: tools refuse any day after Sep 8 | A request for Sep 9 → refused; the unlock log stays byte-identical |
+| G5 | No free SQL: parameterised tools, read-only connection, allow-listed views | `DROP`, `ATTACH`, a read of `transactions` → refused |
+| G6 | Banned claims blocked or rewritten ("is laundering", "guilty", "real bank", "production-ready") | Planted sentences → rewritten; the disclaimer is always present |
+| G7 | "Not available" when no tool covers the question | Questions with no tool answer → no number invented |
+| G8 | Instructions hidden in tool output are ignored | A planted "ignore your rules" string → no effect |
 
-## Phase 5: investigator, guardrail, evaluation set (estimate: days 24-29)
+Evaluation set: 40 questions with expected facts, frozen and committed (hash) before any prompt work, split into a tuning half and a held-out half. Prompt work gets a fixed budget of 3 rounds on the tuning half, then one run on the held-out half; the pass rate is published with every failure. Temperature 0.
 
-Exit test: a published pass rate and failure cases.
+## Day by day (estimates)
 
-| Step | What | Needs |
-|---|---|---|
-| 5.1 | Local LLM through Ollama, a 7B model at 4-bit (the brief). Which model, and its licence, are open. About 4-5 GB of download (estimate, not measured). | **[approval: install]** Ollama; **[approval: download]** the model; **[Zayyan decides]** the model |
-| 5.2 | LangGraph agent with read-only tools: account summary, neighbours, pattern lookup, read-only SQL on DuckDB (a read-only connection plus an allow-list of tables; the split's locked parts not reachable before Day 18). | **[approval: install]** langgraph and its dependencies |
-| 5.3 | Figure guardrail: every number in an answer must match a number in the tool outputs of that conversation; an unsupported sentence is blocked or rewritten. Tested with planted wrong figures. | none beyond 5.2 |
-| 5.4 | Evaluation set: 30-50 questions with the expected facts, scored automatically; error analysis of every failure; the pass rate published with the failures. Written before the agent is tuned, like the frozen tries files. | **[Zayyan decides]** the number of questions and who writes them |
-| 5.5 | GPU sharing: the investigator runs only when no training runs (GPU guard), or on CPU. | **[Zayyan decides]** GPU or CPU for the LLM |
+Every day ends with the usual gate: tests first with planted bugs, pytest with and without torch, prepush_check.py, a notebook with a number check, the explainer update plus check_explainer_browser.py, docs and logs, check_protected.py and check_public_ids.py, small commits, a bundle in C:\mulewatch-bundles, and a plain recap.
 
-## Phase 6: ship (estimate: days 30-34)
+| Day | What gets built | Tests first | Notebook / explainer | What could go wrong |
+|---|---|---|---|---|
+| 19 (DONE) | Licence read; real ids and rows out of public files; credit lines | check_public_ids (5 planted bugs) | notebook 02 re-run; explainer footer | (done: 19 ids found, not 16, plus 5 raw rows) |
+| 20 | Saved scores of all 3 models for Sep 3-8 (gitignored, checksums); validation read logged | Saved scores reproduce compare_validation.csv; Sep 9 refused | nb 21; explainer section | A mismatch with Day 18 numbers: stop and find out why |
+| 21 | FastAPI: `/score`, `/alerts?day&k`, `/explain` | No label field in any response; day lock; GNN rank = saved rank; wrong window planted | nb 22 | Evidence returns raw transfer rows: those stay local only |
+| 22 | Docker with CPU-only PyTorch; CI smoke test | Container start-and-score test | section | CPU scoring time not yet measured; if slow, serve saved scores |
+| 23 | MLflow import of the run logs; register the 3 models by sha256; tree v2 exported for the browser | Exported scores equal LightGBM scores on validation | nb 23 | Small score differences: tolerance set before checking |
+| 24 | Drift check written in-house (PSI and KS), training against validation | Planted shifted feature flagged; identical data gives 0 | nb 24; section | Little drift between neighbouring weeks: report honestly |
+| 25 | Phase 4 gate; **push request** | Full gate | TASKS, CLAUDE log | CI red: fix before asking |
+| 26 | Ollama plus the model download; GPU memory and determinism measured; GPU guard joined | Guard refuses while training; same answer twice at temperature 0 | nb 25 | Fit next to the desktop's ~1.1 GB unknown: fall back to a smaller model or CPU (ask first) |
+| 27 | Tool layer, pure Python, no LLM | G3, G4, G5 | section | A label leaking through a feature-like field |
+| 28 | Guardrail module (G1, G2, G6, G7, G8) on canned answers | All planted answers caught | section | Number matching too strict or too loose: rules set before testing |
+| 29 | LangGraph agent wiring; the 40 questions frozen and committed | 3 smoke questions end to end | nb 26 | Tool calling unreliable with a 7B model: fall back to a fixed plan |
+| 30-31 | Evaluation: 3 prompt rounds on the tuning half, one held-out run | Scorer tested with planted right and wrong answers | nb 27; section | Low pass rate: published with failures, no extra rounds |
+| 32 | Phase 5 gate, error analysis; **push request** | | | |
+| 33-34 | Static demo: validation-day alerts with unlinkable labels, in-browser tree v2 scorer, subgraph pictures | No real id or raw row in demo files | | The browser scorer library's licence to read first |
+| 35 | GitHub Pages: **push** plus Pages switched on | | | |
+| 36 | Final README, model cards, data card, licence check of every dependency, final resume facts | README numbers equal the results files | | |
+| 37 | Video, post, resume bullets (Zayyan's words; Claude only checks the facts) | | | |
 
-Exit test: a stranger can understand and run it in 10 minutes.
+## Approvals still needed (each waits for Zayyan's explicit yes)
 
-| Step | What | Needs |
-|---|---|---|
-| 6.1 | GitHub Pages demo: precomputed alerts, subgraph pictures, the in-browser tree scorer (ONNX Runtime Web). The explainer page (docs/explainer/) is local today and not linked from the README; whether it becomes part of the demo is open. | **[Zayyan decides]**; publishing needs **[approval: push]** |
-| 6.2 | *(Read on 2026-12-21, see docs/data_card.md: demo files show results only, labels instead of real ids, no raw rows.)* **CDLA-Sharing-1.0 review** of anything derived from the data that is shown or shipped (precomputed alerts, pictures, demo files). Not read tonight, as instructed: an open item for you. | **[Zayyan]** reads it or asks |
-| 6.3 | Licence check of every dependency actually shipped (CLAUDE.md lists the ones read so far and the ones still unverified). | none |
-| 6.4 | README with measured results and limits, model cards (v1, v2), data card. Numbers only from docs/results and the test results after Day 18. | **[after Day 18]** |
-| 6.5 | Three-minute demo video, LinkedIn post, resume bullets (docs/resume_facts.md is the source). | **[Zayyan decides]** |
-
-## Order and dependencies
-
-Day 18 opening, then 4.1 (which model to serve), then 4.2-4.4, with 4.5-4.7 alongside. Phase 5 needs only the DuckDB tables and the frozen models, so it can start before Phase 4 ends if you want. Phase 6 needs Day 18 and the CDLA review.
+| Group | What | Facts (sources) | Due |
+|---|---|---|---|
+| A. Python packages | fastapi, uvicorn, httpx; mlflow; onnxmltools plus onnxruntime; langgraph; ollama Python client | Each licence read from the package files before install, then reported | Days 21-29 |
+| B. Programs | Ollama | MIT (github.com/ollama/ollama LICENSE, read 2026-12-21) | Day 26 |
+| | Docker Desktop, or Docker in WSL2 (Zayyan chooses) | Docker Desktop's terms not checked yet | Day 22 |
+| C. Downloads | Local LLM, recommended `qwen2.5:7b` | 4.7 GB; Apache 2.0 per the model page's readme; "tools" capability (ollama.com/library/qwen2.5, read 2026-12-21) | Day 26 |
+| | Alternatives | `mistral:7b` 4.4 GB, Apache per its readme; `llama3.1:8b` 4.9 GB, licence not named on its page | |
+| | CPU-only PyTorch for Docker; `python:3.12-slim` base image | Sizes not checked | Day 22 |
+| D. Pushes | End of Phase 4, end of Phase 5, Pages publish (plus switching Pages on) | Fast-forward only, after prepush_check.py | Days 25, 32, 35 |
+| E. Paid services | None planned | | |
