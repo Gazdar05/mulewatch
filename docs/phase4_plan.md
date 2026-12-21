@@ -42,7 +42,7 @@ The LLM never sees the database, only tool outputs: the scores and ranks, tree v
   - **Update 2026-12-22:** Ollama v0.40.25 was already installed by Zayyan with the official installer (tray app, starts at login). It listens on 127.0.0.1:11434 only and held qwen2.5:3b and qwen2.5:7b, so the zip was not used.
   - `granite4:3b` was pulled into it (licence text read: Apache 2.0).
   - While Ollama runs, the GPU guard refuses GNN work by design. Quit it from the tray before GNN work or the full gate.
-  - Day 26 sets `OLLAMA_NO_CLOUD` and checks the bind address.
+  - Day 26 sets `OLLAMA_NO_CLOUD` and checks the bind address. **Update 2026-12-22:** the bind address is checked (127.0.0.1 only). `OLLAMA_NO_CLOUD` cannot be set from project code for Zayyan's tray app, and Zayyan chose to leave it as it is: **open item** (docs/investigator.md, D30-8).
 - **Packages.** `ollama` client 0.6.5 (MIT, 17 kB). `langgraph` 1.3.5 (MIT) with about 22 new dependencies (about 11 MB). The exact list comes from `pip install --dry-run --report`, shown before installing, as the `investigator` extra with exact pins. CI installs that extra (pure Python), never Ollama or a model.
 
 ## Guardrails, each tested with planted bugs
@@ -79,12 +79,21 @@ Every day ends with the usual gate: tests first with planted bugs, pytest with a
 | 27 (DONE 2026-12-22) | Tool layer, pure Python, no LLM | G3, G4, G5 | section | A label leaking through a feature-like field |
 | 28 (DONE 2026-12-22, plus G9) | Guardrail module (G1, G2, G6, G7, G8) on canned answers | All planted answers caught | section | Number matching too strict or too loose: rules set before testing |
 | 29 (DONE 2026-12-22) | LangGraph agent wiring; the 40 questions frozen and committed | 3 smoke questions end to end | nb 26 | Tool calling unreliable with a 7B model: fall back to a fixed plan |
-| 30-31 | Evaluation: 3 prompt rounds on the tuning half, one held-out run | Scorer tested with planted right and wrong answers | nb 27; section | Low pass rate: published with failures, no extra rounds |
+| 30-31 (tuning DONE 2026-12-22: round 1 18 of 20, round 2 20 of 20, round 3 not used; F3 and F4 pass; held-out run WAITS for Zayyan) | Evaluation: 3 prompt rounds on the tuning half, one held-out run | Scorer tested with planted right and wrong answers | nb 27; section | Low pass rate: published with failures, no extra rounds |
 | 32 | Phase 5 gate, error analysis; **push request** | | | |
-| 33-34 | Static demo: validation-day alerts with unlinkable labels, in-browser tree v2 scorer, subgraph pictures | No real id or raw row in demo files | | The browser scorer library's licence to read first |
+| 33-34 | Static demo: validation-day alerts with unlinkable labels, **saved scores shown, no model running in the browser** (decided 2026-12-22, see below), subgraph pictures | No real id or raw row in demo files; demo scores equal the saved score store | | Nothing new to check for scoring; ONNX Runtime Web not needed |
 | 35 | GitHub Pages: **push** plus Pages switched on | | | |
 | 36 | Final README, model cards, data card, licence check of every dependency, final resume facts | README numbers equal the results files | | |
 | 37 | Video, post, resume bullets (Zayyan's words; Claude only checks the facts) | | | |
+
+## Decision: the Phase 6 demo shows saved scores (Zayyan, 2026-12-22)
+
+Zayyan chose the recommended route after the Day 23 ONNX check failed its committed rule (32 of 1,194,134
+account-days over 1e-4, from float32 inputs crossing tree split points; docs/mlflow_onnx.md). The demo
+shows the saved scores of the score store (Sep 3-8 only, Sep 3-6 marked in-sample) as static files and
+runs **no model in the browser**: no ONNX file, no ONNX Runtime Web, no float32 path. This is how the
+service already serves scores, so there is nothing new to check except that the demo's numbers equal the
+saved store. The ONNX file stays unused and unregistered; tree v2 and its scores are unchanged.
 
 ## Approvals still needed (each waits for Zayyan's explicit yes)
 

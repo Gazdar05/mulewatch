@@ -88,6 +88,9 @@ nothing new to check); (b) a float64 path in the browser, with a new rule commit
 comparison; (c) accept float32 differences under a new rule written before any new comparison. Any of
 them is Zayyan's call.
 
+**Decided by Zayyan, 2026-12-22: option (a).** The demo shows saved scores and runs no model in the
+browser (docs/phase4_plan.md, "Decision: the Phase 6 demo shows saved scores").
+
 ## Tests and planted bugs
 
 tests/test_tracking.py (14 tests) and tests/test_onnx_export.py (6 tests). Thirteen bugs were planted, one
@@ -117,6 +120,8 @@ unchanged.
 
 ## CI
 
-CI does not install the `tracking` extra; the MLflow and ONNX tests skip there and run in every local
-gate. Reason: a CI rehearsal on Python 3.11 with mlflow would need a new download, which this block may
-not make without Zayyan. Adding it later is one line in .github/workflows/ci.yml, after a rehearsal.
+Until 2026-12-22, CI did not install the `tracking` extra, so the MLflow and ONNX tests skipped there and
+ran only in the local gate. Since Zayyan's approval of 2026-12-22, the test job installs the `tracking`
+and `investigator` extras inside GitHub's runner (pip only), with the torch check kept and a step that
+fails if an extra is missing (docs/investigator.md, D30-7). MLflow turns its telemetry off by itself in
+CI as well, and the project sets the off switch before import anyway.
