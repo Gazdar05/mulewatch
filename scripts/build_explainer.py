@@ -354,6 +354,15 @@ def _facts() -> dict:
     for col in ("difference", "low", "high"):
         f[f"test.gnn_v2.{col}"] = from_csv(cp, col, a="GNN", b="tree v2", view="all")
     f["stress.random.share"] = from_csv(cs, "share_flagged_at_frozen_cutoff", model="rule: random")
+
+    # Day 20: the score store (Sep 3-8; Sep 3-6 in-sample)
+    sm = DOCS / "score_store_manifest.json"
+    store = json.loads(sm.read_text(encoding="utf-8"))
+    f["store.rows"] = from_json(sm, "rows")
+    for key, days in (("in_sample_rows", "in_sample_days"), ("validation_rows", "validation_days")):
+        f[f"store.{key}"] = {"v": int(sum(n for d, n in store["rows_per_day"].items() if d in store[days])),
+                             "src": f"{_rel(sm)}: rows_per_day summed over {days}"}
+    f["store.checksums_match"] = from_json(sm, "validation_checksums_match_frozen")
     return f
 
 

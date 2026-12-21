@@ -111,6 +111,12 @@ def test_key_values_match_their_sources(data):
     for col in ("difference", "low", "high"):
         assert f[f"test.gnn_v2.{col}"]["v"] == pytest.approx(pa.loc[("GNN", "tree v2", "all"), col])
     assert f["stress.random.share"]["v"] == pytest.approx(st.loc["rule: random", "share_flagged_at_frozen_cutoff"])
+    # Day 20: the score store
+    store = json.loads((ROOT / "docs" / "score_store_manifest.json").read_text())
+    assert f["store.rows"]["v"] == store["rows"]
+    assert f["store.in_sample_rows"]["v"] == sum(n for d, n in store["rows_per_day"].items() if d in store["in_sample_days"])
+    assert f["store.validation_rows"]["v"] == sum(n for d, n in store["rows_per_day"].items() if d in store["validation_days"])
+    assert f["store.checksums_match"]["v"] is store["validation_checksums_match_frozen"] is True
     assert f["log.validation_reads"]["v"] >= 8
 
 

@@ -1119,7 +1119,7 @@ window.MW_DATA = {
    "src": "docs/model_plan_v2.json: validation_try_budget.tree_v2"
   },
   "log.validation_reads": {
-   "v": 30,
+   "v": 31,
    "src": "docs/validation_use_log.md: numbered table rows"
   },
   "log.test_unlocks": {
@@ -1241,6 +1241,22 @@ window.MW_DATA = {
   "stress.random.share": {
    "v": 1.0,
    "src": "docs/results/compare_stress.csv: row model='rule: random', column share_flagged_at_frozen_cutoff"
+  },
+  "store.rows": {
+   "v": 1194134,
+   "src": "docs/score_store_manifest.json: rows"
+  },
+  "store.in_sample_rows": {
+   "v": 743890,
+   "src": "docs/score_store_manifest.json: rows_per_day summed over in_sample_days"
+  },
+  "store.validation_rows": {
+   "v": 450244,
+   "src": "docs/score_store_manifest.json: rows_per_day summed over validation_days"
+  },
+  "store.checksums_match": {
+   "v": true,
+   "src": "docs/score_store_manifest.json: validation_checksums_match_frozen"
   }
  },
  "tables": {
