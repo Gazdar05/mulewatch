@@ -1,0 +1,40 @@
+{
+ "rule": "docs/onnx_check_rule.json",
+ "model": "tree v2",
+ "tree_sha256": "958b05d09cc6c2f830042dd1ec63a22b784e019966e18c2656c7539866bfe0a8",
+ "onnx_file": "models/tree_v2.onnx (gitignored)",
+ "onnx_sha256": "3a84b87ecb4b139dffcdcb75b8834b77a9830dc5c03cac88b13f7aea94c773c7",
+ "opset": 15,
+ "versions": {
+  "onnx": "1.24.0",
+  "onnxmltools": "1.17.0",
+  "onnxruntime": "1.32.0"
+ },
+ "rows_per_day": {
+  "2022-09-03": 147077,
+  "2022-09-04": 147157,
+  "2022-09-05": 225040,
+  "2022-09-06": 224616,
+  "2022-09-07": 225074,
+  "2022-09-08": 225170
+ },
+ "rows": 1194134,
+ "max_abs_diff_found": 0.06397832935624428,
+ "rows_over_1e-6": 34,
+ "rows_over_tolerance": 32,
+ "empty_mismatch": 0,
+ "tolerance": 0.0001,
+ "verdict": "FAIL",
+ "top100_overlap_per_day_reported_not_gated": {
+  "2022-09-03": 100,
+  "2022-09-04": 100,
+  "2022-09-05": 100,
+  "2022-09-06": 100,
+  "2022-09-07": 100,
+  "2022-09-08": 100
+ },
+ "git_commit": "dd2fe1dfec917b79ac3fe33ac78855026e4f287b",
+ "code_at_run": "run from the working tree at dd2fe1d, before src/mulewatch/onnx_export.py and scripts/export_onnx.py were committed (9822219, d8e22d9). One change since the run: compare() now counts a row that is empty in both as equal. No saved row is empty in either (empty_mismatch 0 and a finite largest difference), so the verdict and every count are unchanged",
+ "registered": "no: the verdict is FAIL, so mulewatch-tree-v2-onnx is not registered and the file is not used",
+ "diagnosis": "docs/onnx_diagnosis.json (scripts/diagnose_onnx.py); written up in docs/mlflow_onnx.md"
+}

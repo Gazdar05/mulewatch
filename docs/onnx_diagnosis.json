@@ -1,0 +1,32 @@
+{
+ "question": "are the rows over the tolerance caused by the converter or by rounding inputs to float32?",
+ "rows": 1194134,
+ "rows_over_tolerance": 32,
+ "max_abs_onnx_vs_lightgbm_on_float32_inputs_all_rows": 3.78500267184112e-07,
+ "over_rows_lightgbm_float32_vs_float64_min": 0.00018185821162234207,
+ "over_rows_lightgbm_float32_vs_float64_max": 0.06397841594690334,
+ "over_rows_per_day": {
+  "2022-09-03": 5,
+  "2022-09-04": 4,
+  "2022-09-05": 6,
+  "2022-09-06": 6,
+  "2022-09-07": 6,
+  "2022-09-08": 5
+ },
+ "columns_changed_by_float32_on_over_rows": {
+  "usd_in": 26,
+  "max_usd_in": 25,
+  "prev_usd_in": 25,
+  "usd_out": 10,
+  "max_usd_out": 10,
+  "prev_usd_out": 8,
+  "best_match_3d": 6,
+  "max_usd_ach": 6,
+  "max_match": 4,
+  "total_match": 4,
+  "best_match_today": 4,
+  "new_partner_share": 2,
+  "ach_share": 2
+ },
+ "conclusion": "the converter reproduces LightGBM on the same float32 inputs; every row over the tolerance is LightGBM itself changing its answer when its inputs are rounded to float32 (mostly the dollar columns crossing a split threshold)"
+}
