@@ -1119,7 +1119,7 @@ window.MW_DATA = {
    "src": "docs/model_plan_v2.json: validation_try_budget.tree_v2"
   },
   "log.validation_reads": {
-   "v": 32,
+   "v": 33,
    "src": "docs/validation_use_log.md: numbered table rows"
   },
   "log.test_unlocks": {
@@ -1305,6 +1305,54 @@ window.MW_DATA = {
   "box.rehearsal_passed": {
    "v": 556,
    "src": "docs/docker.md: CI rehearsal tests passed"
+  },
+  "ml.runs": {
+   "v": 290,
+   "src": "docs/mlflow_manifest.json: runs_total"
+  },
+  "ml.logs": {
+   "v": 9,
+   "src": "computed: number of run_logs, from docs/mlflow_manifest.json"
+  },
+  "ml.models": {
+   "v": 3,
+   "src": "computed: number of registry entries, from docs/mlflow_manifest.json"
+  },
+  "ml.all_pass": {
+   "v": true,
+   "src": "docs/mlflow_manifest.json: all_checks_pass"
+  },
+  "onnx.tolerance": {
+   "v": 0.0001,
+   "src": "docs/onnx_check_rule.json: max_abs_diff"
+  },
+  "onnx.rows": {
+   "v": 1194134,
+   "src": "docs/onnx_check.json: rows"
+  },
+  "onnx.over": {
+   "v": 32,
+   "src": "docs/onnx_check.json: rows_over_tolerance"
+  },
+  "onnx.max_diff": {
+   "v": 0.06397832935624428,
+   "src": "docs/onnx_check.json: max_abs_diff_found"
+  },
+  "onnx.verdict": {
+   "v": "FAIL",
+   "src": "docs/onnx_check.json: verdict"
+  },
+  "onnx.top100_min": {
+   "v": 100,
+   "src": "computed: smallest top-100 overlap over the 6 days, from docs/onnx_check.json"
+  },
+  "onnx.converter_gap": {
+   "v": 3.78500267184112e-07,
+   "src": "docs/onnx_diagnosis.json: max_abs_onnx_vs_lightgbm_on_float32_inputs_all_rows"
+  },
+  "onnx.usd_in_rows": {
+   "v": 26,
+   "src": "docs/onnx_diagnosis.json: columns_changed_by_float32_on_over_rows.usd_in"
   }
  },
  "tables": {

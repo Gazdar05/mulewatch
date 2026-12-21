@@ -385,6 +385,22 @@ def _facts() -> dict:
             ("runner_ram", r"4 CPUs, (\d+) GB RAM", "GitHub runner memory"),
             ("rehearsal_passed", r"with only those packages: ([\d,]+) passed", "CI rehearsal tests passed")):
         f[f"box.{key}"] = from_text(dd, pattern, what)
+
+    # Day 23: MLflow copy, registry and the ONNX check (docs/mlflow_manifest.json, docs/onnx_*.json)
+    mm, oc, od, orule = DOCS / "mlflow_manifest.json", DOCS / "onnx_check.json", DOCS / "onnx_diagnosis.json", DOCS / "onnx_check_rule.json"
+    f["ml.runs"] = from_json(mm, "runs_total")
+    f["ml.logs"] = computed(len(json.loads(mm.read_text(encoding="utf-8"))["run_logs"]), "number of run_logs", f["ml.runs"])
+    f["ml.models"] = computed(len(json.loads(mm.read_text(encoding="utf-8"))["registry"]), "number of registry entries", f["ml.runs"])
+    f["ml.all_pass"] = from_json(mm, "all_checks_pass")
+    f["onnx.tolerance"] = from_json(orule, "max_abs_diff")
+    f["onnx.rows"] = from_json(oc, "rows")
+    f["onnx.over"] = from_json(oc, "rows_over_tolerance")
+    f["onnx.max_diff"] = from_json(oc, "max_abs_diff_found")
+    f["onnx.verdict"] = from_json(oc, "verdict")
+    f["onnx.top100_min"] = computed(min(json.loads(oc.read_text(encoding="utf-8"))["top100_overlap_per_day_reported_not_gated"].values()),
+                                    "smallest top-100 overlap over the 6 days", f["onnx.rows"])
+    f["onnx.converter_gap"] = from_json(od, "max_abs_onnx_vs_lightgbm_on_float32_inputs_all_rows")
+    f["onnx.usd_in_rows"] = from_json(od, "columns_changed_by_float32_on_over_rows.usd_in")
     return f
 
 

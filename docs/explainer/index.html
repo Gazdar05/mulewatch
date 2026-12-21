@@ -785,8 +785,30 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 26 -->
-<section id="s15" data-short="26 Road">
-<h2>26. Will it fit, and what is left</h2>
+<section id="s14m" data-short="26 Diary">
+<h2>26. A diary of every run, and the tree in another format</h2>
+<h3>The idea</h3>
+<p><b>MLflow</b> is a diary for machine-learning runs: each try with its settings and scores, in a table you can search and chart. Our diary was already written, as CSV files reviewed line by line. MLflow now holds an exact copy, and a <b>registry</b>: the list of frozen models, each tied to its fingerprint. The CSV files stay the official record.</p>
+<p><b>ONNX</b> is a common file format for models that a web page can run. Tree v2 was converted to it, and the check was written down <b>before</b> looking: every account-day's score must agree within <b data-f="onnx.tolerance" data-fmt="dec4"></b>.</p>
+<div class="result">
+<p>The diary holds <b data-f="ml.logs" data-fmt="int"></b> files as <b data-f="ml.runs" data-fmt="int"></b> runs, and every cell reads back exactly as written. The registry lists <b data-f="ml.models" data-fmt="int"></b> models; each fingerprint is recomputed from the model file at every check. MLflow's usage reports to its makers are switched off before it is even loaded, and a test proves it.</p>
+<p>The ONNX check: of <b data-f="onnx.rows" data-fmt="int"></b> account-days, <b data-f="onnx.over" data-fmt="int"></b> broke the rule, the largest by <b data-f="onnx.max_diff" data-fmt="dec3"></b>. Verdict: <b data-f="onnx.verdict"></b>. Each day's top 100 still matched (at least <b data-f="onnx.top100_min" data-fmt="int"></b> of 100 every day). The cause was measured: given the same rounded inputs, ONNX and LightGBM agree within <b data-f="onnx.converter_gap" data-fmt="dec7"></b>, so the conversion is right. ONNX rounds its inputs to about 7 digits, and on those rows a dollar amount moved to the other side of a split in a tree (<code>usd_in</code> on <b data-f="onnx.usd_in_rows" data-fmt="int"></b> of them).</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Set aside:</b> the rule said in advance that a failed check means the ONNX file is not used for the web demo, and the rule is not loosened afterwards. Tree v2 and its scores are unchanged.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14mm" data-answer="c"><p class="qtext">The check failed on a few rows. Why not just raise the allowed difference?</p>
+<div class="opt" data-opt="a">A bigger number would make the scores slower</div>
+<div class="opt" data-opt="b">ONNX does not allow bigger differences</div>
+<div class="opt" data-opt="c">The rule was fixed before looking; moving it after seeing the result would make the check mean nothing</div>
+<p class="why">A rule chosen after seeing the answer can always be made to pass. Writing it first, and keeping it, is what makes a pass or a fail worth something.</p></div>
+<div class="q" data-id="s14mq"><p class="qtext">How do we know the converter was not at fault?</p><div class="model">LightGBM was given the same rounded inputs as ONNX, and the two then agreed almost exactly. The differences came from rounding the inputs, not from the conversion.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ 27 -->
+<section id="s15" data-short="27 Road">
+<h2>27. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">
