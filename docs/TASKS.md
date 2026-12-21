@@ -3,7 +3,7 @@ Decided by Zayyan on 2026-12-16. All day counts and ranges are planning estimate
 
 Design rule from day 1: the label rule (day 3) and the split (day 4) are saved as files of row IDs / account IDs that BOTH the tree model and the GNN load, so the Phase 3 comparison uses the same split, labels and test window.
 
-**Open item (2026-12-21): read CDLA-Sharing-1.0; then decide on the 16 account IDs in notebook 02 and docs/data_dictionary.md, and on the explainer.**
+**Open item (2026-12-21): read CDLA-Sharing-1.0; then decide on the 16 account IDs in notebook 02 and docs/data_dictionary.md, and on the explainer.** DONE 2026-12-21 (Day 19, Zayyan approved the recommendation): licence read (docs/data_card.md); the exact check found 19 real account ids, not 16, plus 5 raw rows, all in notebook 02 (2 ids also in the data dictionary); replaced by labels and column types; scripts/check_public_ids.py guards every tracked file; the explainer stays public (results only) with a credit line.
 
 ## Phase 0: Setup
 Exit test: row counts match the paper's table (done, except the paper's inconsistent 3.6K); GPU visible to PyTorch (moved to day 11, when PyTorch is installed).

@@ -46,7 +46,7 @@ i7-13650HX, 16 GB RAM, RTX 5060 8 GB. Dev on native Windows (decided Day 11; WSL
 
 ## Open item (from the brief)
 
-- Open item (2026-12-21): read CDLA-Sharing-1.0; then decide on the 16 account IDs in notebook 02 and docs/data_dictionary.md, and on the explainer.
+- Open item (2026-12-21): read CDLA-Sharing-1.0; then decide on the 16 account IDs in notebook 02 and docs/data_dictionary.md, and on the explainer. DONE 2026-12-21 (Day 19, Zayyan approved the recommendation): licence read (docs/data_card.md); the exact check found 19 real account ids, not 16, plus 5 raw rows, all in notebook 02 (2 ids also in the data dictionary); replaced by labels and column types; scripts/check_public_ids.py guards every tracked file; the explainer stays public (results only) with a credit line.
 Whether a full-batch or sampled GNN trains within 8 GB VRAM on about 5M edges was UNVERIFIED and was measured on Day 11 (docs/gnn_memory.md, random graphs of the real size): H=64, 2 layers, mixed precision, messages both ways, full batch on the Sep 1-6 graph peaks at 4.8 GB, sampled at 0.7 GB, so it fits; fp32 both ways at H=64 peaks at 8.2 GB and does not really fit; 3-layer sampling with 25 neighbours explodes. Peaks above about 6.5 GB are not real fits (the GPU has 8.15 GB and the desktop uses about 1.1 GB; Windows spills to system memory). Re-measured on the real graph on Day 12: the largest 3-day window (Sep 3, 2.08M transfers, with hubs), width 64, 2 layers, both ways peaks at 3,089 MiB in mixed precision and 5,400 MiB in fp32; sampling stays under 1 GB. If it does not fit, report the numbers and ask Zayyan what to do. Never silently drop the GNN.
 
 ## Phases (full plan; day ranges are planning estimates, not measurements)
