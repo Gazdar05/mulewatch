@@ -1,0 +1,11 @@
+{
+ "written": "2026-12-22, Day 23, committed BEFORE any comparison of the real tree v2 with its ONNX export",
+ "model": "tree v2, models/tree_v2.txt (sha256 in docs/tree_v2_manifest.json), unchanged",
+ "compare": "probability of the positive class: LightGBM Booster.predict (float64) against ONNX Runtime 1.32.0 CPU on the ONNX export (inputs cast to float32, as the browser will)",
+ "rows": "every saved account-day of Sep 3-8: the saved train features (Sep 3-6) and validation features (Sep 7-8); no other day exists in the saved files",
+ "max_abs_diff": 0.0001,
+ "pass_if": "every row has |p_onnx - p_lightgbm| <= max_abs_diff, and no row is empty (NaN) in one and not in the other",
+ "why_this_tolerance": "ONNX Runtime sums the 448 trees in float32 and LightGBM in float64; float32 has about 7 significant digits, so honest rounding stays far below 1e-4 on a probability, while a wrong conversion (a split on the wrong column, a flipped missing-value branch) moves probabilities by far more",
+ "reported_not_gated": ["the largest difference", "how many rows exceed 1e-6", "per day: how many of LightGBM's top 100 are also in the ONNX top 100"],
+ "if_fail": "report the rows and the cause; the ONNX file is not used for the browser demo; the tree and its scores never change; this rule is not edited after the comparison"
+}
