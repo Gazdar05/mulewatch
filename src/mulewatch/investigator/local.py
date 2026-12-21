@@ -2,7 +2,7 @@
 
 start_problems() is called before the investigator starts: every tracing switch must be off (LangSmith
 and LangChain tracing would send runs to a cloud service) and the model's URL must be exactly the local
-Ollama. The investigator never calls the Ollama client's web_search or web_fetch (a test reads the
+Ollama. The investigator never calls the Ollama client's web tools (a test reads the
 source). Tests also fail any socket connection beyond 127.0.0.1 while a whole question runs.
 """
 
