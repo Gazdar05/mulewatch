@@ -58,4 +58,4 @@ Example wording: "On a public synthetic benchmark (IBM AMLworld HI-Small), a gra
 - Leakage controls: temporal split saved with checksums; the test days are locked in code and every opening is logged (docs/test_unlock_log.md: one test and one stress opening, on Day 18); every validation read is logged (30 so far, docs/validation_use_log.md); tests with deliberately planted bugs for each module (for example 22 of 22 caught for the comparison code). "Found no sign of leakage" in these checks, which is not proof that there is none.
 - Shuffled-label checks: tree v2 0.0034-0.0036 with scrambled labels (docs/tree_v2_definition.md). The frozen GNN's first shuffled run scored 0.0077 against a 0.0073 line; a diagnosis found the line inside the noise of the check (docs/gnn_ablations.md). Report both, not only the pass.
 - GPU: the frozen GNN trains in 294 MiB peak (sampled) or 5,019 MiB peak (full graph) on an 8 GB laptop card (docs/gnn_profile.md).
-- Tests: see the last gate in docs/TASKS.md (the full suite runs with and without PyTorch).
+- Tests: 511 passed in the full run with PyTorch, and 464 passed (47 skipped) without it, on 2026-12-21 after the opening.
