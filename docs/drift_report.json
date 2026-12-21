@@ -1,0 +1,171 @@
+{
+ "rule": "docs/drift_rule.json",
+ "self_checks": {
+  "reference_against_itself_all_zero": true,
+  "planted_column": "out_count",
+  "planted_psi": 9.108878920033732,
+  "planted_ks_d": 0.9999193429136028,
+  "planted_flagged": true
+ },
+ "rows": {
+  "train Sep 3-6": 743890,
+  "validation Sep 7-8": 450244
+ },
+ "views": {
+  "train Sep 3-6 vs validation Sep 7-8": {
+   "columns": 40,
+   "psi_labels": {
+    "small": 34,
+    "large": 3,
+    "moderate": 3
+   },
+   "ks_notable": 6,
+   "largest_psi": {
+    "column": "new_partners",
+    "psi": 0.3375633766740527
+   },
+   "largest_ks_d": {
+    "column": "new_partner_share",
+    "ks_d": 0.2241995856086174
+   },
+   "moderate_or_large": [
+    "prev_in_count",
+    "prev_partners",
+    "prev_ach_count",
+    "new_partners",
+    "new_partner_share",
+    "match_gap_minutes"
+   ],
+   "ks_notable_columns": [
+    "prev_in_count",
+    "prev_usd_in",
+    "new_partners",
+    "new_partner_share",
+    "match_gap_minutes",
+    "in_partners_3d"
+   ]
+  },
+  "train Sep 3-6 vs Sep 7": {
+   "columns": 40,
+   "psi_labels": {
+    "small": 34,
+    "large": 3,
+    "moderate": 3
+   },
+   "ks_notable": 6,
+   "largest_psi": {
+    "column": "new_partners",
+    "psi": 0.3375819710788238
+   },
+   "largest_ks_d": {
+    "column": "new_partner_share",
+    "ks_d": 0.2241974658510243
+   },
+   "moderate_or_large": [
+    "prev_in_count",
+    "prev_partners",
+    "prev_ach_count",
+    "new_partners",
+    "new_partner_share",
+    "match_gap_minutes"
+   ],
+   "ks_notable_columns": [
+    "prev_in_count",
+    "prev_usd_in",
+    "new_partners",
+    "new_partner_share",
+    "match_gap_minutes",
+    "in_partners_3d"
+   ]
+  },
+  "train Sep 3-6 vs Sep 8": {
+   "columns": 40,
+   "psi_labels": {
+    "small": 34,
+    "large": 3,
+    "moderate": 3
+   },
+   "ks_notable": 6,
+   "largest_psi": {
+    "column": "new_partners",
+    "psi": 0.3375450394983901
+   },
+   "largest_ks_d": {
+    "column": "new_partner_share",
+    "ks_d": 0.22420345841036282
+   },
+   "moderate_or_large": [
+    "prev_in_count",
+    "prev_partners",
+    "prev_ach_count",
+    "new_partners",
+    "new_partner_share",
+    "match_gap_minutes"
+   ],
+   "ks_notable_columns": [
+    "prev_in_count",
+    "prev_usd_in",
+    "new_partners",
+    "new_partner_share",
+    "match_gap_minutes",
+    "in_partners_3d"
+   ]
+  },
+  "weekdays Sep 5-6 vs Sep 7-8": {
+   "columns": 40,
+   "psi_labels": {
+    "small": 33,
+    "large": 4,
+    "moderate": 3
+   },
+   "ks_notable": 8,
+   "largest_psi": {
+    "column": "new_partners",
+    "psi": 0.6299652469681536
+   },
+   "largest_ks_d": {
+    "column": "prev_in_count",
+    "ks_d": 0.31117524055619766
+   },
+   "moderate_or_large": [
+    "prev_out_count",
+    "prev_in_count",
+    "prev_partners",
+    "prev_ach_count",
+    "prev_usd_in",
+    "new_partners",
+    "new_partner_share"
+   ],
+   "ks_notable_columns": [
+    "prev_out_count",
+    "prev_in_count",
+    "prev_partners",
+    "prev_ach_count",
+    "prev_usd_out",
+    "prev_usd_in",
+    "new_partners",
+    "new_partner_share"
+   ]
+  },
+  "model scores, Sep 3-6 (IN-SAMPLE) vs Sep 7-8, reported only": {
+   "columns": 2,
+   "psi_labels": {
+    "small": 2
+   },
+   "ks_notable": 0,
+   "largest_psi": {
+    "column": "score_gnn",
+    "psi": 0.058266237644991795
+   },
+   "largest_ks_d": {
+    "column": "score_gnn",
+    "ks_d": 0.0935445719164838
+   },
+   "moderate_or_large": [],
+   "ks_notable_columns": []
+  }
+ },
+ "table": "docs/results/drift.csv",
+ "git_commit": "5fcdce67f038cf9eb916ee2b428988881f407062",
+ "uncommitted_code": false
+}
