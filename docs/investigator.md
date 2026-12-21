@@ -139,3 +139,45 @@ removed, dates and number words unchecked, the id check skipped or fed by every 
 banned phrase or the in-sample warning removed, each out-of-scope check removed, instruction-like text
 allowed, tool strings turned into facts, and each G9 check removed. The first run caught 17. The missed
 one, ids taken from every number, needed a test where a big place is not an id. Rerun: 18 of 18.
+
+## Day 29: the steps wired with LangGraph (src/mulewatch/investigator/graph.py)
+
+Written 2026-12-22.
+
+**D29-1. The 40 questions were frozen first** (docs/investigator_questions.json, sha256 in
+docs/investigator_questions.sha256, commit 6060360), before any prompt text existed. 20 are for tuning
+(T01-T20) and 20 are held out (H01-H20). Both halves have the same mix: 4 scope or day refusals, 1
+budget refusal, 3 lists, 4 scores or places, 4 strongest reasons and 4 window totals. No expected value
+is typed in. The scorer computes each one from the same tools at scoring time, by field. That keeps
+account ids out of the file and lets the scorer catch a true number in the wrong role (D28-2). If the
+tools refuse, for example on a shared place, the expected answer is that refusal. As a check of the file
+only, the code-only G7 pre-check was run on all 40: it matched every scope and day refusal and let the
+others through. No model was involved, and nothing was changed after it.
+
+**D29-2. Fixed steps:** guard (G7, code), route (the model fills a form: tool, day, GNN place, K),
+validate (pydantic, strict, no extra keys; the day is checked again by code), tool (code), write (the
+model), check (code), then answer. A failed check gets one rewrite listing the problems. A second
+failure is blocked, and code shows "No checked answer" with the tool facts as a table. The form offers
+only `alerts`, `score`, `explain` and `none`. A bad form gets a fixed refusal; so does `none`.
+
+**D29-3. The model:** granite4:3b at `http://127.0.0.1:11434`, temperature 0, seed 0, context 4,096.
+LangGraph is imported only after every tracing switch is set to false. G9 and G10 run before the start.
+The prompts (src/mulewatch/investigator/prompts.py, v1) were written after the freeze.
+
+**D29-4. A bug found by the smoke run, fixed in code.** The smoke questions are 3, none of them
+evaluation questions. Asked for tree v2's place of the account at GNN place 2 on Sep 7, the model
+answered 29. That is place 1's number: to name place 2, the model had been shown the whole top-2 list,
+and the model copied place 1's number. The checker passed it, because 29 was a true fact in what it was
+given. This is the limit recorded in D28-2, seen live. The fix is in code, not in the prompt: for a
+question about one account, the model and the checker now see only that account's row. A test and a
+planted bug guard it. Rerun: 58, the right place.
+
+**D29-5. Public files never hold an account id** (redact.py). Every id the tools returned, and any other
+run of 5 or more digits, is replaced. A small id also hides the same small number elsewhere in the
+text; over-redaction is the safe side.
+
+Tests: tests/test_investigator_graph.py, 27 tests with a scripted fake model (no Ollama). Sixteen bugs
+were planted, one at a time. The first run caught 14 of 15. The missed one, the graph's own day check
+removed, was hidden because the tool layer refused the day anyway; a test now shows the graph refuses
+before any tool is called. Rerun: 16 of 16, including the one-account fix. CI does not install the
+`investigator` extra yet, so these tests skip there (adding it needs a rehearsal download).
