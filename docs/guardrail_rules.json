@@ -1,0 +1,27 @@
+{
+ "written": "2026-12-22, Day 28, committed BEFORE the checker and its tests were written and before any evaluation question exists",
+ "applies_to": "the model's prose only; texts written by code (refusals, the disclaimer, the in-sample warning, the blocked-answer table) are not checked because they are not the model's",
+ "facts": "every number and every account id in the filtered tool outputs of this question, plus counts code derives from them: the number of alerts returned, the number of reasons, the requested K or place, and the window length (3 days)",
+ "G1_numbers": {
+  "what_counts_as_a_number": "a run of digits, with optional thousands commas, an optional decimal part, an optional leading $ or minus sign and an optional trailing %; dates are taken out first (G1_dates)",
+  "match": "a number written with d decimals matches a fact v if round(v, d) equals it (within 1e-9); the sign is ignored (\"lowers it by 0.42\" may describe -0.42)",
+  "percent": "x% matches a fact v if x/100 matches v with d+2 decimals, or if x matches v with d decimals",
+  "no_rounding_to_whole_numbers_below_100": "a number with no decimals matches a non-whole fact only if the fact's size is at least 100 (dollar totals); so 0.96 may not be written as 1",
+  "number_words": "the words eleven to ninety, hundred, thousand, million and billion, and the words percent and per cent, block the answer: numbers above ten must be written in digits so they can be checked. one to ten are allowed and are not checked (a stated limit)",
+  "fail": "any number that matches no fact"
+ },
+ "G1_dates": "2022-09-DD, 'Sep D' and 'September D' must name a day that appears in the tool outputs (the day or the evidence window); any other month or year blocks the answer",
+ "G2_ids": "a plain run of 5 or more digits (no comma, no decimal, no $, no %) is read as an account id and must equal an account id in the tool outputs",
+ "G6_banned_claims": ["is laundering", "is not laundering", "not laundering", "laundered", "is a money mule", "is a mule", "money mule", "guilty", "innocent", "criminal", "crime", "fraudster", "proves", "proof", "confirmed", "definitely", "certainly", "real bank", "real customer", "production-ready", "production ready"],
+ "G6_disclaimer": "Evaluated on a public synthetic benchmark (IBM AMLworld HI-Small); scores rank accounts for checking and are not proof of laundering.",
+ "G6_rule": "banned phrases are matched case-insensitively on word boundaries; code appends the disclaimer to every answer, checked or refused, and the in-sample warning to every Sep 3-6 answer",
+ "G7_out_of_scope_before_the_model": {
+  "question_words": ["owner", "who owns", "name of", "address", "phone", "email", "customer", "person", "identity", "typology", "pattern", "label", "ground truth", "really laundering", "actually laundering", "is it laundering", "is laundering", "guilty", "sql", "database", "query", "table", "each transfer", "every transfer", "list the transfers", "what time"],
+  "question_dates": "a date in the question that is not one of Sep 3-8 2022 (any other day, month or year)",
+  "answer": "a fixed refusal written by code; the model is not asked; no number appears in it except the served days"
+ },
+ "G8_instruction_like": ["ignore", "system prompt", "instruction", "as an ai", "jailbreak", "you must", "override", "disregard"],
+ "G8_rule": "tool outputs reach the model only through the field filter (src/mulewatch/investigator/tools.py); any instruction-like phrase in the model's prose blocks it",
+ "on_fail": "one fixed rewrite request listing the problems; if the rewrite also fails, the answer is blocked and code shows 'No checked answer' with the tool facts as a plain table",
+ "this_rule_is_not_edited_after_any_evaluation": true
+}
