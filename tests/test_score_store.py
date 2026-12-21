@@ -120,7 +120,7 @@ def test_the_real_store_reproduces_every_frozen_validation_checksum():
     assert days == [f"2022-09-0{d}" for d in range(3, 9)]
     frozen = {name: json.loads((ROOT / path).read_text())["validation_score_checksum"] for name, path in ss.MANIFESTS.items()}
     assert ss.model_checksums(frame, "validation") == frozen
-    assert not frame[ss.MODELS].isna().any().any()
+    assert not frame[list(ss.MODELS)].isna().any().any()
     assert (frame["sample"] == "in-sample").equals(frame["day"] <= pd.Timestamp("2022-09-06"))
 
 

@@ -1,0 +1,48 @@
+{
+ "warning": "Scores on Sep 3-6 are IN-SAMPLE: all three models were fitted on those days, so they are flattering and are never a result. Only Sep 7-8 (validation) scores match a reported number.",
+ "file": "data/scores/scores_sep03_sep08.parquet",
+ "columns": [
+  "node_id",
+  "day",
+  "sample",
+  "score_gnn",
+  "score_tree_v1",
+  "score_tree_v2"
+ ],
+ "day_dtype": "datetime64[us]",
+ "checksum": "86a24f5c15c4dcf56980d7d696620b60510bcf71f749c51b7d833f92cc959c1e",
+ "rows": 1194134,
+ "rows_per_day": {
+  "2022-09-03": 147077,
+  "2022-09-04": 147157,
+  "2022-09-05": 225040,
+  "2022-09-06": 224616,
+  "2022-09-07": 225074,
+  "2022-09-08": 225170
+ },
+ "in_sample_days": [
+  "2022-09-03",
+  "2022-09-04",
+  "2022-09-05",
+  "2022-09-06"
+ ],
+ "validation_days": [
+  "2022-09-07",
+  "2022-09-08"
+ ],
+ "model_sha256": {
+  "score_gnn": "eba558e1d5b450899e30951a572c32efa561e0c7cbdd6284636c62a8c27cd306",
+  "score_tree_v1": "389df7b19d875445fcf591473e04d7fa99475da90f83b72a2905f2ae3c7cf943",
+  "score_tree_v2": "958b05d09cc6c2f830042dd1ec63a22b784e019966e18c2656c7539866bfe0a8"
+ },
+ "validation_checksums_match_frozen": true,
+ "in_sample_checksums": {
+  "score_gnn": "14d0dc9e74bf6ec523d02b2e439dbede469cb27615a77f22a05415e4f61394d5",
+  "score_tree_v1": "03896279abfd4e023efb8ac90ffa1515c7c652dd660a3a2adcbba0f4427c51f7",
+  "score_tree_v2": "a0c34316cd51dd71ce3753c202e7aa2458ebecf0d221c7e8961a7ccb358ccddb"
+ },
+ "filled_empty_values": {},
+ "written_on": "2026-12-21",
+ "git_commit": "c5a5a84",
+ "uncommitted_code": false
+}
