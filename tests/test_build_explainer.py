@@ -96,8 +96,21 @@ def test_key_values_match_their_sources(data):
     assert f["features.count"]["v"] == len(json.loads((ROOT / "docs" / "feature_manifest.json").read_text())["features"])
     # the bar for models, as written in metrics_definition.md
     assert f["bar.all"]["v"] == 0.0270 and f["bar.no_hubs"]["v"] == 0.0255
-    # the logs: test still locked
-    assert f["log.test_unlocks"]["v"] == 0
+    # the logs: the test days opened once (Day 18), stress once
+    assert f["log.test_unlocks"]["v"] == 1
+    assert f["log.stress_unlocks"]["v"] == 1
+    t = pd.read_csv(RES / "compare_test.csv").set_index(["model", "view"])
+    st = pd.read_csv(RES / "compare_stress.csv").set_index("model")
+    for key, model in (("gnn", "GNN"), ("v1", "tree v1"), ("v2", "tree v2")):
+        for col in ("pr_auc", "pr_auc_low", "pr_auc_high", "f1", "precision_100"):
+            assert f[f"test.{key}.{col}"]["v"] == pytest.approx(t.loc[(model, "all"), col])
+        assert f[f"test.{key}.pr_auc.sep9"]["v"] == pytest.approx(t.loc[(model, "2022-09-09"), "pr_auc"])
+        assert f[f"test.{key}.pr_auc.sep10"]["v"] == pytest.approx(t.loc[(model, "2022-09-10"), "pr_auc"])
+        assert f[f"stress.{key}.share"]["v"] == pytest.approx(st.loc[model, "share_flagged_at_frozen_cutoff"])
+    pa = pd.read_csv(RES / "compare_test_paired.csv").set_index(["a", "b", "view"])
+    for col in ("difference", "low", "high"):
+        assert f[f"test.gnn_v2.{col}"]["v"] == pytest.approx(pa.loc[("GNN", "tree v2", "all"), col])
+    assert f["stress.random.share"]["v"] == pytest.approx(st.loc["rule: random", "share_flagged_at_frozen_cutoff"])
     assert f["log.validation_reads"]["v"] >= 8
 
 

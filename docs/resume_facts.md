@@ -1,6 +1,6 @@
 # Resume facts: measured numbers only
 
-Every number here comes from a measured result in this repo; the source is given next to it. **Validation only so far: the test days (Sep 9-10) have not been opened**, so there is no test number yet. When the test is opened, its numbers are added here as they come out, next to these, not instead of them.
+Every number here comes from a measured result in this repo; the source is given next to it. The test days (Sep 9-10) and stress days (Sep 11-18) were opened **once**, on 2026-12-21, for all three frozen models together. **The test numbers are the ones to quote**; validation numbers are kept next to them for comparison.
 
 Always say "evaluated on a public synthetic benchmark (IBM AMLworld HI-Small)". Never "accuracy", never "production-ready", never "detects money laundering in real banks".
 
@@ -17,6 +17,24 @@ Always say "evaluated on a public synthetic benchmark (IBM AMLworld HI-Small)". 
 - 5,078,345 synthetic transfers, 5,177 of them laundering (1 in 981), re-counted after download.
 - Temporal split: learn on Sep 1-6, tune on Sep 7-8, test on Sep 9-10, plus Sep 11-18 as a separate stress part (docs/split_definition.md).
 
+## Test results, Sep 9-10: the numbers to quote (docs/results/compare_test.csv, docs/results/compare_test_paired.csv)
+
+494,707 account-days, 1,499 positive (0.30%). Seen once, after every model, setting and cut-off was frozen.
+
+| Model | PR-AUC (95% range) | Without the 15 hubs | Accounts never positive in training | F1 at the frozen cut-off | Precision at 100 alerts a day |
+|---|---|---|---|---|---|
+| Graph neural network | **0.4027** (0.3795-0.4263) | 0.4082 | 0.3867 | 0.380 | 0.985 |
+| Tree v2 | 0.3677 (0.3443-0.3901) | 0.3729 | 0.3516 | **0.417** | 0.930 |
+| Tree v1 | 0.2827 (0.2627-0.3056) | 0.2867 | 0.2688 | 0.327 | 0.855 |
+| Best simple rule (counterparties today) | 0.0260 (0.0173-0.0374) | | | | |
+
+- Guessing scores 0.0030. Best possible recall at 100 alerts a day is 13.3%; the GNN reaches 13.1%.
+- Paired difference (same 200 re-draws): GNN minus tree v2 = +0.0350 (0.0209 to 0.0509); GNN minus tree v1 = +0.1200 (0.1021 to 0.1384); tree v2 minus tree v1 = +0.0850 (0.0716 to 0.0994). By the wording rule Zayyan approved before the opening, the GNN is clearly higher than both trees on PR-AUC.
+- Say it honestly: the GNN's lead over the better tree shrank from +0.081 on validation to +0.035 on test, and on F1 at a fixed cut-off tree v2 is higher. Sep 9 is much harder than Sep 10 for all three (GNN 0.3376 against 0.5484).
+- Stress days (922 positives): share flagged at the frozen cut-off GNN 0.824, tree v2 0.730, tree v1 0.701. A random rule reaches 1.000, so this share does not rank models. Do not quote it as a performance number.
+
+Example wording: "On a public synthetic benchmark (IBM AMLworld HI-Small), a graph neural network reached a test PR-AUC of 0.40 (95% range 0.38-0.43) against 0.37 for a tuned gradient-boosted tree, with the test window opened once after all models were frozen."
+
 ## Validation results, Sep 7-8 (docs/results/compare_validation.csv, docs/results/compare_validation_paired.csv)
 
 | Model | PR-AUC (95% range) | Without the 15 hub accounts | Accounts never positive in training | Minority-class F1 at the frozen cut-off | Precision at 100 alerts a day |
@@ -29,15 +47,15 @@ Always say "evaluated on a public synthetic benchmark (IBM AMLworld HI-Small)". 
 - At 100 alerts a day the best possible recall is 12.3% (200 alerts over 2 days against 1,629 positives). The GNN and tree v2 reach it; tree v1 reaches 11.0%.
 - Paired difference in PR-AUC over the same 200 re-draws: GNN minus tree v2 = +0.0814 (0.0644 to 0.1034); GNN minus tree v1 = +0.1429 (0.1238 to 0.1642); tree v2 minus tree v1 = +0.0615 (0.0470 to 0.0745). Wording such as "clearly higher" waits for Zayyan's approval of the wording rule (docs/day18_checklist.md).
 
-## Limits measured on the same days (docs/model_card_v2.md)
+## Limits (docs/model_card_v2.md)
 
-- All three models find 0 of 651 positives whose laundering has no named shape ("unlisted") at 100 alerts a day.
-- All three find almost none of the laundering paid by cheque, credit card, cash or Bitcoin: 0 of 208 (GNN) and 1 of 208 (tree v2) even at 1,000 alerts a day. What they catch is mostly ACH laundering in the named shapes.
+- All three models find 0 of 651 (validation) and 0 of 648 (test) positives whose laundering has no named shape ("unlisted") at 100 alerts a day.
+- All three find almost none of the laundering paid by cheque, credit card, cash or Bitcoin: on validation 0 of 208 (GNN) and 1 of 208 (tree v2), on test at most 2 of 169, even at 1,000 alerts a day. What they catch is mostly ACH laundering in the named shapes.
 - The data come from a simulator: the payment-type habits and the hub accounts belong to it, not to real banks.
 
 ## Engineering facts (measured)
 
-- Leakage controls: temporal split saved with checksums; the test days are locked in code and every opening is logged (docs/test_unlock_log.md, 0 entries); every validation read is logged (30 so far, docs/validation_use_log.md); tests with deliberately planted bugs for each module (for example 22 of 22 caught for the comparison code). "Found no sign of leakage" in these checks, which is not proof that there is none.
+- Leakage controls: temporal split saved with checksums; the test days are locked in code and every opening is logged (docs/test_unlock_log.md: one test and one stress opening, on Day 18); every validation read is logged (30 so far, docs/validation_use_log.md); tests with deliberately planted bugs for each module (for example 22 of 22 caught for the comparison code). "Found no sign of leakage" in these checks, which is not proof that there is none.
 - Shuffled-label checks: tree v2 0.0034-0.0036 with scrambled labels (docs/tree_v2_definition.md). The frozen GNN's first shuffled run scored 0.0077 against a 0.0073 line; a diagnosis found the line inside the noise of the check (docs/gnn_ablations.md). Report both, not only the pass.
 - GPU: the frozen GNN trains in 294 MiB peak (sampled) or 5,019 MiB peak (full graph) on an 8 GB laptop card (docs/gnn_profile.md).
-- Tests: 507 passed in the last full run with PyTorch (2026-12-21).
+- Tests: see the last gate in docs/TASKS.md (the full suite runs with and without PyTorch).

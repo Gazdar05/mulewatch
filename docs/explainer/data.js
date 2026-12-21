@@ -1123,8 +1123,124 @@ window.MW_DATA = {
    "src": "docs/validation_use_log.md: numbered table rows"
   },
   "log.test_unlocks": {
-   "v": 0,
-   "src": "docs/test_unlock_log.md: one '- ' line per unlock"
+   "v": 1,
+   "src": "docs/test_unlock_log.md: '- ' lines whose part is test"
+  },
+  "log.stress_unlocks": {
+   "v": 1,
+   "src": "docs/test_unlock_log.md: '- ' lines whose part is stress"
+  },
+  "test.gnn.pr_auc": {
+   "v": 0.402705,
+   "src": "docs/results/compare_test.csv: row model='GNN', view='all', column pr_auc"
+  },
+  "test.gnn.pr_auc_low": {
+   "v": 0.379519,
+   "src": "docs/results/compare_test.csv: row model='GNN', view='all', column pr_auc_low"
+  },
+  "test.gnn.pr_auc_high": {
+   "v": 0.426252,
+   "src": "docs/results/compare_test.csv: row model='GNN', view='all', column pr_auc_high"
+  },
+  "test.gnn.f1": {
+   "v": 0.379916,
+   "src": "docs/results/compare_test.csv: row model='GNN', view='all', column f1"
+  },
+  "test.gnn.precision_100": {
+   "v": 0.985,
+   "src": "docs/results/compare_test.csv: row model='GNN', view='all', column precision_100"
+  },
+  "test.gnn.pr_auc.sep9": {
+   "v": 0.337628,
+   "src": "docs/results/compare_test.csv: row model='GNN', view='2022-09-09', column pr_auc"
+  },
+  "test.gnn.pr_auc.sep10": {
+   "v": 0.548394,
+   "src": "docs/results/compare_test.csv: row model='GNN', view='2022-09-10', column pr_auc"
+  },
+  "stress.gnn.share": {
+   "v": 0.824295,
+   "src": "docs/results/compare_stress.csv: row model='GNN', column share_flagged_at_frozen_cutoff"
+  },
+  "test.v1.pr_auc": {
+   "v": 0.28273,
+   "src": "docs/results/compare_test.csv: row model='tree v1', view='all', column pr_auc"
+  },
+  "test.v1.pr_auc_low": {
+   "v": 0.262653,
+   "src": "docs/results/compare_test.csv: row model='tree v1', view='all', column pr_auc_low"
+  },
+  "test.v1.pr_auc_high": {
+   "v": 0.305554,
+   "src": "docs/results/compare_test.csv: row model='tree v1', view='all', column pr_auc_high"
+  },
+  "test.v1.f1": {
+   "v": 0.326607,
+   "src": "docs/results/compare_test.csv: row model='tree v1', view='all', column f1"
+  },
+  "test.v1.precision_100": {
+   "v": 0.855,
+   "src": "docs/results/compare_test.csv: row model='tree v1', view='all', column precision_100"
+  },
+  "test.v1.pr_auc.sep9": {
+   "v": 0.180904,
+   "src": "docs/results/compare_test.csv: row model='tree v1', view='2022-09-09', column pr_auc"
+  },
+  "test.v1.pr_auc.sep10": {
+   "v": 0.461312,
+   "src": "docs/results/compare_test.csv: row model='tree v1', view='2022-09-10', column pr_auc"
+  },
+  "stress.v1.share": {
+   "v": 0.700651,
+   "src": "docs/results/compare_stress.csv: row model='tree v1', column share_flagged_at_frozen_cutoff"
+  },
+  "test.v2.pr_auc": {
+   "v": 0.367724,
+   "src": "docs/results/compare_test.csv: row model='tree v2', view='all', column pr_auc"
+  },
+  "test.v2.pr_auc_low": {
+   "v": 0.344256,
+   "src": "docs/results/compare_test.csv: row model='tree v2', view='all', column pr_auc_low"
+  },
+  "test.v2.pr_auc_high": {
+   "v": 0.390114,
+   "src": "docs/results/compare_test.csv: row model='tree v2', view='all', column pr_auc_high"
+  },
+  "test.v2.f1": {
+   "v": 0.417201,
+   "src": "docs/results/compare_test.csv: row model='tree v2', view='all', column f1"
+  },
+  "test.v2.precision_100": {
+   "v": 0.93,
+   "src": "docs/results/compare_test.csv: row model='tree v2', view='all', column precision_100"
+  },
+  "test.v2.pr_auc.sep9": {
+   "v": 0.272644,
+   "src": "docs/results/compare_test.csv: row model='tree v2', view='2022-09-09', column pr_auc"
+  },
+  "test.v2.pr_auc.sep10": {
+   "v": 0.496073,
+   "src": "docs/results/compare_test.csv: row model='tree v2', view='2022-09-10', column pr_auc"
+  },
+  "stress.v2.share": {
+   "v": 0.729935,
+   "src": "docs/results/compare_stress.csv: row model='tree v2', column share_flagged_at_frozen_cutoff"
+  },
+  "test.gnn_v2.difference": {
+   "v": 0.0349815,
+   "src": "docs/results/compare_test_paired.csv: row a='GNN', b='tree v2', view='all', column difference"
+  },
+  "test.gnn_v2.low": {
+   "v": 0.020914,
+   "src": "docs/results/compare_test_paired.csv: row a='GNN', b='tree v2', view='all', column low"
+  },
+  "test.gnn_v2.high": {
+   "v": 0.0509268,
+   "src": "docs/results/compare_test_paired.csv: row a='GNN', b='tree v2', view='all', column high"
+  },
+  "stress.random.share": {
+   "v": 1.0,
+   "src": "docs/results/compare_stress.csv: row model='rule: random', column share_flagged_at_frozen_cutoff"
   }
  },
  "tables": {
@@ -11647,7 +11763,7 @@ window.MW_DATA = {
   {
    "id": "Day 18",
    "title": "Day 18",
-   "text": "Fair comparison against the baseline on the SAME test window, SAME labels and SAME metrics (PR-AUC, minority F1, precision/recall at alert budget K, per-pattern). Test window touched once, for both models together (unlock logged in docs/test_unlock_log.md). Model card v2.",
+   "text": "test (Sep 9-10) and stress (Sep 11-18) opened once for the GNN, tree v1 and tree v2 together, after Zayyan's approval (two lines in docs/test_unlock_log.md). Test PR-AUC: GNN 0.4027 (0.3795-0.4263), tree v2 0.3677 (0.3443-0.3901), tree v1 0.2827 (0.2627-0.3056); same order as validation, all lower. GNN minus tree v2 +0.0350 (0.0209 to 0.0509): clearly higher by the approved wording rule, but the lead shrank from +0.0814 on validation. On F1 at the frozen cut-off tree v2 is higher (0.417 against 0.380): the GNN's scores shifted between days. Blind spots unchanged (0 of 648 unlisted at 100 a day; at most 2 of 169 non-ACH at 1,000). Stress share flagged: GNN 0.824, tree v2 0.730, tree v1 0.701 (random rule 1.000, so this share cannot rank models). No stop line crossed; nothing changed after the opening. Model card v2, notebook 20, explainer section 22. Original text: Fair comparison against the baseline on the SAME test window, SAME labels and SAME metrics (PR-AUC, minority F1, precision/recall at alert budget K, per-pattern). Test window touched once, for both models together (unlock logged in docs/test_unlock_log.md). Model card v2.",
    "src": "docs/TASKS.md line 38"
   },
   {

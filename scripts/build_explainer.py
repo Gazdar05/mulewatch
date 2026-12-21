@@ -339,8 +339,21 @@ def _facts() -> dict:
     f["log.validation_reads"] = {"v": len(re.findall(r"^\| \d+ \|", vlog, flags=re.M)),
                                  "src": "docs/validation_use_log.md: numbered table rows"}
     ulog = (DOCS / "test_unlock_log.md").read_text(encoding="utf-8")
-    f["log.test_unlocks"] = {"v": len(re.findall(r"^- ", ulog, flags=re.M)),
-                             "src": "docs/test_unlock_log.md: one '- ' line per unlock"}
+    for part in ("test", "stress"):
+        f[f"log.{part}_unlocks"] = {"v": len(re.findall(rf"^- [^|]*\| {part} \|", ulog, flags=re.M)),
+                                    "src": f"docs/test_unlock_log.md: '- ' lines whose part is {part}"}
+
+    # Day 18: the one opening of the test and stress days
+    ct, cs, cp = RES / "compare_test.csv", RES / "compare_stress.csv", RES / "compare_test_paired.csv"
+    for key, model in (("gnn", "GNN"), ("v1", "tree v1"), ("v2", "tree v2")):
+        for col in ("pr_auc", "pr_auc_low", "pr_auc_high", "f1", "precision_100"):
+            f[f"test.{key}.{col}"] = from_csv(ct, col, model=model, view="all")
+        f[f"test.{key}.pr_auc.sep9"] = from_csv(ct, "pr_auc", model=model, view="2022-09-09")
+        f[f"test.{key}.pr_auc.sep10"] = from_csv(ct, "pr_auc", model=model, view="2022-09-10")
+        f[f"stress.{key}.share"] = from_csv(cs, "share_flagged_at_frozen_cutoff", model=model)
+    for col in ("difference", "low", "high"):
+        f[f"test.gnn_v2.{col}"] = from_csv(cp, col, a="GNN", b="tree v2", view="all")
+    f["stress.random.share"] = from_csv(cs, "share_flagged_at_frozen_cutoff", model="rule: random")
     return f
 
 
