@@ -1,0 +1,22 @@
+{
+ "written": "2026-12-22, Day 26, committed BEFORE the GPU memory and determinism of granite4:3b were measured and before any evaluation question exists",
+ "model": "granite4:3b in the local Ollama (Ollama id 89962fcc7523, model layer sha256:6c02683809a8dc4eb05c78d44bc63bcd707703b078998fa58829c858ab337bb0, Q4_K_M, Apache 2.0)",
+ "settings": "temperature 0, seed 0, context 4096 tokens (num_ctx), keep_alive 5 minutes; the same for every run",
+ "what_this_rule_decides": "only WHEN Claude must stop and ASK Zayyan about a fallback; it never switches model by itself. No fallback model is loaded, pulled or run before Zayyan's explicit yes for that model",
+ "ask_if_any": {
+  "F1_fit": "with granite4:3b loaded, Ollama reports less than 100% of it on the GPU, or nvidia-smi shows more than 6,500 MiB used in total (the project's fit line, docs/gnn_memory.md)",
+  "F2_determinism": "the same request, sent 3 times with the settings above, gives text that is not identical every time",
+  "F3_form": "on the tuning half after the last allowed prompt round, fewer than 80% of the routing forms the model returns validate against the schema",
+  "F4_pass_rate": "on the tuning half after the last allowed prompt round (at most 3 rounds), the pass rate is below 50%"
+ },
+ "never_a_reason": [
+  "anything seen on the held-out half: the held-out run is made once, with the model in use, and its result is published as it is",
+  "a guardrail blocking an answer: a blocked answer is the guardrail working; a guardrail bug is fixed in code, with a test, not by a model change"
+ ],
+ "fallback_order_to_propose": [
+  "qwen2.5:7b (already on disk in Zayyan's Ollama, so no download; Apache 2.0 per its Ollama page; 4.7 GB, so F1 is measured again before use)",
+  "qwen3:4b (2.5 GB download; its licence is not stated on its Ollama page and must be read first)"
+ ],
+ "thresholds_source": "F1 is the project's existing fit line; F3 (80%) and F4 (50%) are chosen here before any evaluation, as lines below which a different model is worth asking about; neither is a published standard",
+ "this_rule_is_not_edited_after_any_measurement_or_evaluation": true
+}
