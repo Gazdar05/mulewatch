@@ -49,7 +49,7 @@ Every day ends with the usual gate: tests first with planted bugs, pytest with a
 | Day | What gets built | Tests first | Notebook / explainer | What could go wrong |
 |---|---|---|---|---|
 | 19 (DONE) | Licence read; real ids and rows out of public files; credit lines | check_public_ids (5 planted bugs) | notebook 02 re-run; explainer footer | (done: 19 ids found, not 16, plus 5 raw rows) |
-| 20 | Saved scores of all 3 models for Sep 3-8 (gitignored, checksums); validation read logged | Saved scores reproduce compare_validation.csv; Sep 9 refused | nb 21; explainer section | A mismatch with Day 18 numbers: stop and find out why |
+| 20 (DONE) | Saved scores of all 3 models for Sep 3-8 (gitignored, checksums); validation read logged | Saved scores reproduce compare_validation.csv; Sep 9 refused | nb 21; explainer section | A mismatch with Day 18 numbers: stop and find out why |
 | 21 | FastAPI: `/score`, `/alerts?day&k`, `/explain` | No label field in any response; day lock; GNN rank = saved rank; wrong window planted | nb 22 | Evidence returns raw transfer rows: those stay local only |
 | 22 | Docker with CPU-only PyTorch; CI smoke test | Container start-and-score test | section | CPU scoring time not yet measured; if slow, serve saved scores |
 | 23 | MLflow import of the run logs; register the 3 models by sha256; tree v2 exported for the browser | Exported scores equal LightGBM scores on validation | nb 23 | Small score differences: tolerance set before checking |
