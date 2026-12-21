@@ -48,8 +48,7 @@ Sep 3-6 answers carry `sample: in-sample` and the warning: the models were fitte
 
 ## Not yet
 
-- **Docker:** a Docker image (Day 22).
-- **CI:** the `service` extra in CI (Day 22; until then CI skips `tests/test_service.py`).
+- **Docker and CI:** done on Day 22 (docs/docker.md). The container job runs on the first push after Day 22.
 - **MLflow:** MLflow and ONNX (Day 23).
 - **Drift:** the drift check (Day 24).
 - **Investigator:** the investigator (Phase 5). The investigator will call these routes and nothing else.

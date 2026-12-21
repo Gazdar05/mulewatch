@@ -28,7 +28,8 @@ gnn = [
     "pyg_lib==0.10.0",  # MIT; fast and time-aware neighbour sampling
 ]
 # Phase 4 service (Day 21), approved by Zayyan on 2026-12-21. Installed with --no-deps and exact pins;
-# the full list of 14 packages is in docs/pip_freeze_after_service.txt.
+# the full list of 14 packages is in docs/pip_freeze_after_service.txt. Day 22 found 3 more that were already in
+# .venv (idna, certifi, typing-extensions); the container's complete hashed list is docker/requirements.txt.
 service = [
     "fastapi==0.168.3",  # MIT; brings starlette (BSD-3-Clause), pydantic (MIT), opentelemetry-api (Apache-2.0)
     "uvicorn==0.58.0",  # BSD-3-Clause; runs the API on 127.0.0.1 only
