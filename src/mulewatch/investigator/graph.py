@@ -2,13 +2,15 @@
 
 guard (G7, code) -> route (the model fills a form) -> validate (code) -> tool (code) -> write (the model)
 -> check (code) -> answer; on a failed check one rewrite, then a blocked answer that shows only the tool
-facts. Refusals, the disclaimer and the in-sample warning are written by code. The model sees only the
+facts. Refusals, the disclaimer, the in-sample warning and (from tuning round 2) the alerts list are
+written by code. The model sees only the
 question and the filtered tool outputs. Before start: G9 (tracing off, local URL) and G10 (GPU guard).
 """
 
 from __future__ import annotations
 
 import json
+from collections import Counter
 from typing import Literal, Optional, TypedDict
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -96,6 +98,20 @@ def facts_table(outputs: list) -> str:
     return "\n".join(lines)
 
 
+def alerts_text(output: dict) -> str:
+    """The alerts list, copied by code (tuning round 2): every account the tool returned, in place order.
+
+    Round 1 (T08): K=10 returned 11 accounts because two share place 10 (float16 GNN scores tie), and the
+    model listed only 10. Copying a list is exact work, so code does it; shared places are marked.
+    """
+    counts = Counter(a["rank_gnn"] for a in output["alerts"])
+    lines = [f"Accounts by GNN place on {output['day']}:"]
+    for a in output["alerts"]:
+        shared = " (shared place)" if counts[a["rank_gnn"]] > 1 else ""
+        lines.append(f"place {a['rank_gnn']}: account {a['node_id']}{shared}")
+    return "\n".join(lines)
+
+
 class Investigator:
     def __init__(self, tools: tl.Tools, llm, gpu_check=None, switch_off: bool = True):
         if switch_off:
@@ -160,6 +176,8 @@ class Investigator:
         return {"outputs": outputs, "status": "go"}
 
     def write(self, s: State) -> State:
+        if s["form"]["tool"] == "alerts":  # still checked by code like any draft
+            return {"draft": alerts_text(s["outputs"][0]), "rewrites": s.get("rewrites", 0) + (1 if s.get("problems") else 0)}
         problems = s.get("problems") or None
         draft = self.llm.write(s["question"], s["outputs"], problems)
         return {"draft": draft, "rewrites": s.get("rewrites", 0) + (1 if problems else 0)}

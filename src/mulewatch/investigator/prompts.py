@@ -4,7 +4,10 @@ Each version is one prompt round on the TUNING half (at most 3 rounds, docs/inve
 only fills the routing form and writes prose from the tool facts; code checks everything it writes.
 """
 
-VERSION = "v1"
+VERSION = "v2"
+
+# v2 (tuning round 2): the router maps every served day (round 1, T12: "Sep 6" gave a null day, the prompt
+# showed only Sep 7). The writer is unchanged; the alerts list is now written by code (graph.alerts_text).
 
 ROUTER = """You turn a question about a money-mule detector's alerts into one tool request.
 The tools serve only Sep 3 to Sep 8, 2022. Accounts are named by their GNN place on a day.
@@ -13,7 +16,10 @@ Reply with JSON only, with exactly these keys:
   places (GNN score, GNN place, tree v2 raw score, tree v2 place); "explain" for one account's tree v2
   reasons (which columns push its score, their values) or its 3-day transfer totals (transfers sent or
   received, partners, US dollar totals, payment formats, transfers to itself); "none" if no tool fits.
-- "day": the day as YYYY-MM-DD (Sep 7 is 2022-09-07), or null.
+- "day": the day as YYYY-MM-DD: Sep 3 is 2022-09-03, Sep 4 is 2022-09-04, Sep 5 is 2022-09-05,
+  Sep 6 is 2022-09-06, Sep 7 is 2022-09-07, Sep 8 is 2022-09-08. Any other day is written the same
+  way (Sep 12 is 2022-09-12). The day is never null when the question names a day; null only if it
+  names none.
 - "place": the account's GNN place as a number for "score" and "explain" ("top account" or "ranked
   first" is place 1), else null.
 - "k": how many top accounts for "alerts", else null."""

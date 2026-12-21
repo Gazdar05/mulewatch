@@ -74,11 +74,33 @@ def test_an_in_sample_day_carries_the_warning():
     assert out["status"] == "answer" and ss.WARNING in out["text"]
 
 
-def test_a_list_question_uses_the_alerts_tool():
-    llm = FakeLLM(forms=['{"tool": "alerts", "day": "2022-09-07", "place": null, "k": 2}'],
-                  texts=[lambda f: "The top 2 are accounts " + " and ".join(str(a["node_id"]) for a in f[0]["alerts"]) + "."])
+def test_a_list_question_uses_the_alerts_tool_and_code_writes_the_list():
+    llm = FakeLLM(forms=['{"tool": "alerts", "day": "2022-09-07", "place": null, "k": 2}'])
     out = make(llm).ask("Which accounts are in the GNN's top 2 on Sep 7?")
     assert out["status"] == "answer", out["problems"]
+    assert llm.write_calls == []  # round 2: the list is copied by code, not by the model
+    for a in out["tool_outputs"][0]["alerts"]:
+        assert f"place {a['rank_gnn']}: account {a['node_id']}" in out["text"]
+
+
+def test_a_list_names_every_account_on_a_shared_place():
+    # round 1, T08: K=10 returned 11 accounts (two share place 10); the model listed only 10
+    llm = FakeLLM(forms=['{"tool": "alerts", "day": "2022-09-03", "place": null, "k": 1}'])
+    out = make(llm, toy_store(ties=True)).ask("Name the top account on Sep 3.")
+    assert out["status"] == "answer", out["problems"]
+    alerts = out["tool_outputs"][0]["alerts"]
+    assert len(alerts) == 3
+    for a in alerts:
+        assert f"place {a['rank_gnn']}: account {a['node_id']} (shared place)" in out["text"]
+    assert ss.WARNING in out["text"] and out["text"].endswith(ck.DISCLAIMER)
+
+
+def test_the_router_prompt_maps_every_served_day():
+    # round 1, T12: the router left the day empty for "Sep 6"; the prompt showed only Sep 7
+    from mulewatch.investigator import prompts
+    for d in sv.SERVED_DAYS:
+        assert f"Sep {int(d[-2:])} is {d}" in prompts.ROUTER
+    assert "never null when the question names a day" in prompts.ROUTER
 
 
 # ---------- one rewrite, then blocked
