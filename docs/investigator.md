@@ -179,10 +179,10 @@ text; over-redaction is the safe side.
 Tests: tests/test_investigator_graph.py, 27 tests with a scripted fake model (no Ollama). Sixteen bugs
 were planted, one at a time. The first run caught 14 of 15. The missed one, the graph's own day check
 removed, was hidden because the tool layer refused the day anyway; a test now shows the graph refuses
-before any tool is called. Rerun: 16 of 16, including the one-account fix. CI does not install the
-`investigator` extra yet, so these tests skip there (adding it needs a rehearsal download).
+before any tool is called. Rerun: 16 of 16, including the one-account fix. CI did not install the
+`investigator` extra then; since 2026-12-22 (D30-7) it does, and these tests run there.
 
-## Days 30-31: scorer done; tuning round 1 stopped by G10 (hard stop)
+## Days 30-31: scorer, the G10 stop, and the tuning rounds
 
 Written 2026-12-22.
 
@@ -201,3 +201,71 @@ needs 2,600. The cause, read without changing anything: Zayyan's Ollama was hold
 unloaded: it is not this project's to stop. No round ran and none was logged, so 0 of the 3 tuning rounds
 are used. To go on: once nothing else holds the GPU (`ollama ps` empty, or that model's keep-alive over),
 run `python scripts/investigator_eval.py --half tuning --round 1`.
+
+**D30-3. Resumed 2026-12-22 (Zayyan quit Ollama).** G10 first: 6,276 MiB free, pass; nvidia-smi 1,766 MiB
+used. Ollama was not running, so this project started `ollama serve` itself (pid 47344, listening on
+127.0.0.1:11434 only, checked with netstat; OLLAMA_NO_CLOUD left unset as Zayyan asked, D30-8) and stopped
+that same process after the rounds (port 11434 free, GPU back to 1,581 MiB used). The rules and the budget
+were all committed before round 1: the fallback rule (docs/investigator_fallback_rule.json), the guardrail
+rules (docs/guardrail_rules.json), the frozen questions (6060360) and the 3-round cap in code. Every round
+is in docs/results/investigator_tuning_log.csv, with its per-question results (ids redacted) in
+docs/results/investigator_tuning_roundN.csv. Tuning half only; the held-out half was not read.
+
+**D30-4. Round 1** (prompts v1, code 101d9ea): 18 of 20 pass; 16 of 16 routing forms valid; 14 answers,
+6 refusals, 0 blocked, 0 rewrites; 34.7 s. The two failures, published as run (commit f763410):
+- **T08, a list.** "Name the 10 accounts the GNN ranks highest on Sep 8." The alerts tool returned 11
+  accounts, because two share place 10 (GNN scores are float16 values, so ties happen: the Day 21
+  finding). The model listed 10. The scoring rule, committed before the round, says every returned account
+  must be named, so this is a fail, and the rule was not changed. Cause found by counting the tool's rows
+  (a tuning-half read under validation-use row 36): 11 rows, places 1 to 10 with 10 twice.
+- **T12, a fact.** "For the account at GNN place 1 on Sep 6, what is its tree v2 place?" The router
+  filled the form with `day: null`, so code gave the day refusal. The prompt's only date example was
+  Sep 7.
+
+**D30-5. Round 2 changes** (commit 3885576; each a fix for one round-1 cause, tested with planted bugs, 5 of 5
+caught):
+- **Code writes the alerts list** (`graph.alerts_text`): every account the tool returned, in place order,
+  shared places marked "(shared place)". It still passes through the checker like any draft. Reason:
+  copying a list is exact work, which code does exactly; the model added nothing there and every copy is
+  a chance to drop or change an id. Cost, stated plainly: list questions now test only the model's routing
+  (tool, day and K), not its writing.
+- **Router prompt v2** maps all six served days (Sep 3 is 2022-09-03 ... Sep 8 is 2022-09-08), shows how
+  any other day is written, and says the day is never null when the question names a day. The writer
+  prompt is unchanged.
+
+**D30-6. Round 2** (prompts v2, code 3885576): 20 of 20 pass; 16 of 16 forms valid; 15 answers, 5
+refusals, 0 blocked, 0 rewrites; 22.8 s (commit b0c2e95). Both round-1 failures pass, and nothing that
+passed before failed.
+
+- **No round 3. Decision and reason:** no tuning question fails, so a third change would have no evidence
+  to aim at, and 20 of 20 on 20 questions already carries selection optimism. 2 of the 3 rounds are used;
+  the third is left unused. These tuning numbers are not a result: the prompts and code were changed after
+  reading them. The held-out half, never read, is the measure.
+- **Fallback rule after the last round:** F3 forms valid 100% (line 80%), pass; F4 pass rate 100% (line
+  50%), pass. With F1 and F2 passed on Day 26, the rule raises no fallback question. No fallback model
+  was loaded.
+- **Seen in the answers, not caught by the rules (published as limits):**
+  - T14 adds a reading the facts do not state ("indicating a high share of ACH transactions"). The writer
+    prompt forbids extra information, but the checker only checks numbers, ids, banned claims and
+    instruction-like text, so an added phrase without a number passes. The scorer grades the asked value
+    only.
+  - T11 and T15 copy raw scores with 15 digits. That is allowed (exact copies), but hard to read.
+  - Some answers name the account id in the prose. That is allowed (the id comes from the tools, G2); every
+    public file redacts it.
+
+**D30-7. CI** (Zayyan's approval 2026-12-22, commit 34446cd): the test job installs the `tracking` and
+`investigator` extras inside GitHub's runner, as pip installs only, so the MLflow, ONNX and investigator
+tests run in CI. The torch check is kept, and a new step fails if any extra is missing, so these tests
+cannot silently skip. CI has no Ollama and no model: the investigator tests use the scripted fake model.
+Checked before the change: every pinned package has a Python 3.11 Linux wheel (PyPI metadata), the frozen
+files hash the same in a fresh checkout (`.gitattributes` forces LF), and the 184 affected tests pass
+locally with CI's environment markers set.
+
+**D30-8. Open item: OLLAMA_NO_CLOUD.** Left unset, as Zayyan asked. The Ollama the project uses is Zayyan's
+own install. The project cannot set the variable for the tray app (D26), and did not set it on the
+`ollama serve` it started itself. Ollama listened on 127.0.0.1 only and the investigator calls only
+http://127.0.0.1:11434 (G9). Whether Ollama's cloud features stay off is not checked by this project; this
+is open for Zayyan.
+
+**Next: STOP.** The single held-out run needs Zayyan's own approval and its own validation-use row first
+(the scorer refuses without it), like the test unlock. No fallback model without Zayyan's yes.
