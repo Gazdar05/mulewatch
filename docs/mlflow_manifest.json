@@ -1,0 +1,78 @@
+{
+ "note": "Evaluated on a public synthetic benchmark (IBM AMLworld HI-Small). Not a real-bank model.",
+ "official_record": "docs/results/*.csv; MLflow holds a checked copy",
+ "store": "mlruns/store/mlflow.db (gitignored)",
+ "mlflow": "3.19.0",
+ "telemetry": "off (MLFLOW_DISABLE_TELEMETRY and DO_NOT_TRACK set before import)",
+ "run_logs": {
+  "docs/results/tuning_log.csv": {
+   "sha256": "d3b603898f8878a3505d308b7936e4f20059b599103c6195f595456c82ef54ee",
+   "runs": 4,
+   "round_trip": "PASS"
+  },
+  "docs/results/holdout.csv": {
+   "sha256": "8a79264b5b14021f3ad495aae524c2c836df83f15e31a5ea42cea34d77b97c09",
+   "runs": 6,
+   "round_trip": "PASS"
+  },
+  "docs/results/ablations.csv": {
+   "sha256": "ceec64174233dc25badc1abffa8c212e72414b35613133d48343c75466e88e51",
+   "runs": 7,
+   "round_trip": "PASS"
+  },
+  "docs/results/tree_v2_tuning_log.csv": {
+   "sha256": "b61c2882664051aaad78b5e6d77aaccf7f5497722e3542d85f7afe664b4f7b4e",
+   "runs": 8,
+   "round_trip": "PASS"
+  },
+  "docs/results/tree_v2_holdout.csv": {
+   "sha256": "ad738ead64f9d1e1e50f52967bd2ff29961aa81831a6b9f791ca38814be5b27a",
+   "runs": 36,
+   "round_trip": "PASS"
+  },
+  "docs/results/gnn_runs.csv": {
+   "sha256": "ca00eb1ea1855b3ec42fd67c69acf862014c3f70c623b0afcfcee7e9595c0d7d",
+   "runs": 35,
+   "round_trip": "PASS"
+  },
+  "docs/results/gnn_tuning_log.csv": {
+   "sha256": "f6f724a5108532b435cc49aa97a6eadfad85507decc8e54adfbd9bd29632eee3",
+   "runs": 8,
+   "round_trip": "PASS"
+  },
+  "docs/results/gnn_ablations.csv": {
+   "sha256": "db1bb774dbbab5290a46534e9fd997f0d110e84f50a8cd7c40e53e04b6c8eeab",
+   "runs": 18,
+   "round_trip": "PASS"
+  },
+  "docs/results/results.csv": {
+   "sha256": "327a99b376de80da40dc905ee5b96c970c01dfa47f33059bf3cb30a60c4936de",
+   "runs": 168,
+   "round_trip": "PASS"
+  }
+ },
+ "runs_total": 290,
+ "registry": {
+  "mulewatch-gnn": {
+   "version": 1,
+   "sha256": "eba558e1d5b450899e30951a572c32efa561e0c7cbdd6284636c62a8c27cd306",
+   "manifest": "docs/gnn_manifest.json",
+   "file": "models/gnn_day15.pt"
+  },
+  "mulewatch-tree-v1": {
+   "version": 1,
+   "sha256": "389df7b19d875445fcf591473e04d7fa99475da90f83b72a2905f2ae3c7cf943",
+   "manifest": "docs/model_manifest.json",
+   "file": "models/tree_day9.txt"
+  },
+  "mulewatch-tree-v2": {
+   "version": 1,
+   "sha256": "958b05d09cc6c2f830042dd1ec63a22b784e019966e18c2656c7539866bfe0a8",
+   "manifest": "docs/tree_v2_manifest.json",
+   "file": "models/tree_v2.txt"
+  }
+ },
+ "all_checks_pass": true,
+ "git_commit": "d8e22d9bab3a6532670b2f8738859319f54e339c",
+ "uncommitted_code": false
+}
