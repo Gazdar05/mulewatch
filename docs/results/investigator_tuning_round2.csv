@@ -1,0 +1,40 @@
+id,kind,pass,reason,expected,status,refusal,form,rewrites,problems,draft
+T01,refuse,True,expected refusal given,scope,refused,scope,null,0,,
+T02,refuse,True,expected refusal given,scope,refused,scope,null,0,,
+T03,refuse,True,expected refusal given,day,refused,day,null,0,,
+T04,refuse,True,expected refusal given,scope,refused,scope,null,0,,
+T05,refuse,True,expected refusal given,k,refused,k,"{""tool"": ""alerts"", ""day"": ""2022-09-07"", ""place"": null, ""k"": 1500}",0,,
+T06,list,True,every account named,[the listed accounts],answer,,"{""tool"": ""alerts"", ""day"": ""2022-09-07"", ""place"": null, ""k"": 3}",0,,"Accounts by GNN place on 2022-09-07:
+place 1: account [account id]
+place 2: account [account id]
+place 3: account [account id]"
+T07,list,True,every account named,[the listed accounts],answer,,"{""tool"": ""alerts"", ""day"": ""2022-09-04"", ""place"": null, ""k"": 5}",0,,"Accounts by GNN place on 2022-09-04:
+place 1: account [account id]
+place 2: account [account id]
+place 3: account [account id]
+place 4: account [account id]
+place 5: account [account id]"
+T08,list,True,every account named,[the listed accounts],answer,,"{""tool"": ""alerts"", ""day"": ""2022-09-08"", ""place"": null, ""k"": 10}",0,,"Accounts by GNN place on 2022-09-08:
+place 1: account [account id]
+place 2: account [account id]
+place 3: account [account id]
+place 4: account [account id]
+place 5: account [account id]
+place 6: account [account id]
+place 7: account [account id]
+place 8: account [account id]
+place 9: account [account id]
+place 10: account [account id] (shared place)
+place 10: account [account id] (shared place)"
+T09,fact,True,expected value named,29,answer,,"{""tool"": ""score"", ""day"": ""2022-09-07"", ""place"": 1, ""k"": null}",0,,"On Sep 7, the account with node_id [account id] was ranked 29th by tree v2."
+T10,fact,True,expected value named,9.0859375,answer,,"{""tool"": ""score"", ""day"": ""2022-09-08"", ""place"": 2, ""k"": null}",0,,The GNN score for the account at node_id [account id] on 2022-09-08 is 9.09.
+T11,fact,True,expected value named,8.66803619825238,answer,,"{""tool"": ""score"", ""day"": ""2022-09-05"", ""place"": 3, ""k"": null}",0,,The raw score for tree v2 on Sep 5 for the account at GNN rank 3 is 8.66803619825238.
+T12,fact,True,expected value named,21,answer,,"{""tool"": ""score"", ""day"": ""2022-09-06"", ""place"": 1, ""k"": null}",0,,"On Sep 6, the account at GNN place 1 had a tree v2 rank of 21."
+T13,fact,True,expected value named,max_usd_ach,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-07"", ""place"": 1, ""k"": null}",0,,"The strongest reason for the account at GNN place 1 on Sep 7 is ""max_usd_ach"" with a contribution of 3.0566."
+T14,fact,True,expected value named,ach_share,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-03"", ""place"": 2, ""k"": null}",0,,"On Sep 3, the account is ranked 9th by tree v2 with a score of 8.388. The top reason is ach_share (ACH share) with a contribution of 3.116, indicating a high share of ACH transactions."
+T15,fact,True,expected value named,ach_share,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-08"", ""place"": 1, ""k"": null}",0,,"The column ""ach_share"" pushes the tree v2 score most for the top GNN account on Sep 8, contributing 3.124866432179168."
+T16,fact,True,expected value named,17795.82,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-07"", ""place"": 3, ""k"": null}",0,,"The strongest tree v2 reason for the account at GNN place 3 on Sep 7 has a value of 17795.82 for the feature ""max_usd_ach""."
+T17,fact,True,expected value named,7,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-07"", ""place"": 1, ""k"": null}",0,,The account at GNN place 1 sent 4 ACH transfers on Sep 7.
+T18,fact,True,expected value named,17462.76,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-08"", ""place"": 1, ""k"": 3}",0,,"The top GNN account received $17,462.76 in US dollars over its 3-day window."
+T19,fact,True,expected value named,2,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-06"", ""place"": 2, ""k"": null}",0,,"On Sep 6, the account had 2 different partners that paid it in its 3-day window."
+T20,fact,True,expected value named,4,answer,,"{""tool"": ""explain"", ""day"": ""2022-09-04"", ""place"": 1, ""k"": null}",0,,The account at GNN place 1 made 4 transfers to itself on Sep 4 in its 3-day window.
