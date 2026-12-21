@@ -126,8 +126,12 @@ def test_an_answer_without_the_disclaimer_or_warning_fails(tools):
 # ---------- the held-out half stays locked
 
 def test_the_held_out_half_is_refused_without_its_own_log_row(tmp_path):
+    real = (ROOT / "docs" / "validation_use_log.md").read_text(encoding="utf-8")
+    # row 37 (Zayyan's approval, 2026-12-22) now exists in the real log, so the locked case uses the log without it
+    without = "\n".join(l for l in real.splitlines() if "investigator HELD-OUT run" not in l or l.startswith("| 36 "))
     with pytest.raises(ev.HeldOutLocked):
-        ev.check_half("held-out", log_text=(ROOT / "docs" / "validation_use_log.md").read_text(encoding="utf-8"))
+        ev.check_half("held-out", log_text=without)
+    ev.check_half("held-out", log_text=real)  # allowed once its own row exists
     ev.check_half("tuning", log_text=(ROOT / "docs" / "validation_use_log.md").read_text(encoding="utf-8"))
     with pytest.raises(ValueError):
         ev.check_half("both", log_text="")
