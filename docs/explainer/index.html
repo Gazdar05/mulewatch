@@ -899,8 +899,23 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 32 -->
-<section id="s15" data-short="32 Road">
-<h2>32. Will it fit, and what is left</h2>
+<section id="s14s" data-short="32 Tuning">
+<h2>32. Practice rounds on half of the questions</h2>
+<h3>The idea</h3>
+<p>The locked questions come in two halves. The helper may be improved using the <b>tuning half</b> only, in at most three rounds; the <b>held-out half</b> is used once, at the end, and no one looks at it before then. Each round asks every tuning question and grades the answers with code. Every failure is published, then one change is made for each cause found.</p>
+<div class="result">
+<p>Round 1: <b data-f="inv.r1.passed" data-fmt="int"></b> of <b data-f="inv.r1.questions" data-fmt="int"></b> right, and every one of the <b data-f="inv.r1.routed" data-fmt="int"></b> forms the model filled was valid. Two failures. Asked for a top list, the tool returned one more account than the question asked for, because two accounts share the last place; the model left one out. Asked about Sep 6, the model left the day empty, because its instructions showed only Sep 7 as an example. The fixes: code now writes every list (copying is exact work), and the instructions spell out all six days. Round 2: <b data-f="inv.r2.passed" data-fmt="int"></b> of <b data-f="inv.r2.questions" data-fmt="int"></b> right, <b data-f="inv.r2.blocked" data-fmt="int"></b> blocked.</p>
+</div>
+<div class="verdict mixed"><b class="tag">⚠ Not a result yet:</b> the changes were made after reading these answers, so a full score on the tuning half says little. The third round was left unused, because no failure was left to aim at. The held-out half, still unread, is the real test, and it runs only with Zayyan's approval.</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="q" data-id="s14sq"><p class="qtext">Why is a perfect score on the tuning half weak evidence?</p><div class="model">The helper was changed to fix exactly the questions it got wrong there. It may simply have learned those questions. Only questions it was never tuned on show whether the fixes work in general.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ 33 -->
+<section id="s15" data-short="33 Road">
+<h2>33. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">

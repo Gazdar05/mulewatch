@@ -424,6 +424,12 @@ def _facts() -> dict:
         f[f"llm.{key}"] = from_json(om, key)
     f["llm.same_text"] = from_json(om, "identical_text_3_runs")
     f["llm.loopback"] = from_json(om, "bind_loopback_only")
+
+    # Days 30-31: the tuning rounds (docs/results/investigator_tuning_log.csv); tuning half only
+    tl_ = RES / "investigator_tuning_log.csv"
+    for r in (1, 2):
+        for key in ("questions", "passed", "routed", "forms_valid", "blocked"):
+            f[f"inv.r{r}.{key}"] = from_csv(tl_, key, round=r)
     return f
 
 
