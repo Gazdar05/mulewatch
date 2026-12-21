@@ -1,6 +1,6 @@
 # Day 18: before the test days are opened
 
-**Status: prepared, not opened.** Only Zayyan approves the opening. `docs/test_unlock_log.md` has 0 entries.
+**Status: prepared; opening approved by Zayyan on 2026-12-21.** Only Zayyan approves the opening. `docs/test_unlock_log.md` has 0 entries.
 
 The test days (Sep 9-10) and the stress days (Sep 11-18) are opened **once**, for the GNN, tree v1 and tree v2 together. After that nothing may change in answer to what they show.
 
@@ -32,6 +32,8 @@ All models are reported whatever the result, also if the GNN loses.
 "A is clearly higher than B" may be written only if the 95% range of the paired difference in PR-AUC leaves out 0. Otherwise the words are "no clear difference". The main comparison is the GNN against the headline tree, all accounts. The same comparison without hubs is shown next to it.
 
 Status on 2026-12-21: Zayyan's overnight instructions delegated the opening but did not answer this rule. Until Zayyan says yes, the written reports give the numbers and the 95% ranges only, without the words "clearly higher". The `verdict` column that the script writes applies this rule mechanically; it is a computed column, not a claim.
+
+**Approved by Zayyan on 2026-12-21** (in writing, in the session, before the opening): the wording rule as written above, and the stop lines below as written. Zayyan also approved the one opening with the reason "Day 18: one opening for GNN, tree v1 and tree v2, approved by Zayyan on 2026-12-21".
 
 ### When a test number is a finding, not a result (written 2026-12-21, before the opening)
 
