@@ -1,0 +1,33 @@
+{
+ "written": "2026-12-22, Day 24, committed BEFORE any drift number was computed on the saved features",
+ "purpose": "in-house drift check (PSI and KS) of the 40 model inputs, training days against validation days only; the test and stress days stay closed",
+ "columns": "the 40 approved columns, mulewatch.features.FEATURES, in that order",
+ "reference": "saved train features, Sep 3-6 (the learning days; hubs included, as they are scored)",
+ "main_comparison": "saved validation features, Sep 7-8 pooled, against the reference",
+ "reported_views": [
+  "each validation day alone (Sep 7, Sep 8) against the reference",
+  "weekdays only: Sep 5-6 against Sep 7-8, because Sep 3-4 2022 are a Saturday and a Sunday",
+  "the two frozen models' saved scores (GNN, tree v2), Sep 3-6 against Sep 7-8; Sep 3-6 scores are IN-SAMPLE, so this is reported only"
+ ],
+ "psi": {
+  "bins": "up to 10 bins from the reference's non-empty values: cut points are the 10th to 90th percentiles (numpy.quantile, linear), duplicates removed; bins are closed on the right, the first starts at minus infinity and the last ends at plus infinity; empty (NaN) values get their own bin",
+  "fitted_on": "the reference only; the same cut points are applied unchanged to every comparison",
+  "smoothing": "each bin's share is raised to at least 0.0001 before the log, on both sides, without renormalising",
+  "formula": "PSI = sum over bins of (share_compared - share_reference) * ln(share_compared / share_reference)",
+  "labels": {"small": "PSI < 0.10", "moderate": "0.10 <= PSI <= 0.25", "large": "PSI > 0.25"},
+  "labels_source": "the usual rule of thumb from credit-scoring practice; a convention, not a measured result of this project"
+ },
+ "ks": {
+  "statistic": "two-sample Kolmogorov-Smirnov D = the largest gap between the two empirical distribution functions of the non-empty values",
+  "label": "notable if D > 0.10",
+  "why_no_p_value": "with hundreds of thousands of rows on each side almost any difference has a tiny p-value, so the p-value says nothing about size; D is a size",
+  "label_source": "chosen for this project before computing; not a published standard"
+ },
+ "also_reported": "the share of empty values on each side",
+ "self_checks_before_reporting": [
+  "the reference against itself gives PSI 0 and D 0 on every column",
+  "a planted copy of the validation rows with one column shifted by one reference standard deviation is labelled large by PSI and notable by KS"
+ ],
+ "what_follows": "reporting only: no model is retrained, no feature is dropped or changed, no threshold moves, and no closed day is read; small drift is reported as small",
+ "rerun": "python scripts/drift_check.py (re-runnable; no scheduler is set up, because no new days exist to monitor)"
+}
