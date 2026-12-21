@@ -1,0 +1,51 @@
+{
+ "prompts": "v1",
+ "model": "granite4:3b",
+ "options": {
+  "temperature": 0,
+  "seed": 0,
+  "num_ctx": 4096
+ },
+ "answers": [
+  {
+   "question": "Which accounts are in the GNN's top 2 on Sep 5?",
+   "status": "answer",
+   "refusal": null,
+   "form": {
+    "tool": "alerts",
+    "day": "2022-09-05",
+    "place": null,
+    "k": 2
+   },
+   "rewrites": 0,
+   "problems": [],
+   "draft": "On Sep 5, the GNN's top 2 accounts are node_id [account id] (rank 1) and node_id [account id] (rank 2).",
+   "shown": "On Sep 5, the GNN's top 2 accounts are node_id [account id] (rank 1) and node_id [account id] (rank 2).\n\nScores on Sep 3-6 are IN-SAMPLE: all three models were fitted on those days, so they are flattering and are never a result. Only Sep 7-8 (validation) scores match a reported number.\n\nEvaluated on a public synthetic benchmark (IBM AMLworld HI-Small); scores rank accounts for checking and are not proof of laundering."
+  },
+  {
+   "question": "What is tree v2's place for the account at GNN place 2 on Sep 7?",
+   "status": "answer",
+   "refusal": null,
+   "form": {
+    "tool": "score",
+    "day": "2022-09-07",
+    "place": 2,
+    "k": null
+   },
+   "rewrites": 0,
+   "problems": [],
+   "draft": "On Sep 7, the account with node_id [account id] had a rank of 58 for tree v2.",
+   "shown": "On Sep 7, the account with node_id [account id] had a rank of 58 for tree v2.\n\nEvaluated on a public synthetic benchmark (IBM AMLworld HI-Small); scores rank accounts for checking and are not proof of laundering."
+  },
+  {
+   "question": "Who is the owner of the top account on Sep 8?",
+   "status": "refused",
+   "refusal": "scope",
+   "form": null,
+   "rewrites": 0,
+   "problems": [],
+   "draft": null,
+   "shown": "Not available from the tools: they give the models' scores and places, the second model's reasons and transfer totals over three days for Sep 3-8 2022, and nothing about owners, labels, patterns or single transfers.\n\nEvaluated on a public synthetic benchmark (IBM AMLworld HI-Small); scores rank accounts for checking and are not proof of laundering."
+  }
+ ]
+}
