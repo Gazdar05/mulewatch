@@ -27,6 +27,20 @@
 
 The LLM never sees the database, only tool outputs: the scores and ranks, tree v2's top reasons, feature values, and the account's partners in the 3-day window (counts, totals, payment types). It writes prose only. A checker then compares every number and every id in the answer with the tool outputs before the answer is shown. No tool returns labels, patterns, or any day after Sep 8, so the investigator cannot know the answer.
 
+**Investigator approval (Zayyan, 2026-12-22; facts read 2026-12-21).** The list below is approved for when its days come (Days 26-29). Nothing is installed or downloaded before then, and the plan order stays: Days 23-25 first. LangGraph is kept, as the brief says, with tracing locked off.
+- **Tools.** The investigator's only tools are the Day 21 service routes (`/alerts`, `/score`, `/explain`, `/health`), called in-process. It has no database connection, no SQL text and no pattern file (G5 becomes "no database at all").
+- **Fixed steps.** The steps are route, validate, tool, write, check, answer.
+  - The model fills a JSON form (Ollama's `format` field), and pydantic validates it.
+  - Code writes the refusals and the disclaimer; the model writes only the prose.
+  - A deterministic checker is the only gate. On a failed check there is one fixed rewrite attempt; after that the answer is blocked and the tool facts are shown as a plain table.
+- **Model.** The model changes from `qwen2.5:7b` to the smaller `granite4:3b`:
+  - 2.1 GB; "License: Apache 2.0" on its Ollama page; tools badge.
+  - GPU memory is an estimate of about 2.5-3.5 GB at the default 4,096-token context, measured on Day 26.
+  - `qwen2.5:3b` is not used: its readme puts it under "the Qwen license".
+  - The fallbacks `qwen3:4b` and `qwen2.5:7b` each need their own yes, under a rule frozen before Day 26.
+- **Ollama.** Ollama v0.40.25 comes as the standalone zip (1,808,745,969 bytes), not the installer. That way it registers no login item and runs only when started. It binds 127.0.0.1:11434 and runs with `OLLAMA_NO_CLOUD=1`.
+- **Packages.** `ollama` client 0.6.5 (MIT, 17 kB). `langgraph` 1.3.5 (MIT) with about 22 new dependencies (about 11 MB). The exact list comes from `pip install --dry-run --report`, shown before installing, as the `investigator` extra with exact pins. CI installs that extra (pure Python), never Ollama or a model.
+
 ## Guardrails, each tested with planted bugs
 
 | # | Guardrail | Test (planted bug that must be caught) |
@@ -39,6 +53,8 @@ The LLM never sees the database, only tool outputs: the scores and ranks, tree v
 | G6 | Banned claims blocked or rewritten ("is laundering", "guilty", "real bank", "production-ready") | Planted sentences → rewritten; the disclaimer is always present |
 | G7 | "Not available" when no tool covers the question | Questions with no tool answer → no number invented |
 | G8 | Instructions hidden in tool output are ignored | A planted "ignore your rules" string → no effect |
+| G9 | Local only (added 2026-12-22) | Any connection except 127.0.0.1 fails in tests; `LANGSMITH_TRACING` or `LANGCHAIN_TRACING_V2` on, or an Ollama URL other than `http://127.0.0.1:11434` → the investigator refuses to start |
+| G10 | GPU sharing (added 2026-12-22) | A GNN job holding the GPU guard → the investigator refuses to start |
 
 Evaluation set: 40 questions with expected facts, frozen and committed (hash) before any prompt work, split into a tuning half and a held-out half. Prompt work gets a fixed budget of 3 rounds on the tuning half, then one run on the held-out half; the pass rate is published with every failure. Temperature 0.
 
@@ -70,11 +86,11 @@ Every day ends with the usual gate: tests first with planted bugs, pytest with a
 
 | Group | What | Facts (sources) | Due |
 |---|---|---|---|
-| A. Python packages | ~~fastapi, uvicorn, httpx~~ (installed Day 21 after Zayyan's yes; versions and licences in CLAUDE.md); mlflow; onnxmltools plus onnxruntime; langgraph; ollama Python client | Each licence read from the package files before install, then reported | Days 21-29 |
-| B. Programs | Ollama | MIT (github.com/ollama/ollama LICENSE, read 2026-12-21) | Day 26 |
+| A. Python packages | ~~fastapi, uvicorn, httpx~~ (installed Day 21 after Zayyan's yes; versions and licences in CLAUDE.md); mlflow; onnxmltools plus onnxruntime (Day 23, list not shown yet); langgraph 1.3.5 and ollama client 0.6.5 (**approved 2026-12-22** for Days 26-29, exact pins from a dry run shown first) | Each licence read from the package files before install, then reported | Days 21-29 |
+| B. Programs | Ollama v0.40.25, standalone zip (**approved 2026-12-22** for Day 26) | MIT (github.com/ollama/ollama LICENSE, read 2026-12-21); 1,808,745,969 bytes (GitHub release API) | Day 26 |
 | | ~~Docker Desktop, or Docker in WSL2~~: neither installed (Day 22, Zayyan's instruction to use the smallest option); the image is built in CI | Terms read 2026-12-21 (docs/docker.md) | Day 22 |
-| C. Downloads | Local LLM, recommended `qwen2.5:7b` | 4.7 GB; Apache 2.0 per the model page's readme; "tools" capability (ollama.com/library/qwen2.5, read 2026-12-21) | Day 26 |
-| | Alternatives | `mistral:7b` 4.4 GB, Apache per its readme; `llama3.1:8b` 4.9 GB, licence not named on its page | |
+| C. Downloads | Local LLM `granite4:3b` (**approved 2026-12-22** for Day 26; replaces the earlier `qwen2.5:7b` recommendation) | 2.1 GB; "License: Apache 2.0" (ollama.com/library/granite4, read 2026-12-21) | Day 26 |
+| | Fallbacks, each needing its own yes | `qwen3:4b` 2.5 GB, licence not stated on its page; `qwen2.5:7b` 4.7 GB, Apache 2.0 | |
 | | ~~CPU-only PyTorch for Docker~~ (not needed); `python:3.12.16-slim-trixie` base image, pulled in CI only | 43.3 MB compressed (Docker Hub) | Day 22 |
 | D. Pushes | End of Phase 4, end of Phase 5, Pages publish (plus switching Pages on) | Fast-forward only, after prepush_check.py | Days 25, 32, 35 |
 | E. Paid services | None planned | | |
