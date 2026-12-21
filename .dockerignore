@@ -1,0 +1,8 @@
+# Allow-list: the build sees only what the image needs. data/, models/, docs/, notebooks and .venv never enter it.
+*
+!docker/requirements.txt
+!src/
+!scripts/serve.py
+!scripts/make_toy_root.py
+!scripts/container_smoke.py
+**/__pycache__
