@@ -14,7 +14,8 @@ jobs:
       - name: torch must not be installed in CI
         run: python -c "import importlib.util as u, sys; sys.exit('torch is installed' if u.find_spec('torch') else 0)"
       - name: the extras are installed (their tests must run, not skip)
-        run: python -c "import importlib.util as u, sys; m=[n for n in ('fastapi','mlflow','onnxruntime','onnxmltools','langgraph','ollama') if not u.find_spec(n)]; sys.exit(f'missing: {m}' if m else 0)"
+        run: |
+          python -c "import importlib.util as u, sys; m=[n for n in ('fastapi','mlflow','onnxruntime','onnxmltools','langgraph','ollama') if not u.find_spec(n)]; sys.exit(f'missing: {m}' if m else 0)"
       - run: pytest
 
   container:

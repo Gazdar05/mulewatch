@@ -162,6 +162,14 @@ def test_ci_installs_the_approved_extras_checks_torch_is_absent_and_builds_the_c
     assert "needs: test" in CI
 
 
+def test_the_ci_file_is_valid_yaml_that_github_can_read():
+    # 2026-12-22: an unquoted "missing: " in a run line made GitHub reject the whole file (no jobs ran)
+    yaml = pytest.importorskip("yaml")
+    jobs = yaml.safe_load(CI)["jobs"]
+    assert set(jobs) == {"test", "container"}
+    assert all(isinstance(step.get("run", ""), str) for job in jobs.values() for step in job["steps"])
+
+
 def test_the_start_script_reads_the_folder_given_by_root(tmp_path):
     pytest.importorskip("fastapi")
     empty = tmp_path / "empty_root_for_test"
