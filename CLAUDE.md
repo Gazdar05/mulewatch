@@ -35,7 +35,9 @@ A plugin or skill must not auto-commit, auto-push, rewrite history, or change th
 ## Stack
 Installed: Python 3.12 venv (project requires >=3.11), DuckDB, pandas, numpy (direct dependency since Day 5), pytest; kaggle and six as dev-only extras (download); ipykernel, matplotlib and nbclient as notebook extras (Day 2). nbformat arrives as a dependency of those. lightgbm 4.7.0 (Day 9, approved by Zayyan), which brings scipy 1.18.1.
 
-Planned, not installed: scikit-learn (not needed so far), MLflow (Phase 4, moved from Day 9 on 2026-12-17), FastAPI, Docker, GitHub Actions, Evidently or custom PSI/KS, LangGraph + Ollama (7B Q4).
+Installed Day 21 (2026-12-21, Zayyan approved group A, Day 21 part): fastapi 0.168.3, uvicorn 0.58.0, httpx 0.29.0 and their 11 dependencies (starlette 1.11.2, pydantic 2.14.4, pydantic-core 2.50.5, annotated-types 0.8.0, typing-inspection 0.4.5, anyio 4.16.0, annotated-doc 0.0.7, opentelemetry-api 1.46.2, click 8.5.1, h11 0.16.0, httpcore 1.0.9), --no-deps with exact pins, the `service` extra; licence files read after install: MIT for fastapi, pydantic, pydantic-core, annotated-types, typing-inspection, anyio, annotated-doc, h11; BSD-3-Clause for uvicorn, httpx, starlette, click, httpcore; Apache-2.0 for opentelemetry-api.
+
+Planned, not installed: scikit-learn (not needed so far), MLflow (Phase 4, moved from Day 9 on 2026-12-17), Docker, GitHub Actions, Evidently or custom PSI/KS, LangGraph + Ollama (7B Q4).
 
 Phase 3, installed 2026-12-18 on native Windows after Zayyan's approval (Day 11; WSL2 not needed, pyg_lib has Windows wheels): torch 2.14.1+cu130 (CUDA 13.0 build; the driver 592.15 supports CUDA up to 13.1), torch_geometric 2.8.1, pyg_lib 0.10.0. They are the `gnn` extra in pyproject.toml; CI does not install them. Newer torch builds (2.15 on CUDA 13.2, 2.16) were not chosen: they need a newer driver or have no pyg_lib yet. Brought in with them: MarkupSafe, filelock, fsspec, jinja2, mpmath, networkx, setuptools, sympy, aiohttp and its helpers, psutil, pyparsing, requests, tqdm, xxhash and others.
 
