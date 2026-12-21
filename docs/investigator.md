@@ -181,3 +181,23 @@ were planted, one at a time. The first run caught 14 of 15. The missed one, the 
 removed, was hidden because the tool layer refused the day anyway; a test now shows the graph refuses
 before any tool is called. Rerun: 16 of 16, including the one-account fix. CI does not install the
 `investigator` extra yet, so these tests skip there (adding it needs a rehearsal download).
+
+## Days 30-31: scorer done; tuning round 1 stopped by G10 (hard stop)
+
+Written 2026-12-22.
+
+**D30-1. The scorer** (src/mulewatch/investigator/evaluate.py). It reads the questions only if they match
+the frozen sha256, and computes expected answers from the tools by field (a shared place makes the expected
+answer the tie refusal; a payment format with no transfers counts as 0). It grades facts, lists and
+refusals as described in the question file. A blocked answer fails even if its hidden draft held the right
+number. The held-out half is refused unless its own validation-use row exists, which only Zayyan's
+approval adds. Tuning rounds are capped at 3 and run in order. 12 tests with planted right and wrong
+answers; 13 bugs planted in the scorer. The first run caught 12; the blocked-answer test then used a draft
+holding the right number. Rerun: 13 of 13. Round runner: scripts/investigator_eval.py (results redacted).
+
+**D30-2. Hard stop at the start of tuning round 1.** G10 refused to start: 1,249 MiB free, and the model
+needs 2,600. The cause, read without changing anything: Zayyan's Ollama was holding `qwen2.5:7b-instruct-q4_K_M`
+(4,528 MiB, all on the GPU, keep-alive until 03:52). This project never loaded that model, so it was not
+unloaded: it is not this project's to stop. No round ran and none was logged, so 0 of the 3 tuning rounds
+are used. To go on: once nothing else holds the GPU (`ollama ps` empty, or that model's keep-alive over),
+run `python scripts/investigator_eval.py --half tuning --round 1`.
