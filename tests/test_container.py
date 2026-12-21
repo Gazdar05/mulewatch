@@ -26,7 +26,7 @@ def pins(text):
 
 def test_importing_the_service_and_toy_builder_never_loads_torch():
     code = ("import sys; sys.path.insert(0, 'src'); import mulewatch.service, mulewatch.toy_root; "
-            "bad = [m for m in sys.modules if m.split('.')[0] in ('torch', 'torch_geometric', 'pyg_lib')]; "
+            "bad = [m for m, mod in sys.modules.items() if mod is not None and m.split('.')[0] in ('torch', 'torch_geometric', 'pyg_lib')]; "
             "sys.exit(f'loaded {bad}' if bad else 0)")
     r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr + r.stdout
