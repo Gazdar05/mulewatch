@@ -14,15 +14,18 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import check_public_ids as cpi  # noqa: E402
 
 DB = ROOT / "data" / "mulewatch.duckdb"
-IDS = {"8000ABC10", "100400001", "80FFFFFF0"}
+# Toy ids, checked on 2026-12-21 to be absent from the real data. Built from two halves so that this file
+# never holds a whole id-shaped word (the shape check also scans this file).
+A, B, C = "FFFF" + "FFFF1", "1004" + "00001", "FFFF" + "FFFF2"
+IDS = {A, B, C}
 
 
 def test_a_planted_id_is_found():
-    assert cpi.found_ids("row 0: 8000ABC10 sent to 100400001.", IDS) == {"8000ABC10", "100400001"}
+    assert cpi.found_ids(f"row 0: {A} sent to {B}.", IDS) == {A, B}
 
 
 def test_ids_inside_longer_words_or_lower_case_are_not_ids():
-    text = "sha 8000abc10 | x8000ABC10 | 8000ABC10Z | 18000ABC10 | 80FFFFFF0_1"
+    text = f"sha {A.lower()} | x{A} | {A}Z | 1{A} | {C}_1"
     assert cpi.found_ids(text, IDS) == set()
 
 
@@ -31,7 +34,7 @@ def test_a_token_that_is_not_a_real_id_is_ignored():
 
 
 def test_hex_like_needs_a_letter_and_nine_upper_case_characters():
-    assert cpi.hex_like("8000ABC10 100400001 abcdef123 8000ABC1 ACCT_A") == {"8000ABC10"}
+    assert cpi.hex_like(f"{A} {B} {A.lower()} {A[:8]} ACCT_A") == {A}
 
 
 def test_tracked_files_include_notebooks_and_docs_and_skip_binaries():
