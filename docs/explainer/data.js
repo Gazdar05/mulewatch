@@ -1119,7 +1119,7 @@ window.MW_DATA = {
    "src": "docs/model_plan_v2.json: validation_try_budget.tree_v2"
   },
   "log.validation_reads": {
-   "v": 35,
+   "v": 36,
    "src": "docs/validation_use_log.md: numbered table rows"
   },
   "log.test_unlocks": {

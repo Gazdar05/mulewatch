@@ -80,7 +80,7 @@ matters here: every GNN score is a 16-bit value, so ties appear from place 4 on 
 **D27-6. Refusals are fixed texts written in code,** with no number except "Sep 3-8 2022" and
 "1 and 1,000". A test checks that.
 
-Tests: tests/test_investigator_tools.py, 35 tests on the Day 21 toy store, plus one on the real saved
+Tests: tests/test_investigator_tools.py, 34 tests on the Day 21 toy store and 1 on the real saved
 store, local only (validation-use row 36, a reporting read). Thirteen bugs were planted, one at a time.
 The first run caught 12. The missed one, a route's own day refusal losing its text, had no test of its
 own, because the tool layer's check always answered first. A test now feeds a refusal straight from the

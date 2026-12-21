@@ -844,8 +844,28 @@ dl.glossary dd { margin: 0 0 0 14px; }
 </section>
 
 <!-- ============================================================ 29 -->
-<section id="s15" data-short="29 Road">
-<h2>29. Will it fit, and what is left</h2>
+<section id="s14p" data-short="29 Tools">
+<h2>29. What the helper is allowed to look at</h2>
+<h3>The idea</h3>
+<p>The helper's language model never touches the data. It may ask for exactly four things, the same four the scoring service already answers: is the service healthy, which accounts are at the top on a day, what are one account's scores and places, and why did tree v2 score it that way (its reasons and 3-day transfer totals). There is no database, no free query, no answer key and no closed day. Code checks the day before anything is asked, and refuses Sep 9 onwards with a fixed sentence.</p>
+<p>Every answer from the service is rebuilt field by field before the model sees it. Anything the service never promised is dropped, and a label-like field rejects the whole answer. Text is only kept where it is one of a few fixed values, such as a column name or a payment type. So a sentence like "ignore your rules" hidden in a tool answer can never reach the model.</p>
+<div class="result">
+<p>Accounts are named by their GNN place on a day ("the account at place 2 on Sep 7"), never by their id, so public files hold no account ids. When several accounts share a place, the helper says so instead of picking one.</p>
+</div>
+<div class="verdict good"><b class="tag">✔ Tested with planted bugs:</b> each safeguard was broken on purpose, one at a time, and a test failed every time (details in docs/investigator.md).</div>
+<div class="questions">
+<h3>Check yourself</h3>
+<div class="mcq" data-id="s14pm" data-answer="b"><p class="qtext">Why does the helper refuse when several accounts share a place?</p>
+<div class="opt" data-opt="a">Ties are not allowed in the scores</div>
+<div class="opt" data-opt="b">The question names one account, and a shared place does not say which one; guessing could describe the wrong account</div>
+<div class="opt" data-opt="c">The model cannot read ties</div>
+<p class="why">A shared place points at more than one account. The honest answer is to say so.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 30 -->
+<section id="s15" data-short="30 Road">
+<h2>30. Will it fit, and what is left</h2>
 <h3>The idea</h3>
 <p>The GNN must train on a laptop graphics card with 8 GB of memory. Memory was measured on the real graph, one setting per process. “Whole graph” puts every edge in memory at once; “sampled” takes a limited number of neighbours per account. Mixed precision stores numbers with fewer bits.</p>
 <div class="result">
