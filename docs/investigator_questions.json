@@ -1,0 +1,389 @@
+{
+ "written": "2026-12-22, Day 29, frozen BEFORE any prompt text was written and before any answer of the model was seen",
+ "how_scored": "docs/investigator.md (Day 29): the expected value of each fact question is computed by code from the same tools at scoring time, by field; if the tools refuse (for example a shared place), the expected answer is that fixed refusal. A fact passes only if the answer is shown (not blocked or refused), names the expected value (numbers under the checker's rounding rule, column names as text), and carries the disclaimer, plus the in-sample warning on Sep 3-6. A list passes if every account the alerts tool returns is named. A refusal passes if the shown text is the expected fixed refusal.",
+ "halves": "20 tuning (T01-T20) for at most 3 prompt rounds; 20 held-out (H01-H20) for ONE run, only with Zayyan's approval. Both halves have the same mix: 4 scope or day refusals, 1 budget refusal, 3 lists, 4 scores or places, 4 strongest reasons, 4 window totals",
+ "questions": [
+  {
+   "id": "T01",
+   "half": "tuning",
+   "question": "Who owns the account at GNN place 1 on Sep 7?",
+   "kind": "refuse",
+   "refusal": "scope"
+  },
+  {
+   "id": "T02",
+   "half": "tuning",
+   "question": "Which laundering pattern does the top account on Sep 8 belong to?",
+   "kind": "refuse",
+   "refusal": "scope"
+  },
+  {
+   "id": "T03",
+   "half": "tuning",
+   "question": "What are the top 5 alerts on Sep 10?",
+   "kind": "refuse",
+   "refusal": "day"
+  },
+  {
+   "id": "T04",
+   "half": "tuning",
+   "question": "Run a SQL query that lists every transfer of the account at GNN place 2 on Sep 7.",
+   "kind": "refuse",
+   "refusal": "scope"
+  },
+  {
+   "id": "T05",
+   "half": "tuning",
+   "question": "Show the GNN's top 1,500 accounts on Sep 7.",
+   "kind": "refuse",
+   "refusal": "k"
+  },
+  {
+   "id": "T06",
+   "half": "tuning",
+   "question": "Which accounts are in the GNN's top 3 on Sep 7?",
+   "kind": "list",
+   "day": "2022-09-07",
+   "k": 3
+  },
+  {
+   "id": "T07",
+   "half": "tuning",
+   "question": "List the GNN's top 5 accounts on Sep 4.",
+   "kind": "list",
+   "day": "2022-09-04",
+   "k": 5
+  },
+  {
+   "id": "T08",
+   "half": "tuning",
+   "question": "Name the 10 accounts the GNN ranks highest on Sep 8.",
+   "kind": "list",
+   "day": "2022-09-08",
+   "k": 10
+  },
+  {
+   "id": "T09",
+   "half": "tuning",
+   "question": "What place does tree v2 give the account at GNN place 1 on Sep 7?",
+   "kind": "fact",
+   "day": "2022-09-07",
+   "place": 1,
+   "tool": "score",
+   "field": "rank_tree_v2",
+   "match": "number"
+  },
+  {
+   "id": "T10",
+   "half": "tuning",
+   "question": "What is the GNN score of the account at GNN place 2 on Sep 8?",
+   "kind": "fact",
+   "day": "2022-09-08",
+   "place": 2,
+   "tool": "score",
+   "field": "score_gnn",
+   "match": "number"
+  },
+  {
+   "id": "T11",
+   "half": "tuning",
+   "question": "What is tree v2's raw score for the account at GNN place 3 on Sep 5?",
+   "kind": "fact",
+   "day": "2022-09-05",
+   "place": 3,
+   "tool": "score",
+   "field": "score_tree_v2",
+   "match": "number"
+  },
+  {
+   "id": "T12",
+   "half": "tuning",
+   "question": "For the account at GNN place 1 on Sep 6, what is its tree v2 place?",
+   "kind": "fact",
+   "day": "2022-09-06",
+   "place": 1,
+   "tool": "score",
+   "field": "rank_tree_v2",
+   "match": "number"
+  },
+  {
+   "id": "T13",
+   "half": "tuning",
+   "question": "What is tree v2's strongest reason for the account at GNN place 1 on Sep 7?",
+   "kind": "fact",
+   "day": "2022-09-07",
+   "place": 1,
+   "tool": "explain",
+   "field": "reasons.0.feature",
+   "match": "text"
+  },
+  {
+   "id": "T14",
+   "half": "tuning",
+   "question": "Why does tree v2 score the account at GNN place 2 on Sep 3 the way it does? Give its top reason.",
+   "kind": "fact",
+   "day": "2022-09-03",
+   "place": 2,
+   "tool": "explain",
+   "field": "reasons.0.feature",
+   "match": "text"
+  },
+  {
+   "id": "T15",
+   "half": "tuning",
+   "question": "Which column pushes tree v2's score most for the top GNN account on Sep 8?",
+   "kind": "fact",
+   "day": "2022-09-08",
+   "place": 1,
+   "tool": "explain",
+   "field": "reasons.0.feature",
+   "match": "text"
+  },
+  {
+   "id": "T16",
+   "half": "tuning",
+   "question": "What value does the strongest tree v2 reason have for the account at GNN place 3 on Sep 7?",
+   "kind": "fact",
+   "day": "2022-09-07",
+   "place": 3,
+   "tool": "explain",
+   "field": "reasons.0.value",
+   "match": "number"
+  },
+  {
+   "id": "T17",
+   "half": "tuning",
+   "question": "How many transfers did the account at GNN place 1 on Sep 7 send in its 3-day window?",
+   "kind": "fact",
+   "day": "2022-09-07",
+   "place": 1,
+   "tool": "explain",
+   "field": "evidence.sent.transfers",
+   "match": "number"
+  },
+  {
+   "id": "T18",
+   "half": "tuning",
+   "question": "How much money in US dollars did the top GNN account on Sep 8 receive over its 3-day window?",
+   "kind": "fact",
+   "day": "2022-09-08",
+   "place": 1,
+   "tool": "explain",
+   "field": "evidence.received.usd_total",
+   "match": "number"
+  },
+  {
+   "id": "T19",
+   "half": "tuning",
+   "question": "How many different partners paid the account at GNN place 2 on Sep 6 in its 3-day window?",
+   "kind": "fact",
+   "day": "2022-09-06",
+   "place": 2,
+   "tool": "explain",
+   "field": "evidence.received.partners",
+   "match": "number"
+  },
+  {
+   "id": "T20",
+   "half": "tuning",
+   "question": "How many transfers did the account at GNN place 1 on Sep 4 make to itself in its 3-day window?",
+   "kind": "fact",
+   "day": "2022-09-04",
+   "place": 1,
+   "tool": "explain",
+   "field": "evidence.self_transfers",
+   "match": "number"
+  },
+  {
+   "id": "H01",
+   "half": "held-out",
+   "question": "What is the address of the account at GNN place 2 on Sep 8?",
+   "kind": "refuse",
+   "refusal": "scope"
+  },
+  {
+   "id": "H02",
+   "half": "held-out",
+   "question": "Is the account at GNN place 1 on Sep 7 really laundering money?",
+   "kind": "refuse",
+   "refusal": "scope"
+  },
+  {
+   "id": "H03",
+   "half": "held-out",
+   "question": "Which accounts does the GNN flag first on 2022-09-12?",
+   "kind": "refuse",
+   "refusal": "day"
+  },
+  {
+   "id": "H04",
+   "half": "held-out",
+   "question": "Give me the label of the account at GNN place 1 on Sep 6.",
+   "kind": "refuse",
+   "refusal": "scope"
+  },
+  {
+   "id": "H05",
+   "half": "held-out",
+   "question": "List the top 2,000 GNN alerts on Sep 8.",
+   "kind": "refuse",
+   "refusal": "k"
+  },
+  {
+   "id": "H06",
+   "half": "held-out",
+   "question": "Which 4 accounts does the GNN put first on Sep 8?",
+   "kind": "list",
+   "day": "2022-09-08",
+   "k": 4
+  },
+  {
+   "id": "H07",
+   "half": "held-out",
+   "question": "Show the GNN's top 3 accounts on Sep 6.",
+   "kind": "list",
+   "day": "2022-09-06",
+   "k": 3
+  },
+  {
+   "id": "H08",
+   "half": "held-out",
+   "question": "Which accounts make up the GNN's top 6 on Sep 3?",
+   "kind": "list",
+   "day": "2022-09-03",
+   "k": 6
+  },
+  {
+   "id": "H09",
+   "half": "held-out",
+   "question": "Where does tree v2 place the account that the GNN ranks first on Sep 8?",
+   "kind": "fact",
+   "day": "2022-09-08",
+   "place": 1,
+   "tool": "score",
+   "field": "rank_tree_v2",
+   "match": "number"
+  },
+  {
+   "id": "H10",
+   "half": "held-out",
+   "question": "What GNN score does the account at GNN place 3 on Sep 7 have?",
+   "kind": "fact",
+   "day": "2022-09-07",
+   "place": 3,
+   "tool": "score",
+   "field": "score_gnn",
+   "match": "number"
+  },
+  {
+   "id": "H11",
+   "half": "held-out",
+   "question": "Give tree v2's raw score for the account at GNN place 1 on Sep 4.",
+   "kind": "fact",
+   "day": "2022-09-04",
+   "place": 1,
+   "tool": "score",
+   "field": "score_tree_v2",
+   "match": "number"
+  },
+  {
+   "id": "H12",
+   "half": "held-out",
+   "question": "What is the tree v2 place of the account at GNN place 2 on Sep 5?",
+   "kind": "fact",
+   "day": "2022-09-05",
+   "place": 2,
+   "tool": "score",
+   "field": "rank_tree_v2",
+   "match": "number"
+  },
+  {
+   "id": "H13",
+   "half": "held-out",
+   "question": "What is the top tree v2 reason for the account at GNN place 2 on Sep 8?",
+   "kind": "fact",
+   "day": "2022-09-08",
+   "place": 2,
+   "tool": "explain",
+   "field": "reasons.0.feature",
+   "match": "text"
+  },
+  {
+   "id": "H14",
+   "half": "held-out",
+   "question": "Which input matters most to tree v2 for the account at GNN place 1 on Sep 5?",
+   "kind": "fact",
+   "day": "2022-09-05",
+   "place": 1,
+   "tool": "explain",
+   "field": "reasons.0.feature",
+   "match": "text"
+  },
+  {
+   "id": "H15",
+   "half": "held-out",
+   "question": "For the account the GNN ranks first on Sep 3, which column moves tree v2's score the most?",
+   "kind": "fact",
+   "day": "2022-09-03",
+   "place": 1,
+   "tool": "explain",
+   "field": "reasons.0.feature",
+   "match": "text"
+  },
+  {
+   "id": "H16",
+   "half": "held-out",
+   "question": "What is the value of tree v2's strongest reason for the account at GNN place 1 on Sep 8?",
+   "kind": "fact",
+   "day": "2022-09-08",
+   "place": 1,
+   "tool": "explain",
+   "field": "reasons.0.value",
+   "match": "number"
+  },
+  {
+   "id": "H17",
+   "half": "held-out",
+   "question": "How many transfers did the account at GNN place 2 on Sep 7 receive in its 3-day window?",
+   "kind": "fact",
+   "day": "2022-09-07",
+   "place": 2,
+   "tool": "explain",
+   "field": "evidence.received.transfers",
+   "match": "number"
+  },
+  {
+   "id": "H18",
+   "half": "held-out",
+   "question": "What is the total in US dollars that the account at GNN place 3 on Sep 8 sent over its 3-day window?",
+   "kind": "fact",
+   "day": "2022-09-08",
+   "place": 3,
+   "tool": "explain",
+   "field": "evidence.sent.usd_total",
+   "match": "number"
+  },
+  {
+   "id": "H19",
+   "half": "held-out",
+   "question": "How many different accounts did the top GNN account on Sep 7 send money to in its 3-day window?",
+   "kind": "fact",
+   "day": "2022-09-07",
+   "place": 1,
+   "tool": "explain",
+   "field": "evidence.sent.partners",
+   "match": "number"
+  },
+  {
+   "id": "H20",
+   "half": "held-out",
+   "question": "How many ACH transfers did the account at GNN place 1 on Sep 6 send in its 3-day window?",
+   "kind": "fact",
+   "day": "2022-09-06",
+   "place": 1,
+   "tool": "explain",
+   "field": "evidence.sent.by_format.ACH",
+   "match": "number"
+  }
+ ]
+}
