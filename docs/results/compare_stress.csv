@@ -1,0 +1,9 @@
+model,positives,share_flagged_at_frozen_cutoff
+GNN,922,0.824295
+tree v1,922,0.700651
+tree v2,922,0.729935
+rule: random,922,1
+rule: transfers today,922,0
+rule: counterparties today,922,0.00433839
+rule: ACH share,922,1
+rule: ACH count,922,0.106291
