@@ -56,3 +56,12 @@ def test_every_recipe_has_six_distinct_settings():
     for recipe in ("tree", "partner", "gnn"):
         s = [str(sorted((CFG[recipe].get("common", {}) | x).items())) for x in CFG[recipe]["settings"].values()]
         assert len(s) == len(set(s)) == 6
+
+
+def test_the_runner_loads_and_refuses_a_closed_day():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("release2_dev", ROOT / "scripts" / "release2_dev.py")
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    with pytest.raises(PermissionError):
+        runner.load("2022-09-09")

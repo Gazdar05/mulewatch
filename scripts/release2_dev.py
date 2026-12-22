@@ -170,7 +170,7 @@ def reproduce() -> None:
     moved = {c: round(v, 4) for c, v in diff.items() if v > 1e-9}
     hubs = set(con.execute("SELECT node_id FROM accounts WHERE is_hub").df()["node_id"].astype(int))
     print("columns that differ from release 1 (rates learned without Sep 6):", moved)
-        same_hubs = all(set(load(d).hubs) == hubs for d in folds.CHECK_DAYS)
+    same_hubs = all(set(load(d).hubs) == hubs for d in folds.CHECK_DAYS)
     only_rates = all("usd" in c or "match" in c for c in moved)  # only money columns use the currency rates
     empty_same = all((m[c].isna() == m[c + "_new"].isna()).all() for c in features.FEATURES)
     ok = abs(got - want.pr_auc_all) < 1e-5 and b.best_iteration == int(want.best_round) and len(m) == len(saved) and empty_same and same_hubs and only_rates
