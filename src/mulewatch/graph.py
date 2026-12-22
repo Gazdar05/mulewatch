@@ -119,10 +119,11 @@ def fit_transforms(rows: pd.DataFrame, last_day=None) -> dict:
             "rows": len(rows), "not_logged": list(NOT_LOGGED), "empty_columns": list(EMPTY_COLUMNS)}
 
 
-def node_matrix(day_rows: pd.DataFrame, transforms: dict, n_nodes: int) -> np.ndarray:
-    """NODE_INPUTS for every account; accounts without a row on day D are all zeros."""
+def node_matrix(day_rows: pd.DataFrame, transforms: dict, n_nodes: int, may_be_empty=()) -> np.ndarray:
+    """NODE_INPUTS for every account; accounts without a row on day D are all zeros.
+    may_be_empty: more columns whose empty values become the average (0), without a flag of their own (HI-Medium)."""
     raw = _scaled_raw(day_rows)
-    bad = [c for c in raw if c not in EMPTY_COLUMNS and raw[c].isna().any()]
+    bad = [c for c in raw if c not in (*EMPTY_COLUMNS, *may_be_empty) and raw[c].isna().any()]
     if bad:
         raise ValueError(f"unexpected empty values in {bad}")
     scaled = (raw - pd.Series(transforms["mean"])) / pd.Series(transforms["std"])
@@ -146,7 +147,7 @@ def seed_rows(train_features: pd.DataFrame, train_truth: pd.DataFrame, day) -> p
 
 
 def day_arrays(edges: pd.DataFrame, rows: pd.DataFrame, transforms: dict, day, seeds: pd.DataFrame,
-               n_nodes: int, window: int = WINDOW) -> dict:
+               n_nodes: int, window: int = WINDOW, may_be_empty=()) -> dict:
     """Everything the GNN sees for day D, as numpy arrays.
 
     edges: EDGE_COLUMNS (any days); rows: feature rows (any days, only day D is used);
@@ -159,7 +160,7 @@ def day_arrays(edges: pd.DataFrame, rows: pd.DataFrame, transforms: dict, day, s
     day_rows = rows[pd.to_datetime(rows["day"]) == day]
     seeds = seeds.sort_values("node_id")
     return {
-        "x": node_matrix(day_rows, transforms, n_nodes),
+        "x": node_matrix(day_rows, transforms, n_nodes, may_be_empty),
         "edge_index": np.stack([win["src"].to_numpy(dtype=np.int64), win["dst"].to_numpy(dtype=np.int64)]),
         "edge_attr": edge_matrix(win, day),
         "edge_time": win["t"].to_numpy(dtype=np.int64),

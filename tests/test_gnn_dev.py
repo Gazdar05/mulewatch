@@ -190,3 +190,22 @@ def test_a_check_day_on_disk_carries_no_labels(tmp_path):
     disk = gnn_dev.DiskGraphs(tmp_path, [f.day])
     disk.save(check)
     assert disk[0].y is None and disk[0].seed_index.tolist() == check.seed_index.tolist()
+
+
+def test_a_bank_first_seen_after_the_counting_days_gets_the_average_only_when_allowed():
+    """HI-Medium Sep 8: a new bank has no size bin. Same inputs as before, no new column, and any other gap still stops."""
+    f = fold()
+    t = graph.fit_transforms(f.learn_rows(), last_day="2022-09-04")
+    day = f.rows[f.rows["day"] == f.day].reset_index(drop=True)
+    full = graph.node_matrix(day, t, N)
+    day.loc[3, "bank_size_bin"] = np.nan
+    with pytest.raises(ValueError, match="bank_size_bin"):
+        graph.node_matrix(day, t, N)
+    x = graph.node_matrix(day, t, N, may_be_empty=("bank_size_bin",))
+    c, n = graph.NODE_INPUTS.index("bank_size_bin"), day.loc[3, "node_id"]
+    assert x.shape == full.shape and x[n, c] == 0.0
+    x[n, c] = full[n, c]
+    assert (x == full).all()
+    day.loc[4, "out_count"] = np.nan
+    with pytest.raises(ValueError, match="out_count"):
+        graph.node_matrix(day, t, N, may_be_empty=("bank_size_bin",))

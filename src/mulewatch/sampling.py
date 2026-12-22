@@ -105,9 +105,9 @@ def to_hetero(arrays: dict):
 
 
 def day_graph(edges: pd.DataFrame, rows: pd.DataFrame, transforms: dict, day, seeds: pd.DataFrame,
-              n_nodes: int, window: int = graph.WINDOW, hubs=()) -> DayGraph:
+              n_nodes: int, window: int = graph.WINDOW, hubs=(), may_be_empty=()) -> DayGraph:
     """The two-way graph of day D (built by graph.day_arrays), checked for time and hub seeds."""
-    arrays = graph.day_arrays(edges, rows, transforms, day, seeds, n_nodes=n_nodes, window=window)
+    arrays = graph.day_arrays(edges, rows, transforms, day, seeds, n_nodes=n_nodes, window=window, may_be_empty=may_be_empty)
     check_seeds(arrays["seed_index"], hubs)  # before torch is needed
     import torch
 

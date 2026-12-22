@@ -25,6 +25,7 @@ PLAN, SEEDS, SHUFFLES, LIMIT_MIB, AHEAD = hm.PLAN, (0, 1, 2), 3, 6500, 4
 LENGTHS = (10, 20, 40)
 G4 = hm.CFG["gnn"]["common"] | hm.CFG["gnn"]["settings"]["G4"]
 GRAPHS = hm.DATA / "graphs"
+NEW_BANK = ("bank_size_bin",)  # a bank first seen after Sep 2 has no size: the average, like other empty values
 LEARN, SETUP = PLAN.days("learn"), PLAN.days("setup")
 
 
@@ -73,11 +74,13 @@ def build() -> None:
             seeds = truth[keep[day]].assign(day=pd.Timestamp(day))
         else:
             seeds = rows[["node_id", "day"]]  # set-up days: every active account, and no label goes in
-        g = sampling.day_graph(edges, rows, scaling, day, seeds, n_nodes=n_nodes, hubs=hubs if day in LEARN else ())
+        g = sampling.day_graph(edges, rows, scaling, day, seeds, n_nodes=n_nodes, hubs=hubs if day in LEARN else (),
+                               may_be_empty=NEW_BANK)
         if (g.y is None) != (day in SETUP):
             raise ValueError(f"{day}: labels in the wrong place")
         disk.save(g)
-        print(day, f"{len(edges):,} transfers, {len(g.seed_index):,} accounts to learn from or score, {time.time() - t:.0f}s", flush=True)
+        new = int(rows["bank_size_bin"].isna().sum())
+        print(day, f"{new} accounts of a new bank, {len(edges):,} transfers, {len(g.seed_index):,} accounts to learn from or score, {time.time() - t:.0f}s", flush=True)
         del edges, rows, g
 
 
