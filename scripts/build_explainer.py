@@ -497,18 +497,18 @@ def _pr() -> dict:
 
 
 def _road() -> list:
-    path = DOCS / "TASKS.md"
+    path = DOCS / "history" / "TASKS_release1.md"  # the page is frozen as release 1
     lines = path.read_text(encoding="utf-8").splitlines()
     road, phase = [], None
     for n, line in enumerate(lines, start=1):
         m = re.match(r"- (Day (?:13|14|15|16|17b|17|18))(?: \([^)]*\))?: (.*)", line)
         if m:
-            road.append({"id": m.group(1), "title": m.group(1), "text": m.group(2), "src": f"docs/TASKS.md line {n}"})
+            road.append({"id": m.group(1), "title": m.group(1), "text": m.group(2), "src": f"docs/history/TASKS_release1.md line {n}"})
             continue
         m = re.match(r"## (Phase [456]): (.*)", line)
         if m:
             phase = {"id": m.group(1), "title": f"{m.group(1)}: {m.group(2)}", "text": "", "items": [],
-                     "src": f"docs/TASKS.md line {n}"}
+                     "src": f"docs/history/TASKS_release1.md line {n}"}
             road.append(phase)
             continue
         if phase is not None and line.startswith("Exit test:"):

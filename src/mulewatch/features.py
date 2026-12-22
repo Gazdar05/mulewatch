@@ -185,7 +185,7 @@ def load_features(part: str, features_dir: str | Path = DEFAULT_DIR,
     """The saved features of train or validation, after checking the checksum.
 
     Train leaves out Sep 1-2 (no full history) unless short_history=True. Both models must use
-    the same choice (CLAUDE.md rule 13).
+    the same choice (CLAUDE.md, honest claims).
     """
     if part in splits.LOCKED_PARTS:
         raise splits.TestLocked(f"{part!r} features are never saved; they are built on Day 18")

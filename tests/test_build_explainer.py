@@ -156,7 +156,7 @@ def test_road_covers_the_days_left(data):
     for want in ["Day 13", "Day 14", "Day 15", "Day 16", "Day 17", "Day 17b", "Day 18", "Phase 4", "Phase 5", "Phase 6"]:
         assert want in ids
     for r in data["road"]:
-        assert r["src"].startswith("docs/TASKS.md line ")
+        assert r["src"].startswith("docs/history/TASKS_release1.md line ")
 
 
 # ---------- what the builder may read and write ----------
