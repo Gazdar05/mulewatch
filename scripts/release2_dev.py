@@ -206,11 +206,13 @@ def compare_recipes() -> None:
     seeds, runs = CFG["choose"]["seeds"], pd.read_csv(RUNS)
     chosen = {"old": ("old", "v2", [0])}
     for recipe in ("tree", "partner", "gnn"):
-        if (runs.query("recipe == @recipe")["seed"].nunique()) == len(seeds):
+        if (runs.query("recipe == @recipe").groupby("setting").size().max()) == len(seeds) * len(folds.CHECK_DAYS):
             chosen[recipe] = (recipe, choose(recipe, list(CFG[recipe]["settings"])), seeds)
+    if "gnn" in chosen and len(runs.query("recipe == 'gnn' and setting == 'G6'")) == len(seeds) * len(folds.CHECK_DAYS):
+        chosen["gnn_G6"] = ("gnn", "G6", seeds)  # shown beside the chosen setting, never instead of it (release2_gnn_extra.py)
     s = {n: scores_of(*c) for n, c in chosen.items()}
     out = [compare.daily_difference(truth, s[a], s[b]).assign(a=a, b=b)
-           for a, b in (("tree", "old"), ("partner", "tree"), ("gnn", "tree"), ("gnn", "partner")) if a in s and b in s]
+           for a, b in (("tree", "old"), ("partner", "tree"), ("gnn", "tree"), ("gnn", "partner"), ("gnn_G6", "partner")) if a in s and b in s]
     out = pd.concat(out)[["a", "b", "day", "difference", "low", "high"]]
     out["reading"] = [compare.verdict(r.low, r.high, r.a, r.b) for r in out.itertuples()]
     out.to_csv(ROOT / "docs" / "results" / "release2_dev_compare.csv", index=False, float_format="%.6g", lineterminator="\n")
