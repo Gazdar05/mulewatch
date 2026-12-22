@@ -72,6 +72,22 @@ def test_redrawing_rings_widens_the_range_and_the_default_is_unchanged():
     assert d["difference"] == d["low"] == d["high"] == 0
 
 
+def test_the_daily_difference_averages_days_and_seeds_and_uses_one_draw_for_both():
+    rng = np.random.default_rng(1)
+    days = [D, D + pd.Timedelta(days=1)]
+    t = pd.DataFrame([(n, d) for d in days for n in range(1000)], columns=["node_id", "day"])
+    t["label"], t["ring"] = (t["node_id"] < 60).astype(int), np.where(t["node_id"] < 60, t["node_id"] // 6, t["node_id"])
+    make = lambda lift: t[["node_id", "day"]].assign(score=rng.normal(size=len(t)) + lift * t["label"])
+    good, bad = [make(2.0), make(2.0)], [make(1.0), make(1.0)]
+    r = compare.daily_difference(t, good, bad, draws=50).set_index("day")
+    one = lambda f, d: metrics.pr_auc(t.loc[t.day == d, "label"], f.loc[t.day == d, "score"])
+    want = [np.mean([one(f, d) for f in good]) - np.mean([one(f, d) for f in bad]) for d in days]
+    np.testing.assert_allclose(r["difference"], [*want, np.mean(want)])
+    assert (r["low"] < r["difference"]).all() and (r["difference"] < r["high"]).all() and r.loc["all days", "low"] > 0
+    same = compare.daily_difference(t, good, [g.sample(frac=1, random_state=0) for g in good], draws=20)
+    assert (same[["difference", "low", "high"]] == 0).all().all()  # row order does not matter
+
+
 def test_the_scaled_budget_follows_the_number_of_active_accounts():
     assert [folds.scaled_budget(n, 5) for n in (200_000, 800_000, 10)] == [100, 400, 1]
 

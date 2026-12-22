@@ -107,11 +107,11 @@ def _scaled_raw(rows: pd.DataFrame) -> pd.DataFrame:
     return raw
 
 
-def fit_transforms(rows: pd.DataFrame) -> dict:
+def fit_transforms(rows: pd.DataFrame, last_day=None) -> dict:
     """Mean and standard deviation of each (logged) column, from TRAIN learning rows only."""
-    days = pd.to_datetime(rows["day"])
-    if days.min() < pd.Timestamp(model.LEARN_START) or days.max() > pd.Timestamp(model.LEARN_END):
-        raise ValueError(f"the GNN scaling is fitted on TRAIN learning rows only ({model.LEARN_START} to {model.LEARN_END})")
+    days, last_day = pd.to_datetime(rows["day"]), last_day or model.LEARN_END  # release 2 passes the day before its check
+    if days.min() < pd.Timestamp(model.LEARN_START) or days.max() > pd.Timestamp(last_day):
+        raise ValueError(f"the GNN scaling is fitted on TRAIN learning rows only ({model.LEARN_START} to {last_day})")
     raw = _scaled_raw(rows)
     mean = raw.mean(skipna=True)
     std = raw.std(skipna=True, ddof=0).replace(0.0, 1.0).fillna(1.0)

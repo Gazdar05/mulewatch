@@ -6,15 +6,18 @@
   python scripts/release2_dev.py tree                     step 4: 6 settings, then the chosen one with 3 seeds
   python scripts/release2_dev.py singles                  step 5: every column alone (a leak check)
   python scripts/release2_dev.py partner                  step 5: 6 column sets, then the chosen one with 3 seeds
+  python scripts/release2_dev.py compare                  every chosen recipe against the others, by day
 Every run adds a row to docs/results/release2_dev_runs.csv; scores go to data/release2/ (gitignored).
 """
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
 import tomllib
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +26,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
-from mulewatch import db, features, folds, metrics, model, partners, trees  # noqa: E402
+from mulewatch import compare, db, features, folds, metrics, model, partners, rings, trees  # noqa: E402
 
 OUT = ROOT / "data" / "release2"
 RUNS = ROOT / "docs" / "results" / "release2_dev_runs.csv"
@@ -82,6 +85,31 @@ def load(day: str, edges: bool = False) -> folds.Fold:
                       set(meta["hubs"]), meta["rates"])
 
 
+@contextmanager
+def one_writer():
+    """Two GNN workers share the run log: one writes at a time."""
+    lock = OUT / "log.lock"
+    for _ in range(600):
+        try:
+            os.close(os.open(lock, os.O_CREAT | os.O_EXCL))
+            break
+        except (FileExistsError, PermissionError):
+            time.sleep(0.1)
+    else:
+        raise TimeoutError(f"{lock} is still there after a minute: delete it if no run is going")
+    try:
+        yield
+    finally:
+        lock.unlink()
+
+
+def logged(recipe: str, setting: str, seed: int, day: str) -> bool:
+    if not RUNS.exists():
+        return False
+    r = pd.read_csv(RUNS)
+    return bool(((r.recipe == recipe) & (r.setting == setting) & (r.seed == seed) & (r.day == day)).any())
+
+
 def record(recipe: str, setting: str, seed: int, f: folds.Fold, scores: pd.DataFrame, seconds: float, **more) -> dict:
     day = str(f.day.date())
     (OUT / "scores").mkdir(parents=True, exist_ok=True)
@@ -91,10 +119,11 @@ def record(recipe: str, setting: str, seed: int, f: folds.Fold, scores: pd.DataF
         sys.exit(f"STOP: {recipe} {setting} scores {m['pr_auc']:.4f} on {day}: check for leakage")
     row = {"recipe": recipe, "setting": setting, "seed": seed, "day": day} | m | {"seconds": round(seconds, 1), "columns": more.get("columns"),
            "detail": more.get("detail", ""), "peak_mib": more.get("peak_mib"), **STATE}
-    old = pd.read_csv(RUNS) if RUNS.exists() else pd.DataFrame()
-    if len(old) and ((old.recipe == recipe) & (old.setting == setting) & (old.seed == seed) & (old.day == day)).any():
-        raise ValueError(f"{recipe} {setting} seed {seed} {day} is already in the log")
-    pd.concat([old, pd.DataFrame([row])], ignore_index=True).to_csv(RUNS, index=False, float_format="%.6g", lineterminator="\n")
+    with one_writer():
+        if logged(recipe, setting, seed, day):
+            raise ValueError(f"{recipe} {setting} seed {seed} {day} is already in the log")
+        old = pd.read_csv(RUNS) if RUNS.exists() else pd.DataFrame()
+        pd.concat([old, pd.DataFrame([row])], ignore_index=True).to_csv(RUNS, index=False, float_format="%.6g", lineterminator="\n")
     print(f"{recipe:8s} {setting:3s} seed {seed} {day}  PR-AUC {m['pr_auc']:.4f} ({m['pr_auc_low']:.4f}-{m['pr_auc_high']:.4f})  "
           f"P@100 {m['precision_100']:.2f}  largest {m['largest_score']:.1f}  {seconds:.0f}s", flush=True)
     return row
@@ -160,6 +189,34 @@ def singles() -> None:
     print("partner columns above 0.10 alone:", over or "none")
 
 
+def scores_of(recipe: str, setting: str, seeds) -> list:
+    return [pd.concat([_read(OUT / "scores" / f"{recipe}-{setting}-s{s}-{d}.parquet") for d in folds.CHECK_DAYS]) for s in seeds]
+
+
+def compare_recipes() -> None:
+    """The chosen setting of every finished recipe against the others, by day, with ring-based ranges."""
+    con = db.connect(ROOT / "data" / "mulewatch.duckdb", read_only=True)
+    last = pd.Timestamp(folds.CHECK_DAYS[-1])
+    links = rings.laundering_links(con, PATTERNS, until=last + pd.Timedelta(days=1))
+    links = links[links["day"].isin(pd.to_datetime(list(folds.CHECK_DAYS)))]
+    truth = pd.concat([load(d).check_truth() for d in folds.CHECK_DAYS], ignore_index=True)
+    truth["ring"] = rings.ring_ids(truth["node_id"], links, load(folds.CHECK_DAYS[-1]).hubs).to_numpy()
+    sizes = truth[truth["label"] == 1].groupby("ring").size()
+    print(f"{int(truth['label'].sum())} positives in {len(sizes)} rings over the four days, the largest holds {sizes.max()}")
+    seeds, runs = CFG["choose"]["seeds"], pd.read_csv(RUNS)
+    chosen = {"old": ("old", "v2", [0])}
+    for recipe in ("tree", "partner", "gnn"):
+        if (runs.query("recipe == @recipe")["seed"].nunique()) == len(seeds):
+            chosen[recipe] = (recipe, choose(recipe, list(CFG[recipe]["settings"])), seeds)
+    s = {n: scores_of(*c) for n, c in chosen.items()}
+    out = [compare.daily_difference(truth, s[a], s[b]).assign(a=a, b=b)
+           for a, b in (("tree", "old"), ("partner", "tree"), ("gnn", "tree"), ("gnn", "partner")) if a in s and b in s]
+    out = pd.concat(out)[["a", "b", "day", "difference", "low", "high"]]
+    out["reading"] = [compare.verdict(r.low, r.high, r.a, r.b) for r in out.itertuples()]
+    out.to_csv(ROOT / "docs" / "results" / "release2_dev_compare.csv", index=False, float_format="%.6g", lineterminator="\n")
+    print(out.round(4).to_string(index=False))
+
+
 def old() -> None:
     """Release 1's two frozen tree recipes, refitted for each check: 40 columns, full weight, the old starting score."""
     require_logged()
@@ -208,10 +265,10 @@ def reproduce() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["build", "reproduce", "old", "tree", "singles", "partner"])
+    ap.add_argument("what", choices=["build", "reproduce", "old", "tree", "singles", "partner", "compare"])
     ap.add_argument("--day")
     a = ap.parse_args()
-    {"build": lambda: build(a.day), "reproduce": reproduce, "old": old, "singles": singles}.get(a.what, lambda: steps_4_5(a.what))()
+    {"build": lambda: build(a.day), "reproduce": reproduce, "old": old, "singles": singles, "compare": compare_recipes}.get(a.what, lambda: steps_4_5(a.what))()
 
 
 if __name__ == "__main__":

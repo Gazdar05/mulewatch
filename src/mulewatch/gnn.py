@@ -380,18 +380,18 @@ def score(net, g: sampling.DayGraph, cfg: dict, device="cpu", seed: int = 0) -> 
 
 
 def train(fit_graphs, cfg: dict, check_graph=None, epochs: int | None = None, device="cpu", log=None,
-          make_model=None, batches=None, scorer=None, weight: float | None = None) -> FitResult:
+          make_model=None, batches=None, scorer=None, weight: float | None = None, day_rule=None) -> FitResult:
     """Fit a new model on the labelled seeds of fit_graphs.
 
     Either check_graph (early stopping on its PR-AUC; the best epoch's weights are kept) or epochs
     (a frozen number, for a final fit) must be given, never both. make_model, batches, scorer and
-    weight are for the Day 16 ablations only; without them this is the Day 14 training.
+    weight are for the Day 16 ablations, day_rule for release 2; without them this is the Day 14 training.
     """
     import torch
 
     if (check_graph is None) == (epochs is None):
         raise ValueError("give either a check graph (early stopping) or a frozen number of epochs, not both")
-    check_fit_days([g.day for g in fit_graphs], None if check_graph is None else check_graph.day)
+    (day_rule or check_fit_days)([g.day for g in fit_graphs], None if check_graph is None else check_graph.day)
     make_model, batches, scorer = make_model or build_model, batches or _batches, scorer or score
     if weight is None:
         weight = pos_weight(pd.concat([seed_frame(g) for g in fit_graphs], ignore_index=True))

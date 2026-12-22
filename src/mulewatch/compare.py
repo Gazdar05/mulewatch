@@ -42,6 +42,38 @@ def paired_difference(truth: pd.DataFrame, a: pd.DataFrame, b: pd.DataFrame, dra
             "low": float(low), "high": float(high), "share_of_draws_a_higher": float(np.mean(da > db_))}
 
 
+def daily_difference(truth: pd.DataFrame, a: list, b: list, draws: int = metrics.DRAWS, seed: int = metrics.SEED,
+                     unit: str = "ring") -> pd.DataFrame:
+    """Release 2 comparison of two recipes, each given as one score frame per training seed.
+
+    For every day: the average PR-AUC of a's seeds minus that of b's seeds. The last row, "all days", is the plain
+    average of the days, so a day with more positives does not count for more. Each re-draw picks rings for all
+    days together (a ring active on several days is one piece of evidence) and both recipes get the same draw."""
+    days = sorted(truth["day"].unique())
+    codes, units = pd.factorize(truth[unit])
+    y = truth["label"].to_numpy(dtype=float)
+    at = [np.flatnonzero(truth["day"] == d) for d in days]
+    sides = []
+    for frames in (a, b):
+        columns = [truth[["node_id", "day"]].reset_index(drop=True).merge(metrics.join_scores(truth, f)[["node_id", "day", "score"]],
+                                                                       on=["node_id", "day"])["score"].to_numpy() for f in frames]
+        sides.append([[metrics._Ranking(s[m]) for s in columns] for m in at])
+
+    def gaps(w):
+        def side(one):
+            return np.array([np.mean([metrics._average_precision(r.cumulative((w * y)[m]), r.cumulative(w[m])) for r in seeds])
+                             for m, seeds in zip(at, one)])
+        d = side(sides[0]) - side(sides[1])
+        return np.append(d, d.mean())
+
+    rng = np.random.default_rng(seed)
+    drawn = np.array([gaps(np.bincount(rng.integers(0, len(units), len(units)), minlength=len(units))[codes].astype(float))
+                      for _ in range(draws)])
+    low, high = np.nanpercentile(drawn, [2.5, 97.5], axis=0)
+    names = [str(pd.Timestamp(d).date()) for d in days] + ["all days"]
+    return pd.DataFrame({"day": names, "difference": gaps(np.ones(len(truth))), "low": low, "high": high})
+
+
 def verdict(low: float, high: float, a: str, b: str) -> str:
     """The words that may be used for a paired difference a minus b."""
     if low > 0:

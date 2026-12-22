@@ -1,0 +1,91 @@
+"""Release 2 GNN (src/mulewatch/gnn_dev.py). Everything that needs torch is skipped in CI."""
+
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from mulewatch import features, folds, gnn, gnn_dev, graph, trees
+from test_gnn_torch import cfg, toy_day
+
+ROOT = Path(__file__).resolve().parents[1]
+torch_only = pytest.mark.skipif(importlib.util.find_spec("torch") is None, reason="torch not installed (CI)")
+SETTING = dict(hidden=16, layers=2, aggr="mean", lr=1e-3, epochs=2, weight="sqrt")
+N = 60
+
+
+def fold(day="2022-09-05"):
+    rng = np.random.default_rng(0)
+    days = pd.date_range("2022-09-03", day)
+    rows = pd.DataFrame([(n, d) for d in days for n in range(N)], columns=["node_id", "day"])
+    rows[list(features.FEATURES)] = rng.random((len(rows), len(features.FEATURES)))
+    truth = rows[["node_id", "day"]].assign(label=(rng.random(len(rows)) < 0.3).astype(int), is_hub=rows["node_id"] == 5)
+    e = pd.DataFrame({"row_id": range(500), "src": rng.integers(0, N, 500), "dst": rng.integers(0, N, 500),
+                      "t": rng.integers(0, (graph.day_index(day) + 1) * graph.DAY_MINUTES, 500), "usd": 10.0,
+                      "payment_format": "ACH", "self_transfer": 0})
+    return folds.Fold(pd.Timestamp(day), rows, truth, e[list(graph.EDGE_COLUMNS)], hubs={5})
+
+
+def test_scaling_never_uses_the_check_day():
+    f = fold()
+    a = graph.fit_transforms(f.learn_rows(), last_day="2022-09-04")
+    f.rows.loc[f.rows["day"] == f.day, features.FEATURES[0]] = 1e9
+    assert a == graph.fit_transforms(f.learn_rows(), last_day="2022-09-04")
+    with pytest.raises(ValueError):
+        graph.fit_transforms(f.rows, last_day="2022-09-04")
+
+
+def test_a_shuffled_run_above_a_line_stops_nothing_but_a_real_leak_does():
+    base = 0.0037
+    fine = gnn_dev.shuffled_verdict(0.5, [0.004] * 18 + [0.009, 0.008], base, 2.0)
+    assert fine["passed"]  # single runs above 2 x guessing are inside the noise (release 1 stopped here)
+    assert not gnn_dev.shuffled_verdict(0.5, [0.02] * 20, base, 2.0)["passed"]
+    assert not gnn_dev.shuffled_verdict(0.01, [0.004] * 19 + [0.011], base, 2.0)["passed"]
+
+
+@torch_only
+def test_check_graph_has_no_labels_and_scores_every_active_account_hubs_too():
+    f = fold()
+    fit, check = gnn_dev.graphs(f, N)
+    assert [str(g.day.date()) for g in fit] == ["2022-09-03", "2022-09-04"] and check.y is None
+    assert 5 in check.seed_index.tolist() and all(5 not in g.seed_index.tolist() for g in fit)
+    c = gnn_dev.config(gnn.load_config(ROOT / "configs" / "gnn.toml"), SETTING, seed=0)
+    r = gnn_dev.fit(fit, c, 2, "sqrt", before=f.day, device="cpu")
+    s = gnn_dev.score(r.model, check, c, device="cpu")
+    assert len(s) == N and np.isfinite(s["score"]).all() and r.epochs_run == 2
+
+
+@torch_only
+def test_check_day_labels_change_no_score():
+    a, b = fold(), fold()
+    b.truth.loc[b.truth["day"] == b.day, "label"] = 1
+    c = gnn_dev.config(gnn.load_config(ROOT / "configs" / "gnn.toml"), SETTING, seed=0)
+    out = []
+    for f in (a, b):
+        fit, check = gnn_dev.graphs(f, N)
+        out.append(gnn_dev.score(gnn_dev.fit(fit, c, 1, "full", before=f.day, device="cpu").model, check, c, device="cpu")["score"])
+    assert (out[0] == out[1]).all()
+
+
+@torch_only
+def test_a_check_day_graph_is_refused_as_a_learning_day():
+    with pytest.raises(trees.NotAllowed):
+        gnn_dev.fit([toy_day("2022-09-05", 0)], cfg(), 1, "sqrt", before="2022-09-05", device="cpu")
+
+
+@torch_only
+def test_the_last_layer_is_32_bit_and_the_network_is_otherwise_the_same():
+    import torch
+
+    g, c = toy_day("2022-09-04", 0), cfg()
+    old, new = gnn.build_model(c), gnn_dev.build_model(c)
+    assert all(torch.equal(a, b) for a, b in zip(old.state_dict().values(), new.state_dict().values()))
+    batch = next(iter(gnn._batches(g, c, seed=0, shuffle=False)))
+    with torch.no_grad():
+        assert torch.equal(old(batch), new(batch))  # in 32-bit throughout they agree
+        with torch.autocast("cpu", dtype=torch.bfloat16):
+            a, b = old(batch), new(batch)
+    rounded = lambda s: torch.equal(s, s.to(torch.bfloat16).float())
+    assert rounded(a) and not rounded(b)
