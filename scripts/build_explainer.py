@@ -336,6 +336,7 @@ def _facts() -> dict:
     f["plan.tries.tree_v2"] = from_json(plan, "validation_try_budget.tree_v2")
 
     vlog = (DOCS / "validation_use_log.md").read_text(encoding="utf-8")
+    vlog = vlog[:vlog.index("\n| 38 |")]  # the page is frozen as release 1, which ends at row 37
     f["log.validation_reads"] = {"v": len(re.findall(r"^\| \d+ \|", vlog, flags=re.M)),
                                  "src": "docs/validation_use_log.md: numbered table rows"}
     ulog = (DOCS / "test_unlock_log.md").read_text(encoding="utf-8")

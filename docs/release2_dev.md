@@ -30,3 +30,28 @@ Written 2026-12-22, before the first run. Settings: `configs/release2.toml`. Res
 Three recipes get **6 distinct settings each**: the repaired tree, the tree with partner columns, and the GNN. The highest mean PR-AUC over the four days wins (seed 0). Settings within 0.005 of the best count as equal, and then the simplest is taken.
 
 One imbalance remains: the partner tree inherits the setting chosen for the tree, and the GNN starts from the setting chosen in release 1 out of 16 grid settings and 8 validation tries.
+
+## What came out (development scores)
+
+Sources: `release2_dev_runs.csv` (every run), `release2_dev_compare.csv` (differences), `release2_single_columns.csv`, all in `docs/results/`.
+
+**Step 3, done.** The release 1 code still gives 0.34843 after 922 rounds on Sep 6. The hub rule finds the same 15 accounts on every check.
+
+**Steps 4 and 5, done.** PR-AUC, average of 3 seeds (the old recipe has one seed):
+
+| Recipe | Settings tried | Sep 5 | Sep 6 | Sep 7 | Sep 8 |
+|---|---|---|---|---|---|
+| Old tree v2 | - | 0.283 | 0.397 | 0.470 | 0.462 |
+| Repaired tree (T2, 40 columns) | 6 | 0.306 | 0.429 | 0.513 | 0.497 |
+| Partner tree (P1, 86 columns) | 6 | 0.385 | 0.515 | 0.589 | 0.573 |
+| GNN | 6 | waits | waits | waits | waits |
+
+- Repaired tree minus old tree v2, average of the days: **+0.033** (range +0.025 to +0.045). Partner tree minus repaired tree: **+0.079** (+0.067 to +0.093). Both hold on each of the four days.
+- The old recipe had a small advantage: its settings and rounds were chosen on Sep 7-8 in release 1.
+- The rule left out the "activity" partner columns. They added nothing measurable. Leaving out the ACH group cost the most.
+- No column alone scores above 0.05 (stop line 0.10).
+
+**What did not go as planned**
+- T1, the tree without a class weight, reached a raw score of 17.9. The line was 15. It was not chosen.
+- T6 had the highest average (0.439). T2 (0.435) was taken because it is within 0.005 and has half the rounds.
+- At 100 alerts a day most recipes are at or near 100% precision, so this budget cannot tell them apart. 50 per 10,000 can.

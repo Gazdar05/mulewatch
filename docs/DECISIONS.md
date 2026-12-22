@@ -11,6 +11,8 @@ Newest first in the first section. The release 1 log below it is history: it is 
 - 2026-12-22: If the GNN misses its headline rule on the final test, the wording is "no clear difference", unless the range clearly favours the tree (Zayyan).
 - 2026-12-22: Zayyan writes at least 20 of the investigator v2 held-out questions. They are not seen or used while building.
 
+- 2026-12-22: Steps 4 and 5 chose, by the rule committed before the runs, tree T2 (square-root class weight) and partner set P1 (40 + 46 columns). Numbers: docs/release2_dev.md.
+
 ## Release 1: the old CLAUDE.md sections, moved unchanged on 2026-12-22
 
 Rule numbers quoted in older documents ("CLAUDE.md rule 13") mean the numbers below. The current rules are in CLAUDE.md.

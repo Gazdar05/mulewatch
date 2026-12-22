@@ -1,0 +1,11 @@
+a,b,day,difference,low,high,reading
+tree,old,2022-09-05,0.0231366,0.0135228,0.0320642,tree is clearly higher
+tree,old,2022-09-06,0.0322468,0.020212,0.0497468,tree is clearly higher
+tree,old,2022-09-07,0.0426022,0.0276353,0.0583686,tree is clearly higher
+tree,old,2022-09-08,0.0352576,0.0204345,0.0531536,tree is clearly higher
+tree,old,all days,0.0333108,0.0244889,0.044495,tree is clearly higher
+partner,tree,2022-09-05,0.0795978,0.0567732,0.103838,partner is clearly higher
+partner,tree,2022-09-06,0.0851617,0.0659256,0.104284,partner is clearly higher
+partner,tree,2022-09-07,0.0761692,0.0569691,0.100978,partner is clearly higher
+partner,tree,2022-09-08,0.0761852,0.0564575,0.0964909,partner is clearly higher
+partner,tree,all days,0.0792785,0.0668091,0.0932706,partner is clearly higher
