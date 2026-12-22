@@ -1,13 +1,65 @@
 # MuleWatch
 
-Graph-based money-mule detection on the IBM AMLworld (HI-Small) synthetic benchmark: a feature-based tree baseline, a graph neural network, and a guard-railed investigator assistant.
+Finds accounts involved in money laundering in a public synthetic benchmark (IBM AMLworld, HI-Small). It compares a tree model with a graph neural network, serves the scores on your own computer, and has a small assistant whose numbers are checked by code.
 
-Status: early build (data loaded and validated; labels, a temporal split, metrics, simple baseline rules and the first features are defined and tested; a first tree model is trained, scored on validation only and described in docs/model_card.md, evaluated on a public synthetic benchmark; the graph for the graph neural network is built and its neighbour sampling is tested against leakage; the GNN is trained and scored on validation only, see docs/gnn_definition.md; a second, regularised tree is scored on validation only, see docs/tree_v2_definition.md; the three models were then scored once on the locked test days, see docs/model_card_v2.md). Results, limits and model cards will be added only after measurement.
+**Evaluated on a public synthetic benchmark.** It says nothing about real banks and is not meant for real decisions.
 
-Evaluated on a public synthetic benchmark; no claim of real-bank performance.
+## Results (release 1)
+
+Each model ranks accounts by risk every day. The test days (Sep 9-10) were opened once, after everything was frozen.
+
+| Model | Test PR-AUC (95% range) | Sep 9 | Sep 10 | Precision at 100 alerts a day | F1 |
+|---|---|---|---|---|---|
+| Graph neural network | 0.403 (0.380-0.426) | 0.338 | 0.548 | 0.985 | 0.380 |
+| Tree v2 | 0.368 (0.344-0.390) | 0.273 | 0.496 | 0.930 | 0.417 |
+| Tree v1 | 0.283 (0.263-0.306) | 0.181 | 0.461 | 0.855 | 0.327 |
+
+PR-AUC says how well the positives are ranked above the rest. Guessing scores 0.003, because only 0.3% of the rows are positive.
+
+**What an audit found afterwards (2026-12-22)**
+
+- Both trees had a setup fault, so the GNN's lead does not show that a graph network is needed. A fair rematch is in progress as release 2.
+- About 160 of the GNN's 197 correct alerts at 100 a day belong to laundering that began before the test days.
+- No model finds laundering without a named pattern at 100 alerts a day (0 of 648), and almost none that is not paid by ACH.
+- The assistant answered **16 of 20** held-out questions correctly. This was first published as 17: the grading code had accepted one wrong answer.
+
+Details and more limits: [model card](docs/model_card_v2.md).
+
+## How it works
+
+1. Transfers go into DuckDB. The days are split in time order, and features use only the past.
+2. A LightGBM tree and a graph neural network (PyTorch Geometric) score each account for each day.
+3. A FastAPI service gives alerts, scores and reasons. It listens on this computer only.
+4. An optional assistant (LangGraph and a small local model) answers questions about the alerts. Code checks every number before it is shown.
+
+## Run it
+
+You need Python 3.11 or newer. The tests need no data:
+
+```
+pip install -e ".[dev,service]"
+pytest
+```
+
+To rebuild the results, download `HI-Small_Trans.csv` and `HI-Small_Patterns.txt` from [Kaggle](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) into `data/raw/`, then run these in order:
+
+```
+python scripts/validate_hi_small.py data/raw/HI-Small_Trans.csv data/raw/HI-Small_Patterns.txt
+python scripts/build_splits.py
+python scripts/build_features.py
+python scripts/build_graph.py
+```
+
+Each training script (`train_tree.py`, `train_tree_v2.py`, `train_gnn.py`) lists its own steps at the top. The GNN needs an NVIDIA card with 8 GB; its install steps are in `pyproject.toml`.
+
+## Read more
+
+- [Interactive explainer](docs/explainer/index.html), written for first-year students (download the folder and open the page)
+- [Decisions](docs/DECISIONS.md) and [open work](docs/TASKS.md)
+- [Data card](docs/data_card.md)
+
+## Credits and licences
+
+The code is under the [MIT licence](LICENSE). The data is not included and keeps its own licence, CDLA-Sharing-1.0: IBM AMLworld (Altman et al., arXiv:2306.16424).
 
 Built with Claude Code as a coding assistant. I made the design decisions (labels, split, metrics) and reviewed each step.
-
-Data: IBM AMLworld synthetic data (Altman et al., arXiv:2306.16424), licence [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/). Raw data is not in this repository; public files hold results only (counts, charts, scores), with no real account ids or transaction rows (docs/data_card.md).
-
-Start here: [notebooks/02_eda_hi_small.ipynb](notebooks/02_eda_hi_small.ipynb), an exploratory analysis of the data with charts and plain-language explanations. Then [notebooks/03_labels.ipynb](notebooks/03_labels.ipynb) and [docs/label_definition.md](docs/label_definition.md): what exactly the project predicts. Then [notebooks/04_split.ipynb](notebooks/04_split.ipynb) and [docs/split_definition.md](docs/split_definition.md): which days are used for training, tuning and the final test. Then [notebooks/05_metrics_and_floor.ipynb](notebooks/05_metrics_and_floor.ipynb) and [docs/metrics_definition.md](docs/metrics_definition.md): how scores are measured, and the simple rules a model must beat. Then [notebooks/06_features.ipynb](notebooks/06_features.ipynb) and [docs/feature_definition.md](docs/feature_definition.md): the first numbers a model will learn from. Then [notebooks/07_features.ipynb](notebooks/07_features.ipynb): speed, bursts and bank size. Then [notebooks/08_network_shape.ipynb](notebooks/08_network_shape.ipynb): fan-in, two-way partners, shared middles and cycles. Then [notebooks/09_tree_model.ipynb](notebooks/09_tree_model.ipynb) and [docs/model_definition.md](docs/model_definition.md): the first tree model, with its rules fixed before validation. Then [notebooks/10_evaluation.ipynb](notebooks/10_evaluation.ipynb) and [docs/model_card.md](docs/model_card.md): which laundering the tree finds, what it relies on, and the leak checks. Then [notebooks/11_gpu_memory.ipynb](notebooks/11_gpu_memory.ipynb) and [docs/gnn_memory.md](docs/gnn_memory.md): whether a graph neural network fits on this laptop's 8 GB card. Then [notebooks/12_graph.ipynb](notebooks/12_graph.ipynb) and [docs/graph_definition.md](docs/graph_definition.md): the graph the GNN will see. Then [notebooks/13_sampling.ipynb](notebooks/13_sampling.ipynb) and [docs/sampling_definition.md](docs/sampling_definition.md): neighbour sampling, the hubs, and how the future is kept out. Then [notebooks/14_gnn_training.ipynb](notebooks/14_gnn_training.ipynb) and [docs/gnn_definition.md](docs/gnn_definition.md): the first GNN runs on the training days only, the shuffled-label check and the 16-setting grid. Then [notebooks/15_gnn_validation.ipynb](notebooks/15_gnn_validation.ipynb): the GNN on the validation days, next to the tree. Then [notebooks/16_gnn_ablations.ipynb](notebooks/16_gnn_ablations.ipynb) and [docs/gnn_ablations.md](docs/gnn_ablations.md): which parts of the GNN do the work. Then [notebooks/17_gnn_profile.ipynb](notebooks/17_gnn_profile.ipynb) and [docs/gnn_profile.md](docs/gnn_profile.md): the GNN's time and memory on an 8 GB card. Then [notebooks/18_tree_v2.ipynb](notebooks/18_tree_v2.ipynb) and [docs/tree_v2_definition.md](docs/tree_v2_definition.md): a second tree with the same number of tries as the GNN. Then [notebooks/19_day18_rehearsal.ipynb](notebooks/19_day18_rehearsal.ipynb) and [docs/model_card_v2.md](docs/model_card_v2.md): the final script rehearsed on the validation days, and the three models side by side; and [docs/day18_checklist.md](docs/day18_checklist.md): what is frozen and what will be reported before the test days are opened. Then [notebooks/20_day18_test.ipynb](notebooks/20_day18_test.ipynb): the one look at the test days, all three models. Then [notebooks/21_score_store.ipynb](notebooks/21_score_store.ipynb): the saved scores the service will use. Then [notebooks/22_service.ipynb](notebooks/22_service.ipynb): the local service that serves them (on this computer only, Sep 3-8 only).
