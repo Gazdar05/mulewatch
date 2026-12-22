@@ -68,6 +68,12 @@ def main(argv=None) -> int:
         check(httpx.get(base + "/alerts", params={"day": closed, "k": 5}, timeout=30).status_code == 422, f"{closed} not refused")
     e = httpx.get(base + "/explain", params={"node_id": a["alerts"][0]["node_id"], "day": "2022-09-07"}, timeout=30).json()
     check(abs(e["base_value"] + e["contributions_total"] - e["score_tree_v2"]) < 1e-6, "reasons do not add up")
+    q = httpx.get(base + "/ask", params={"q": "top 3 on Sep 7"}, timeout=30).json()
+    check(q.get("status") == "answer" and len(q["outputs"][0]["alerts"]) >= 3, "the investigator does not answer")
+    q = httpx.get(base + "/ask", params={"q": "top 3 on Sep 12"}, timeout=30).json()
+    check(q.get("status") == "refused", "the investigator answers a closed day")
+    check(httpx.get(base + "/health", headers={"host": "evil.example"}, timeout=30).status_code == 400, "another host name is answered")
+    check(httpx.get(base + "/metrics", timeout=30).json().get("failures") == 0, "the service had failures")
     check(importlib.util.find_spec("torch") is None, "torch is installed")
     tables = [Path(p).read_text() for p in ("/proc/net/tcp", "/proc/net/tcp6") if Path(p).exists()]
     if tables:

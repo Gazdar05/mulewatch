@@ -26,11 +26,11 @@ Work in progress. The morning summary goes at the top when the work is done.
 | 2 | Lengths, cut-offs, checksums (recipe step 5) | code written |
 | 3 | Set-up comparison of the three recipes with ranges | code written |
 | 4 | Rehearse the test-day code on Sep 9-11 | code written and tested on toy data |
-| 5 | Test-opening checklist | - |
-| 6 | Audit finding 16 and other gaps in tests and CI | - |
-| 7 | Investigator v2 (plan step 9) | - |
-| 8 | Demo export (plan step 10) | - |
-| 9 | Senior review of the whole system | - |
+| 5 | Test-opening checklist | done, numbers filled in after the rehearsal |
+| 6 | Audit finding 16 and other gaps in tests and CI | CI limits done; GNN tests in CI still need a yes (plan item M) |
+| 7 | Investigator v2 (plan step 9) | built; language-model router not measured yet; held-out questions unused |
+| 8 | Demo export (plan step 10) | built; public file refused, needs a decision |
+| 9 | Senior review of the whole system | in progress |
 | 10 | Frontend: one draft screen | only if 1-9 are done |
 
 ## Log
@@ -39,3 +39,6 @@ Work in progress. The morning summary goes at the top when the work is done.
 - 06:20 Training confirmed resumed at epoch 22 (not restarted). Investigator v2 built: 100 frozen questions, request form, keyword router, answers written by code. Development: 38 then 40 of 40 (not a result). Planted bugs: 9 of 12 caught at first; the last missed one (sent and received swapped) needed a second test.
 - 06:25 The public-id check knew only HI-Small's ids; it now covers HI-Medium too (2 million more). Both pass. Demo export built. The public version is refused: 25 of 51 cases could be linked back to one account.
 - 06:30 Protection script now also guards release 1's result files (unchanged since the tag), the frozen recipe and the sealed days. Data card covers HI-Medium; model card v3 drafted with test numbers "pending"; quoted numbers are tested against the files. That test found a small error of mine: the shuffled-label line is 0.01077, not 0.01075 (verdict unchanged: failed).
+- 06:35 `scripts/ask.py` (questions in the terminal) and a read-only `/ask` route for the frontend. Checklist for the test opening written.
+- 06:35 Senior review, fixed so far: (1) the local service answered any host name, so a hostile web page could have read it through DNS rebinding: now refused; (2) no monitoring of the running service: `/metrics` counts answers, refusals and failures, never an account or a question; (3) CI jobs had default rights and no time limit; (4) no drift report for HI-Medium: written, without labels, runs after training. Linter findings: no real bug.
+- 06:35 Copy of CI (fresh clone, no tags, no data, PyTorch hidden): 887 passed, 66 skipped. This was before the `/ask` route; the full suite still has to run after training.

@@ -12,6 +12,7 @@ Models evaluated on a public synthetic benchmark (IBM AMLworld HI-Small). This i
 | `/alerts?day=&k=` | Every account-day that the GNN ranks at place K or better on that day, with the GNN's and tree v2's score and place. K runs from 1 to 1,000 |
 | `/score?node_id=&day=` | One account-day: the GNN's and tree v2's score and place |
 | `/explain?node_id=&day=&top=` | Tree v2's reasons (TreeSHAP contributions of its 40 inputs, the largest `top`, from 1 to 40, default 5). These add up exactly to its raw score: base value + contributions = score. Also totals of the account's transfers in the 3-day window D-2 to D: count, distinct partners, US dollar total and count per payment format, sent and received, plus self-transfers |
+| `/ask?q=` | Added 2026-12-23. Investigator v2 answers a question of at most 300 characters (docs/investigator_v2.md). Keyword rules read the question and code writes the answer: no language model, no GPU. A refusal is a normal answer with `status: refused`. The question is not stored |
 | `/metrics` | Added 2026-12-23. Since the start: number of answers per route and status, the slowest answer per route, and the last failure (route, kind of error, time). Never an account, a query or an error text |
 
 - **Places.** Places follow the Day 5 rule. Tied scores share the best place, and a tie is never broken by node_id. So an alert list can hold more than K account-days when a tie sits at place K. `tied_at_boundary` says how many extra there are. Within a tie the list shows node_id order, but every tied account-day has the same place.

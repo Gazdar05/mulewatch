@@ -19,7 +19,7 @@ from mulewatch import score_store as ss, service as sv
 from mulewatch.investigator import checker as ck, tools as tl
 
 TOOLS = ("alerts", "score", "reasons", "totals")
-DEFAULT_K, TOP = 10, 5
+DEFAULT_K, TOP, MAX_QUESTION = 10, 5, 300
 REFUSALS = {
     "scope": ck.REFUSALS["scope"],
     "day": tl.REFUSALS["day"],
@@ -225,6 +225,22 @@ class InvestigatorV2:
             except tl.ToolRefused as e:
                 refusal = next((k for k, v in REFUSALS.items() if v == str(e)), "scope")
         return out | {"status": "refused", "refusal": refusal, "text": ck.finish(REFUSALS[refusal], None)}
+
+
+def add_ask(app, store: sv.Store):
+    """GET /ask?q=... on the local service. Keyword rules only, so no GPU and no language model. The question is not stored.
+    The tools read a second copy of the routes, so an answer's own look-ups are not counted in /metrics."""
+    from fastapi import HTTPException, Query
+
+    investigator = InvestigatorV2(tl.Tools(sv.create_app(store), store.columns))
+
+    @app.get("/ask")
+    def ask(q: str = Query(..., min_length=1, max_length=MAX_QUESTION)):
+        if not q.strip():
+            raise HTTPException(status_code=422, detail="the question is empty")
+        return {k: v for k, v in investigator.ask(q.strip()).items() if k != "form"}
+
+    return app
 
 
 # ------------------------------------------------------------------ the frozen questions

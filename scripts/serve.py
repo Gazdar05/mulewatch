@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from mulewatch import service  # noqa: E402
+from mulewatch.investigator import v2  # noqa: E402
 
 
 def main(argv=None) -> None:
@@ -25,7 +26,8 @@ def main(argv=None) -> None:
                         help="folder holding docs/, models/ and data/ (default: this repository; in the container: the mounted folder)")
     args = parser.parse_args(argv)
     print(f"checking the saved files in {args.root} ...", flush=True)
-    app = service.create_app(service.load_store(args.root))
+    store = service.load_store(args.root)
+    app = v2.add_ask(service.create_app(store), store)
     print(f"serving on http://{service.APP_HOST}:{args.port} (Sep 3-8 only; Ctrl+C stops it)", flush=True)
     service.run(app, port=args.port)
 
