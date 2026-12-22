@@ -115,11 +115,13 @@ def join_scores(truth: pd.DataFrame, scores: pd.DataFrame) -> pd.DataFrame:
 
 
 def bootstrap_draws(frame: pd.DataFrame, k: int = MAIN_K, draws: int = DRAWS,
-                    seed: int = SEED) -> dict[str, np.ndarray]:
+                    seed: int = SEED, unit: str = "node_id") -> dict[str, np.ndarray]:
     """Re-score on random re-draws of the ACCOUNTS. All days of a drawn account come along,
-    because an account that is active on both days is not two independent pieces of evidence."""
+    because an account that is active on both days is not two independent pieces of evidence.
+    unit="ring" (release 2) re-draws whole rings instead (rings.py): accounts that launder together are
+    not independent evidence either."""
     rng = np.random.default_rng(seed)
-    codes, accounts = pd.factorize(frame["node_id"])
+    codes, accounts = pd.factorize(frame[unit])
     y = frame["label"].to_numpy(dtype=float)
     whole = _Ranking(frame["score"])
     days = [(m, _Ranking(frame["score"].to_numpy()[m]))

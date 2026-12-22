@@ -1,0 +1,59 @@
+# Release 2 development on HI-Small. Committed before the first run; the rules are explained in
+# docs/release2_dev.md. Three recipes, 6 distinct settings each. Settings are listed simplest first.
+
+[choose]
+# Highest mean PR-AUC over the four check days (all active accounts, seed 0). Settings within `noise` of the
+# best count as equal, and then the first one in the list (the simplest) is taken.
+noise = 0.005        # about the spread of 3 seeds in the audit
+seeds = [0, 1, 2]    # the chosen setting of each recipe is run with all three
+
+[stop]
+max_raw_score = 15.0 # step 4: a repaired tree must stay below this
+leak_pr_auc = 0.80   # any development score above this stops the work
+
+[tree.common]        # step 4: the 40 approved columns
+num_leaves = 15
+min_child_samples = 200
+learning_rate = 0.05
+rounds = 300
+bagging_fraction = 0.8
+bagging_freq = 1
+feature_fraction = 0.6
+lambda_l2 = 0.0
+
+[tree.settings]      # weight: how much more a positive counts. "sqrt" = square root of negatives per positive
+T1 = { weight = "none" }
+T2 = { weight = "sqrt" }
+T3 = { weight = "full" }
+T4 = { weight = "sqrt", lambda_l2 = 10.0 }
+T5 = { weight = "sqrt", num_leaves = 31 }
+T6 = { weight = "sqrt", rounds = 600 }
+
+[partner.settings]   # step 5: the setting chosen in step 4, plus partner columns without one group
+P1 = { leave_out = "activity" }
+P2 = { leave_out = "ach" }
+P3 = { leave_out = "link" }
+P4 = { leave_out = "money" }
+P5 = { leave_out = "habits" }
+P6 = { leave_out = "" }
+
+[gnn.common]         # step 6: the frozen release 1 setting, with the last layer in 32-bit
+hidden = 64
+layers = 2
+aggr = "mean"
+lr = 1e-3
+epochs = 13
+
+[gnn.settings]
+G1 = { weight = "full" }
+G2 = { weight = "sqrt" }
+G3 = { weight = "sqrt", epochs = 20 }
+G4 = { weight = "sqrt", lr = 5e-4, epochs = 20 }
+G5 = { weight = "full", hidden = 128 }
+G6 = { weight = "sqrt", hidden = 128 }
+
+[shuffled]           # step 6: replaces the old stop line. The chosen GNN setting on Sep 6, labels in random order
+runs = 20
+# Pass: the real score lies above every shuffled score, and the shuffled mean is below `max_mean_times_base`
+# times guessing. One shuffled run above some line no longer stops anything.
+max_mean_times_base = 2.0

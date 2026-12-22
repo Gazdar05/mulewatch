@@ -31,11 +31,12 @@ def evaluate_all(truth: pd.DataFrame, scores: dict, cutoffs: dict, part: str, kn
 
 
 def paired_difference(truth: pd.DataFrame, a: pd.DataFrame, b: pd.DataFrame, draws: int = metrics.DRAWS,
-                      seed: int = metrics.SEED) -> dict:
-    """PR-AUC of a minus PR-AUC of b, with the middle 95% of the differences over the same re-draws."""
+                      seed: int = metrics.SEED, unit: str = "node_id") -> dict:
+    """PR-AUC of a minus PR-AUC of b, with the middle 95% of the differences over the same re-draws.
+    unit="ring" re-draws whole rings (truth needs a ring column, rings.py)."""
     fa, fb = metrics.join_scores(truth, a), metrics.join_scores(truth, b)
-    da = metrics.bootstrap_draws(fa, draws=draws, seed=seed)["pr_auc"]
-    db_ = metrics.bootstrap_draws(fb, draws=draws, seed=seed)["pr_auc"]
+    da = metrics.bootstrap_draws(fa, draws=draws, seed=seed, unit=unit)["pr_auc"]
+    db_ = metrics.bootstrap_draws(fb, draws=draws, seed=seed, unit=unit)["pr_auc"]
     low, high = np.nanpercentile(da - db_, [2.5, 97.5])
     return {"difference": metrics.pr_auc(fa["label"], fa["score"]) - metrics.pr_auc(fb["label"], fb["score"]),
             "low": float(low), "high": float(high), "share_of_draws_a_higher": float(np.mean(da > db_))}
