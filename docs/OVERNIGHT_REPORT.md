@@ -30,8 +30,25 @@ Work in progress. The morning summary goes at the top when the work is done.
 | 6 | Audit finding 16 and other gaps in tests and CI | CI limits done; GNN tests in CI still need a yes (plan item M) |
 | 7 | Investigator v2 (plan step 9) | built; language-model router not measured yet; held-out questions unused |
 | 8 | Demo export (plan step 10) | built; public file refused, needs a decision |
-| 9 | Senior review of the whole system | in progress |
+| 9 | Senior review of the whole system | done, list below |
 | 10 | Frontend: one draft screen | only if 1-9 are done |
+
+## Senior review: problems ranked by impact
+| # | Problem | State |
+|---|---|---|
+| 1 | GNN training leaked memory and could not finish on this laptop | fixed, same scores on HI-Small |
+| 2 | Investigator v2 could answer about the wrong account | fixed for every router |
+| 3 | The one test-day run had no code, no rehearsal and no protection against running twice | written and tested on toy data; rehearsal after training |
+| 4 | The public-id check did not know HI-Medium's accounts | fixed |
+| 5 | Nothing guarded release 1's result files or the sealed days | fixed (`check_protected.py`) |
+| 6 | Any host name could reach the local service (DNS rebinding) | fixed |
+| 7 | A public demo could be linked back to single accounts | refused by the export; needs Zayyan's decision |
+| 8 | The GNN is never tested in CI: 66 tests skip there | open, needs a yes (PyTorch for CPU in CI) |
+| 9 | The shuffled-label line sits inside the noise | open on purpose: the recipe is frozen. A better line belongs in release 3 |
+| 10 | The service cannot tell you when it fails or slows down | fixed (`/metrics`) |
+| 11 | No drift report for HI-Medium | written, runs after training |
+| 12 | Yesterday's labels are assumed known today | open, a limit of the design (release 3, idea 1) |
+| 13 | Package used but not declared; CI without rights limits or time limit | fixed |
 
 ## Log
 - 06:03 Machine and git checked. Memory leak in the GNN training found and fixed (`7abd769`); last night's "no leak" was wrong.
@@ -45,3 +62,4 @@ Work in progress. The morning summary goes at the top when the work is done.
 - 06:39 Investigator v2: random questions showed it could answer about the wrong account ("account 17" read as place 17, "twenty-first" as 1, and five more kinds). Fixed for every router, 23 new tests. Not re-scored on the development questions: its 3 rounds are used.
 - 06:43 Demo export of the model comparison and leak checks (failed ones shown as FAILED, unmeasured ones as pending). 18 more planted bugs: 16 caught at first, the two missed ones now have tests. 2,500 extreme requests to the service: no failure (code 500). README has a no-download way to try the service, followed as written.
 - 06:44 GNN seed 0 finished all 40 epochs (set-up PR-AUC averages at 10, 20 and 40 epochs: 0.602, 0.615, 0.588; not a result). Seed 1 started. `psutil` was used but not declared: CI would have skipped the memory-guard tests without saying so. Declared, installed in CI, and a test now finds undeclared packages.
+- 06:50 Test-day run keeps the laptop awake. Diagnosis for the GNN's shuffled check is ready in case it fails. One commit went in with a failing test (wrong name in the test); fixed in the next commit.
