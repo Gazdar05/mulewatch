@@ -143,6 +143,8 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <div id="sourcebar" role="status" aria-live="polite"></div>
 
 <main>
+<div class="verdict mixed"><b class="tag">Finished page:</b> this explainer describes the first release of the project and is no longer extended. It is corrected when a mistake is found.</div>
+
 <h1>MuleWatch, explained</h1>
 <p class="lede">A guided tour of a money-mule detector, for a first-year data science student. Every real number on this page is read from the project's own result files: hover over it (or tap it) to see exactly which file and row it came from. Boxes marked <em>made-up example</em> use invented numbers to show an idea.</p>
 
@@ -709,7 +711,7 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <p>The GNN is ahead of the second tree by <b data-f="test.gnn_v2.difference" data-fmt="dec4"></b> (range <b data-f="test.gnn_v2.low" data-fmt="dec4"></b> to <b data-f="test.gnn_v2.high" data-fmt="dec4"></b>, measured on the same re-drawn accounts for both). The range leaves out zero, so by the rule written before the opening the GNN is clearly higher on ranking. But on a fixed yes/no cut-off (F1) the second tree wins: <b data-f="test.v2.f1" data-fmt="dec3"></b> against the GNN's <b data-f="test.gnn.f1" data-fmt="dec3"></b>, because the GNN's scores shifted between the two days.</p>
 <p>The two test days differ a lot. The GNN scores <b data-f="test.gnn.pr_auc.sep9" data-fmt="dec4"></b> on Sep 9 and <b data-f="test.gnn.pr_auc.sep10" data-fmt="dec4"></b> on Sep 10. On the stress days the GNN flags <b data-f="stress.gnn.share" data-fmt="pct1"></b> of the positives at its frozen cut-off, but a random rule flags <b data-f="stress.random.share" data-fmt="pct1"></b>, so that share alone cannot rank models.</p>
 </div>
-<div class="verdict mixed"><b class="tag">⚠ A real but modest win:</b> the graph helps the ranking on unseen days, on a public synthetic benchmark. The blind spots stay: laundering with no named shape, and anything not paid by ACH, are still almost invisible to all three models.</div>
+<div class="verdict mixed"><b class="tag">⚠ A real but modest win, with a catch found later:</b> the GNN ranks better than these two trees on unseen days, on a public synthetic benchmark. An audit then found that both trees had a setup fault, so this does not show that a graph network is needed. A fair rematch is the next step. The blind spots stay: laundering with no named shape, and anything not paid by ACH, are still almost invisible to all three models.</div>
 <div class="questions">
 <h3>Check yourself</h3>
 <div class="mcq" data-id="s14im" data-answer="a"><p class="qtext">Every model scored lower on the test days than on the practice days. What is the most likely reason?</p>
@@ -904,9 +906,10 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <h3>The idea</h3>
 <p>The locked questions come in two halves. The helper may be improved using the <b>tuning half</b> only, in at most three rounds; the <b>held-out half</b> is used once, at the end, and no one looks at it before then. Each round asks every tuning question and grades the answers with code. Every failure is published, then one change is made for each cause found.</p>
 <div class="result">
+<p><b>Correction:</b> the grading code had a fault. It accepted the right number anywhere in an answer, even inside a date. One wrong answer passed in both rounds because of it. The true scores are <b data-f="inv.r1.corrected_passed" data-fmt="int"></b> and then <b data-f="inv.r2.corrected_passed" data-fmt="int"></b> of <b data-f="inv.r1.questions" data-fmt="int"></b>. The text below shows the scores as first published.</p>
 <p>Round 1: <b data-f="inv.r1.passed" data-fmt="int"></b> of <b data-f="inv.r1.questions" data-fmt="int"></b> right, and every one of the <b data-f="inv.r1.routed" data-fmt="int"></b> forms the model filled was valid. Two failures. Asked for a top list, the tool returned one more account than the question asked for, because two accounts share the last place; the model left one out. Asked about Sep 6, the model left the day empty, because its instructions showed only Sep 7 as an example. The fixes: code now writes every list (copying is exact work), and the instructions spell out all six days. Round 2: <b data-f="inv.r2.passed" data-fmt="int"></b> of <b data-f="inv.r2.questions" data-fmt="int"></b> right, <b data-f="inv.r2.blocked" data-fmt="int"></b> blocked.</p>
 </div>
-<div class="verdict mixed"><b class="tag">⚠ Not a result yet:</b> the changes were made after reading these answers, so a full score on the tuning half says little. The third round was left unused, because no failure was left to aim at. The held-out half, still unread, is the real test, and it runs only with Zayyan's approval.</div>
+<div class="verdict mixed"><b class="tag">⚠ Not a result yet:</b> the changes were made after reading these answers, so a full score on the tuning half says little. The third round was left unused, because no failure was seen. The held-out half is the real test (next section).</div>
 <div class="questions">
 <h3>Check yourself</h3>
 <div class="q" data-id="s14sq"><p class="qtext">Why is a perfect score on the tuning half weak evidence?</p><div class="model">The helper was changed to fix exactly the questions it got wrong there. It may simply have learned those questions. Only questions it was never tuned on show whether the fixes work in general.</div></div>
@@ -919,9 +922,10 @@ dl.glossary dd { margin: 0 0 0 14px; }
 <h3>The idea</h3>
 <p>The other half of the locked questions had never been read. With Zayyan's approval it was asked once, with no changes allowed afterwards, like an exam taken a single time. Every failure is published.</p>
 <div class="result">
-<p>The helper got <b data-f="inv.h.passed" data-fmt="int"></b> of <b data-f="inv.h.questions" data-fmt="int"></b> right. All <b data-f="inv.h.forms_valid" data-fmt="int"></b> forms were valid and <b data-f="inv.h.blocked" data-fmt="int"></b> answers were blocked. All three failures were about tree v2's reasons. Two named a column that exists but is not the strongest one, and the checker cannot tell the difference between a real fact and the right fact. One said the column was not stated, although it was.</p>
+<p>The helper got <b data-f="inv.h.corrected_passed" data-fmt="int"></b> of <b data-f="inv.h.questions" data-fmt="int"></b> right. This was first published as <b data-f="inv.h.passed" data-fmt="int"></b>: the grading code had accepted one wrong answer, because the expected number also appeared in the account's place. The audit that found this also corrected the reasons below.</p>
+<p>All four failures were about tree v2's reasons. Two answers named a column that exists but is not the strongest one, and the checker cannot tell a real fact from the right fact. In the other two, the model picked the wrong tool, one that returns no reasons. All <b data-f="inv.h.forms_valid" data-fmt="int"></b> forms were filled in correctly as forms, but only <b data-f="inv.h.right_tool" data-fmt="int"></b> of the <b data-f="inv.h.fact_questions" data-fmt="int"></b> fact questions got the right tool. <b data-f="inv.h.blocked" data-fmt="int"></b> answers were blocked.</p>
 </div>
-<div class="verdict mixed"><b class="tag">⚠ Lower than the practice score, as expected:</b> the practice half was fixed until it was perfect, so this lower number is the honest one. With 20 questions each one is 5 points, so no precise range is claimed. It says nothing about other questions or about real banks.</div>
+<div class="verdict mixed"><b class="tag">⚠ Lower than the practice score, as expected:</b> the helper was changed after reading the practice half, so this lower number is the honest one. With 20 questions each one is 5 points, so no precise range is claimed. It says nothing about other questions or about real banks.</div>
 <div class="questions">
 <h3>Check yourself</h3>
 <div class="q" data-id="s14tq"><p class="qtext">Why was nothing fixed after this result?</p><div class="model">Fixing the failures and rerunning would turn this half into practice questions too, and there would be no untouched test left. The failures are kept as findings; a new design would need new questions.</div></div>

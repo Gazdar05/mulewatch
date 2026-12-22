@@ -1525,6 +1525,42 @@ window.MW_DATA = {
   "inv.h.rewrites": {
    "v": 2,
    "src": "docs/results/investigator_heldout_summary.json: rewrites"
+  },
+  "inv.r1.corrected_passed": {
+   "v": 17,
+   "src": "docs/results/investigator_rescored_summary.csv: row run='tuning round 1', column corrected_passed"
+  },
+  "inv.r1.right_tool": {
+   "v": 12,
+   "src": "docs/results/investigator_rescored_summary.csv: row run='tuning round 1', column right_tool"
+  },
+  "inv.r1.fact_questions": {
+   "v": 12,
+   "src": "docs/results/investigator_rescored_summary.csv: row run='tuning round 1', column fact_questions"
+  },
+  "inv.r2.corrected_passed": {
+   "v": 19,
+   "src": "docs/results/investigator_rescored_summary.csv: row run='tuning round 2', column corrected_passed"
+  },
+  "inv.r2.right_tool": {
+   "v": 12,
+   "src": "docs/results/investigator_rescored_summary.csv: row run='tuning round 2', column right_tool"
+  },
+  "inv.r2.fact_questions": {
+   "v": 12,
+   "src": "docs/results/investigator_rescored_summary.csv: row run='tuning round 2', column fact_questions"
+  },
+  "inv.h.corrected_passed": {
+   "v": 16,
+   "src": "docs/results/investigator_rescored_summary.csv: row run='held-out', column corrected_passed"
+  },
+  "inv.h.right_tool": {
+   "v": 10,
+   "src": "docs/results/investigator_rescored_summary.csv: row run='held-out', column right_tool"
+  },
+  "inv.h.fact_questions": {
+   "v": 12,
+   "src": "docs/results/investigator_rescored_summary.csv: row run='held-out', column fact_questions"
   }
  },
  "tables": {
@@ -12012,43 +12048,43 @@ window.MW_DATA = {
    "id": "Day 13",
    "title": "Day 13",
    "text": "approved as 1a, 2a, 3b, 4a, 5a, 6a with Zayyan's conditions. Sampling only inside the day-D graph, with a time check on the full graph and on every batch; two edge types (sends, rev_sends), each with its own neighbour budget; labels never inside the graph; the budget is the hub cap (5c decided as 4a), the full-batch path keeps every hub transfer (stated). Both paths kept and tested; tests S1-S10 with 17 planted bugs, all caught, including sampling every neighbour = the whole graph. Real checks on TRAIN Sep 3-6 all pass (21), 0 validation reads, no label read. Sep 5 / Sep 6 identical hub counts resolved: the hubs repeat a daily schedule (weekend and weekday sets). PyG's time-aware sampling is inclusive at the seed time: documented, not used. Measured (probe GNN, width 64, 2 layers): full batch 3,991 MiB mixed / 4,985 MiB fp32 on the largest window, sampled under 600 MiB; sampling is not needed for memory, the main setting is chosen on Days 14-15. Neighbour budget fixed by Zayyan at 25 per direction (docs/gnn_neighbour_budget.json; a tunable, fixed before any validation try). See docs/sampling_definition.md. Original text: Neighbour sampling that only uses edges at or before each cut-off; leakage tests for sampling and message passing.",
-   "src": "docs/history/TASKS_release1.md line 32"
+   "src": "docs/history/TASKS_release1.md line 34"
   },
   {
    "id": "Day 14",
    "title": "Day 14",
    "text": "the GNN (GINE per direction, sums in float32 with a LayerNorm; src/mulewatch/gnn.py, configs/gnn.toml), its training loop and run log, trained on the TRAIN holdout only (fit Sep 3-5, check Sep 6). Path rule (D3): sampled 0.4687 against whole graph 0.4106 (outside the sampled 95% range), so sampled is the main path. Shuffled-label check (D11): the first run, stopped on the true Sep 6 labels, failed (0.0140, line 0.0073, hard stop); after Zayyan's approval a fixed 27 epochs scored once gave 0.0039-0.0042 (pass); ten untrained nets 0.0028-0.0094. Seeds (D8) 0.4687, 0.4811, 0.4833; 16-setting grid (D5) all stable, 0.4172-0.5148. 21 of 21 planted bugs caught. Notebook 14 (31 of 31 numbers), explainer section 16. Details: docs/gnn_definition.md, docs/results/gnn_runs.csv. No validation, test or stress row read.",
-   "src": "docs/history/TASKS_release1.md line 34"
+   "src": "docs/history/TASKS_release1.md line 36"
   },
   {
    "id": "Day 15",
    "title": "Day 15",
    "text": "rules D5, D7 and D8 committed (c7c22e7), 8 tries frozen (14e4dc1, the top 8 of the grid: span 0.0460, wider than the seed noise 0.0146), then 8 validation tries: PR-AUC 0.5135-0.5504, every one above tree v1's 0.3929. Rule P picked the simplest: width 64, 2 layers, mean, learning rate 0.001: 0.5358 (95% range 0.5133-0.5619), 0.4685 on new accounts, 0.5441 without hubs. Fitted twice with identical scores; frozen in docs/gnn_manifest.json with the F1 cut-off 3.6934. It finds 0 of 651 unlisted positives at 100 a day and none of the 208 non-ACH ones even at 1,000 a day. 22 of 22 planted bugs caught. Notebook 15, explainer section 17. The shuffled-label check is repeated for this setting on Day 16. Details: docs/gnn_definition.md (Day 15 part). Validation only; test and stress locked.",
-   "src": "docs/history/TASKS_release1.md line 35"
+   "src": "docs/history/TASKS_release1.md line 37"
   },
   {
    "id": "Day 16",
    "title": "Day 16",
    "text": "ablations on the TRAIN holdout only, reported only (docs/gnn_ablations.md). Clearly worse than the base (more than the 0.0215 distance between 3 seeds): no graph, hearing only from payees, no tree columns, a growing graph. No clear effect: layers, neighbour budget, edge inputs, ego ids, hearing only from payers, learning on transfers. One hard stop (the shuffled check of the frozen setting, 0.0077 against 0.0073), diagnosed as noise in the check and accepted by Zayyan; the line is unchanged. Notebook 16, explainer section 18. No validation, test or stress row read.",
-   "src": "docs/history/TASKS_release1.md line 36"
+   "src": "docs/history/TASKS_release1.md line 38"
   },
   {
    "id": "Day 17",
    "title": "Day 17",
    "text": "time and memory of the frozen GNN on TRAIN days (docs/gnn_profile.md). Sampled: 19.1 s per training round, 294 MiB, 2.6-3.5 s to score a day. Full batch: 1.5 s per round, 5,019 MiB, 0.2 s to score a day. Both fit below 6,500 MiB. 8 of 8 planted bugs caught. Notebook 17, explainer section 19.",
-   "src": "docs/history/TASKS_release1.md line 37"
+   "src": "docs/history/TASKS_release1.md line 39"
   },
   {
    "id": "Day 17b",
    "title": "Day 17b",
    "text": "tree v2, a regularised LightGBM with 8 frozen validation tries (docs/tree_v2_definition.md). 36 settings on the TRAIN holdout, then 8 tries: four scored at guessing level (0.0040), a sign of the fragile setup; rule P picked 0.4543 (95% range 0.4307-0.4777), against tree v1 0.3929 and the GNN 0.5358. Two identical fits; shuffled labels pass. Headline tree by rule D17: v2. 14 of 14 planted bugs caught. Notebook 18, explainer section 20.",
-   "src": "docs/history/TASKS_release1.md line 38"
+   "src": "docs/history/TASKS_release1.md line 40"
   },
   {
    "id": "Day 18",
    "title": "Day 18",
    "text": "test (Sep 9-10) and stress (Sep 11-18) opened once for the GNN, tree v1 and tree v2 together, after Zayyan's approval (two lines in docs/test_unlock_log.md). Test PR-AUC: GNN 0.4027 (0.3795-0.4263), tree v2 0.3677 (0.3443-0.3901), tree v1 0.2827 (0.2627-0.3056); same order as validation, all lower. GNN minus tree v2 +0.0350 (0.0209 to 0.0509): clearly higher by the approved wording rule, but the lead shrank from +0.0814 on validation. On F1 at the frozen cut-off tree v2 is higher (0.417 against 0.380): the GNN's scores shifted between days. Blind spots unchanged (0 of 648 unlisted at 100 a day; at most 2 of 169 non-ACH at 1,000). Stress share flagged: GNN 0.824, tree v2 0.730, tree v1 0.701 (random rule 1.000, so this share cannot rank models). No stop line crossed; nothing changed after the opening. Model card v2, notebook 20, explainer section 22. Original text: Fair comparison against the baseline on the SAME test window, SAME labels and SAME metrics (PR-AUC, minority F1, precision/recall at alert budget K, per-pattern). Test window touched once, for both models together (unlock logged in docs/test_unlock_log.md). Model card v2.",
-   "src": "docs/history/TASKS_release1.md line 40"
+   "src": "docs/history/TASKS_release1.md line 42"
   },
   {
    "id": "Phase 4",
@@ -12071,7 +12107,7 @@ window.MW_DATA = {
     "MLflow tracking and model registry (moved here from Day 9 by Zayyan on 2026-12-17): import docs/results/tuning_log.csv, holdout.csv and ablations.csv as MLflow runs first; docs/results/results.csv stays the official record. Export the tree model to ONNX for the browser demo.",
     "Drift monitor (Evidently or custom PSI/KS) comparing recent features with the training window, on a schedule. **Changed 2026-12-21: custom PSI/KS, training against validation only** (the later days stay closed)."
    ],
-   "src": "docs/history/TASKS_release1.md line 42"
+   "src": "docs/history/TASKS_release1.md line 44"
   },
   {
    "id": "Phase 5",
@@ -12082,7 +12118,7 @@ window.MW_DATA = {
     "Figure guardrail: every number in an answer is checked against tool outputs; unsupported sentences are blocked or rewritten.",
     "30-50 questions with expected facts, scored automatically, plus error analysis. Ollama and GNN training never share the GPU."
    ],
-   "src": "docs/history/TASKS_release1.md line 61"
+   "src": "docs/history/TASKS_release1.md line 63"
   },
   {
    "id": "Phase 6",
@@ -12093,7 +12129,7 @@ window.MW_DATA = {
     "README with measured results and limits, model card, data card, licence check of every dependency, CDLA-Sharing-1.0 review of anything derived.",
     "Three-minute demo video (the guardrail refusing an unsupported figure), LinkedIn post, resume bullets. Wording: \"evaluated on a public synthetic benchmark\"."
    ],
-   "src": "docs/history/TASKS_release1.md line 67"
+   "src": "docs/history/TASKS_release1.md line 69"
   }
  ]
 };
