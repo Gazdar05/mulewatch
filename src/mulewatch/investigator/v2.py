@@ -73,6 +73,7 @@ def split_days(question: str) -> tuple[list[str], str]:
 def numbers(rest: str) -> list[int]:
     """Whole numbers written in the question after its days are taken out, as digits, words or 'third'."""
     rest = re.sub(r"\b(?:two|both)\s+models\b|\bthree\s+days\b", " ", rest, flags=re.I)
+    rest = re.sub(rf"\bfirst\s+(?=(?:\d+|{'|'.join(ONES)})\b)", " ", rest, flags=re.I)  # "the first 30" is one number
     out = [int(x.replace(",", "")) for x in re.findall(r"(?<![\w.])(\d[\d,]*)(?:st|nd|rd|th)?\b(?!-day)", rest) if x.strip(",")]
     return out + [WORDS[w] for w in re.findall(r"[a-z]+", rest.lower()) if w in WORDS]
 
@@ -143,15 +144,27 @@ def model_router(llm):
 
 
 # ------------------------------------------------------------------ code decides what may be served
+_BIG = "thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dozen"
+MISREAD = re.compile(  # number words and signs that numbers() would read as another number, so nothing is guessed
+    rf"\b(?:account|node|id)\s*(?:number|no\.?|id)?\s*[#:]?\s*\d+\b"  # an account's own number is not a place
+    rf"|\b(?:{_BIG})(?:th|ieth)?\b|\b(?:thirt|fort|fift|sixt|sevent|eight|ninet)ieth\b|\btwenty[\s-]+(?:{'|'.join(ONES[:9] + NTHS[:9])})\b"
+    r"|(?<![\w;])[-\u2212]\s*\d|\d\.\d|\b\d+e\d"  # -4, 2.5, 1e3
+    r"|;\s*(?:-|\u2013|\u2014|/|to|until|till|through|and|or)\s*(?:the\s+)?\d", re.I)  # "Sep 3-8": the first day was cut out as ;
+SEVERAL = re.compile(rf"\btop\s+(?:\d+|{'|'.join(ONES)})\b", re.I)
+
+
 def settle(question: str, r: Request) -> tuple[Optional[Request], Optional[str]]:
-    """(request to run, None) or (None, refusal). The same for every router."""
+    """(request to run, None) or (None, refusal). The same for every router. A form is only run if the question itself
+    names that day and that one account (or list length): anything else could answer about the wrong account."""
     if ck.out_of_scope(re.sub(r"\btable\b", " ", question, flags=re.I)) == ck.REFUSALS["scope"] or r.tool == "none":
         return None, "scope"
     days, rest = split_days(question)
     if any(d not in ck.SERVED for d in days):
         return None, "day"
-    if r.tool == "unclear" or len(set(days)) != 1 or r.day not in (None, days[0]):
+    if r.tool == "unclear" or len(set(days)) != 1 or r.day not in (None, days[0]) or MISREAD.search(rest):
         return None, "unclear"  # no day in the question, several, or a form that names another one
+    top = SMALL_TOP.search(rest)
+    named = set(numbers(rest)) | ({2 if "runner" in top.group(0).lower() else 1} if top else set())
     size = r.k if r.tool == "alerts" else r.place
     if r.tool == "alerts" and size is None:
         size = DEFAULT_K
@@ -159,13 +172,17 @@ def settle(question: str, r: Request) -> tuple[Optional[Request], Optional[str]]
         return None, "unclear"
     if not 1 <= size <= sv.MAX_K:
         return None, "size"
-    said = set(numbers(rest))
-    if said and size not in said and not (size <= 2 and SMALL_TOP.search(rest)):
-        return None, "unclear"  # the form holds a number the question does not
+    if not named:  # "the riskiest" is one account; a list without a length has the usual length
+        named = {1} if re.search(r"\b(top|highest|riskiest)\b", rest, re.I) else set()
+        named |= {DEFAULT_K} if r.tool == "alerts" else set()
+    elif len(named) > 1:
+        return None, "unclear"
+    if size not in named:
+        return None, "unclear"
     if r.tool == "alerts":
         return Request(tool="alerts", day=days[0], k=size), None
-    if not said and not (size <= 2 and (SMALL_TOP.search(rest) or re.search(r"\b(top|highest|riskiest)\b", rest, re.I))):
-        return None, "unclear"  # no account named: a place was made up
+    if size > 1 and SEVERAL.search(rest):
+        return None, "unclear"  # "money sent by the top 5" asks about five accounts
     return Request(tool=r.tool, day=days[0], place=size), None
 
 

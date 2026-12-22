@@ -147,3 +147,44 @@ def test_grading_needs_the_whole_request_right():
     r = v2.parse_questions("X2 | refuse:day | top 3 on Sep 12")[0]
     assert v2.grade(r, fixed(tool="alerts", day="2022-09-12", k=3))["right"]
     assert v2.grade(r, fixed(tool="none"))["got"] == "refuse:scope" and not v2.grade(r, fixed(tool="none"))["right"]
+
+
+# ---------- found by random questions, 2026-12-23: the wrong account must never be answered
+
+WRONG_ACCOUNT = [
+    ("why is account 17 on Sep 7 flagged?", "reasons", 17),  # an account number is not a place
+    ("money sent by node 12 on Sep 7", "totals", 12),
+    ("score of account number 5 on Sep 7", "score", 5),
+    ("why is the twenty-first place on Sep 7 flagged?", "reasons", 1),
+    ("money sent by the thirty second account on Sep 7", "totals", 2),
+    ("why is place -4 on Sep 7 flagged?", "reasons", 4),
+    ("why is place 2.5 on Sep 7 flagged?", "reasons", 2),
+    ("why is place 1e3 on Sep 7 flagged?", "reasons", 1),
+    ("why is place 2 on Sep 3-8 flagged?", "reasons", 2),
+    ("why is place 2 on Sep 3 to 8 flagged?", "reasons", 2),
+    ("money sent by the top 5 on Sep 7", "totals", 5),
+    ("compare the score of the top account on Sep 7 with place 9", "score", 1),
+    ("compare the scores of place 2 and place 9 on Sep 7", "score", 2),
+    ("why is the runner-up on Sep 7 flagged?", "reasons", 1),
+    ("why is the top account on Sep 7 flagged?", "reasons", 2),
+]
+
+
+@pytest.mark.parametrize("q, tool, place", WRONG_ACCOUNT)
+def test_a_question_that_does_not_name_exactly_this_account_is_refused_for_any_router(q, tool, place):
+    assert v2.settle(q, v2.Request(tool=tool, day=v2.split_days(q)[0][0], place=place)) == (None, "unclear")
+
+
+@pytest.mark.parametrize("q, k", [("show the top hundred on Sep 7", 10), ("list the accounts on Sep 7", 3), ("top 5 on Sep 3-8", 5),
+                                  ("top 2.5 on Sep 7", 2)])
+def test_a_list_length_the_question_does_not_say_is_refused(q, k):
+    assert v2.settle(q, v2.Request(tool="alerts", day=v2.split_days(q)[0][0], k=k)) == (None, "unclear")
+
+
+@pytest.mark.parametrize("q, tool, size", [("why is the runner-up on Sep 7 flagged?", "reasons", 2), ("why is number one on Sep 7 flagged?", "reasons", 1),
+                                           ("money sent by the account at place 3 on Sep 7", "totals", 3), ("score of the 2nd account on Sep 7", "score", 2),
+                                           ("top twenty on Sep 7", "alerts", 20), ("show me the first 30 accounts from Sep 7", "alerts", 30),
+                                           ("list the first five accounts on Sep 7", "alerts", 5), ("why is the first one on Sep 7 flagged?", "reasons", 1), ("list the accounts on Sep 7", "alerts", 10)])
+def test_clear_questions_still_pass(q, tool, size):
+    want = v2.Request(tool=tool, day="2022-09-07", **{"k" if tool == "alerts" else "place": size})
+    assert v2.settle(q, v2.keyword_router(q)) == (want, None)
