@@ -11,7 +11,7 @@ Finished work is in [history/TASKS_release1.md](history/TASKS_release1.md) and [
 | 4 | Repair the tree | done 2026-12-22, [results](release2_dev.md) |
 | 5 | Add partner columns | done 2026-12-22, [results](release2_dev.md) |
 | 6 | The GNN on the same days with the same number of settings | done 2026-12-22, [results](release2_dev.md) |
-| 7 | One clean final test on HI-Medium | [recipe](hi_medium_recipe.md) ready for review, then Zayyan's yes to download, then a separate yes to open |
+| 7 | One clean final test on HI-Medium | [recipe](hi_medium_recipe.md) frozen and download approved 2026-12-22; the test days still need a separate yes |
 | 8 | Publish release 2 | waits for 7 |
 | 9 | Investigator v2: code writes every number and reason | after 6 (it shares the GPU) |
 | 10 | Small static demo | after 6 |

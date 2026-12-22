@@ -12,6 +12,7 @@ Newest first in the first section. The release 1 log below it is history: it is 
 - 2026-12-22: Zayyan writes at least 20 of the investigator v2 held-out questions. They are not seen or used while building.
 
 - 2026-12-22: Step 2 pushed under Zayyan's approval: f472f0a..458ec2b and the tag `release-1`, fast-forward, no force. All 822 tests passed on that commit, CI green. Later commits stay local until a new yes.
+- 2026-12-22: Zayyan approved the HI-Medium recipe (frozen in docs/hi_medium_recipe.md) and the download of HI-Medium. Opening Sep 12-16 still needs its own yes.
 - 2026-12-22: Step 6 chose GNN setting G4 by the committed rule. On the development days the partner tree is clearly higher than the GNN. This is not a test result; HI-Medium decides the headline.
 - 2026-12-22: Steps 4 and 5 chose, by the rule committed before the runs, tree T2 (square-root class weight) and partner set P1 (40 + 46 columns). Numbers: docs/release2_dev.md.
 

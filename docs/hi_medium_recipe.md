@@ -1,6 +1,6 @@
 # HI-Medium: the recipe for the final test
 
-**Complete, ready for Zayyan's review. Not frozen yet.** It is frozen when Zayyan says yes. The frozen commit must be older than the download. After that, nothing here changes.
+**FROZEN 2026-12-22, approved by Zayyan, committed before the download.** Nothing here changes any more. If something turns out to be wrong, a dated note goes into `docs/DECISIONS.md` before the test days are opened, and the report names it.
 
 ## Data
 
@@ -87,7 +87,7 @@ All three recipes are published, whatever comes out.
 
 ## Stop and ask
 
-- Counts differ from the description by more than 1%, or a column is missing or renamed.
+- Counts differ from the description by more than 1% beyond Kaggle's own rounding ("35K" can be 34,500 to 35,499), or a column is missing or renamed.
 - A leak test fails, or one column alone scores above 0.10 on Sep 3-11.
 - The GNN does not fit, or the hub rule finds none or more than 1 in 1,000 accounts.
 - Any PR-AUC above 0.80.
