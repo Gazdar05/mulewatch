@@ -1,7 +1,7 @@
 """No real account id in any tracked (public) file (Day 19, CDLA-Sharing-1.0 follow-up).
 
-With the local database: every tracked text file is searched for every real account id (all are
-9 characters, upper-case hex). Without it (CI): every 9-character upper-case hex word that has a
+With the local databases (HI-Small and HI-Medium): every id-shaped word in a tracked text file is looked up
+among the real account ids (all are 9 characters, upper-case hex). Without them (CI): every 9-character upper-case hex word that has a
 letter is reported, which catches most ids but not the all-digit ones.
 Reads files, git and the database only. Exit 0 only when nothing is found.
 """
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DB = ROOT / "data" / "mulewatch.duckdb"
+DATABASES = (ROOT / "data" / "mulewatch.duckdb", ROOT / "data" / "hi_medium.duckdb")
 TOKEN = re.compile(r"(?<![0-9A-Za-z_])[0-9A-F]{9}(?![0-9A-Za-z_])")
 TEXT_SUFFIXES = {".py", ".sql", ".md", ".csv", ".json", ".ipynb", ".js", ".html", ".toml", ".yml", ".txt", ""}
 
@@ -32,31 +32,36 @@ def tracked_text_files() -> list[Path]:
     return [ROOT / f for f in out.splitlines() if Path(f).suffix.lower() in TEXT_SUFFIXES and (ROOT / f).is_file()]
 
 
-def real_ids(con) -> set[str]:
-    rows = con.execute("SELECT from_account FROM transactions UNION SELECT to_account FROM transactions").fetchall()
-    return {r[0] for r in rows}
+def real_among(words: set[str], databases) -> set[str]:
+    """The words that are an account id in one of the datasets."""
+    import duckdb
 
-
-def problems(ids: set[str] | None) -> list[str]:
-    """ids=None: the shape check only."""
-    found = []
-    for path in tracked_text_files():
-        text = path.read_text(encoding="utf-8", errors="replace")
-        hits = found_ids(text, ids) if ids is not None else hex_like(text)
-        found += [f"{path.relative_to(ROOT).as_posix()}: {h}" for h in sorted(hits)]
+    found = set()
+    for path in databases if words else ():
+        con = duckdb.connect(str(path), read_only=True)
+        found |= {r[0] for r in con.execute("SELECT DISTINCT account FROM accounts WHERE account IN (SELECT unnest(?))", [sorted(words)]).fetchall()}
+        con.close()
     return found
 
 
-def main() -> int:
-    ids = None
-    if DB.exists():
-        import duckdb
+def problems(databases) -> list[str]:
+    """databases=None: the shape check only."""
+    texts = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8", errors="replace") for p in tracked_text_files()}
+    if databases is None:
+        return [f"{name}: {h}" for name, text in texts.items() for h in sorted(hex_like(text))]
+    ids = real_among({w for text in texts.values() for w in TOKEN.findall(text)}, databases)
+    return [f"{name}: {h}" for name, text in texts.items() for h in sorted(found_ids(text, ids))]
 
-        ids = real_ids(duckdb.connect(str(DB), read_only=True))
-    found = problems(ids)
+
+def main() -> int:
+    here = [d for d in DATABASES if d.exists()]
+    found = problems(here or None)
     for p in found:
         print("FOUND:", p)
-    print(f"{'exact' if ids is not None else 'shape'} check: " + ("PASS" if not found else f"FAIL ({len(found)})"))
+    for d in DATABASES:
+        if here and d not in here:
+            print(f"NOTE: not checked against {d.name}, which is not on this computer")
+    print((f"exact check ({', '.join(d.name for d in here)}): " if here else "shape check: ") + ("PASS" if not found else f"FAIL ({len(found)})"))
     return 1 if found else 0
 
 
