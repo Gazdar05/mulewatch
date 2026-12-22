@@ -135,6 +135,23 @@ def test_a_stopped_run_continues_to_the_same_model(tmp_path, smooth):
 
 
 @torch_only
+def test_a_run_stopped_after_its_last_epoch_gives_back_its_model(tmp_path):
+    """Stopped after the last state was saved but before scoring: no epoch is left to run, so the model must come
+    from the saved state, and it must be the same model."""
+    import torch
+
+    fit = [toy_day("2022-09-03", 1), toy_day("2022-09-04", 2)]
+    days, c, kept = [g.day for g in fit], cfg(path="sampled"), {}
+    gnn_dev.fit_epochs(fit, days, c, 2, 3.0, "2022-09-05", lambda net, e: kept.update(net=net), device="cpu", state_path=tmp_path / "s.pt")
+    again = {}
+    gnn_dev.fit_epochs(fit, days, c, 2, 3.0, "2022-09-05", lambda net, e: again.update(net=net), device="cpu", state_path=tmp_path / "s.pt")
+    assert again == {}
+    got = gnn_dev.net_from_state(tmp_path / "s.pt", c, device="cpu")
+    want = kept["net"].state_dict()
+    assert not got.training and all(torch.equal(want[k], got.state_dict()[k]) for k in want)
+
+
+@torch_only
 def test_fit_epochs_refuses_a_check_day():
     with pytest.raises(trees.NotAllowed):
         gnn_dev.fit_epochs([toy_day("2022-09-05", 1)], ["2022-09-05"], cfg(), 1, 1.0, "2022-09-05", lambda *a: None, device="cpu")

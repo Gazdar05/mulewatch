@@ -174,6 +174,16 @@ def ahead(batches, held: int):
         helper.join()
 
 
+def net_from_state(state_path, cfg: dict, device="cuda"):
+    """The model saved in a fit_epochs state file, ready to score. Used when a run stopped after its last epoch's
+    state was saved but before it was scored, so no epoch is left to run."""
+    import torch
+
+    net = build_model(cfg).to(torch.device(device))
+    net.load_state_dict(torch.load(state_path, map_location=device, weights_only=True)["net"])
+    return net.eval()
+
+
 def fit_epochs(fit_graphs, days, cfg: dict, epochs: int, weight: float, before, after_epoch, device="cuda",
                smooth: bool = False, state_path=None, shuffled_labels=None, ahead_by: int = 0):
     """gnn.train for a fixed number of epochs, for graphs that do not fit in memory together.

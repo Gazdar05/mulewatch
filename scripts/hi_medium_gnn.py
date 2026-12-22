@@ -132,10 +132,11 @@ def shuffled() -> None:
     real = labels_of(learn)
     weight, done = trees.positive_weight(np.concatenate(real), G4["weight"]), set(pd.read_csv(path)["seed"]) if path.exists() else set()
     for seed in (s for s in range(SHUFFLES) if s not in done):
-        cfg, kept = config(seed), {}
+        cfg, kept, state = config(seed), {}, hm.DATA / f"state_gnn-shuffled-s{seed}.pt"
         gnn_dev.fit_epochs(learn, LEARN, cfg, length, weight, PLAN.learned_before, lambda net, e: (kept.update(net=net), print(f"shuffled {seed} epoch {e}", flush=True)),
-                           state_path=hm.DATA / f"state_gnn-shuffled-s{seed}.pt", shuffled_labels=gnn.shuffled_label_arrays(real, seed), ahead_by=AHEAD)
-        score = metrics.pr_auc(y, gnn_dev.score(kept["net"], check[0], cfg)["score"].to_numpy())
+                           state_path=state, shuffled_labels=gnn.shuffled_label_arrays(real, seed), ahead_by=AHEAD)
+        net = kept["net"] if "net" in kept else gnn_dev.net_from_state(state, cfg)  # stopped after the last epoch, before scoring
+        score = metrics.pr_auc(y, gnn_dev.score(net, check[0], cfg)["score"].to_numpy())
         hm.add_run({"recipe": "gnn", "length": length, "seed": seed, "day": day, "pr_auc": score, "base_rate": y.mean()}, path)
     print(gnn_dev.shuffled_verdict(runs.query("length == @length and day == @day")["pr_auc"].min(), pd.read_csv(path)["pr_auc"], y.mean(),
                                    hm.CFG["shuffled"]["max_mean_times_base"]))
