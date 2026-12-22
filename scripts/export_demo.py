@@ -2,6 +2,7 @@
 
   python scripts/export_demo.py local  [--k 25]   exact totals -> data/demo/demo.json (not in git)
   python scripts/export_demo.py public [--k 25]   banded totals; refused unless every case looks like at least 10 accounts
+  python scripts/export_demo.py results            model comparison and checks -> data/demo/results.json (totals only)
 Reads only the first K accounts' features and the transfers of Sep 5-8, so it needs little memory. The full checks of the
 saved files are the service's (service.load_store); here the score store's checksum is checked.
 """
@@ -41,11 +42,21 @@ def light_store(root: Path, k: int) -> sv.Store:
                     booster=lgb.Booster(model_file=str(root / manifest["model_file"].split(" ")[0])), columns=manifest["columns"], info={})
 
 
+def write(name: str, content: dict) -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / name
+    path.write_text(json.dumps(content, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print("written", path.relative_to(ROOT).as_posix(), f"{path.stat().st_size / 1024:.0f} KB")
+    return 0
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("form", choices=("local", "public"))
+    p.add_argument("form", choices=("local", "public", "results"))
     p.add_argument("--k", type=int, default=25)
     a = p.parse_args()
+    if a.form == "results":
+        return write("results.json", demo.results(ROOT))
     store = light_store(ROOT, a.k)
     if a.form == "public":
         worst = []
@@ -58,11 +69,7 @@ def main() -> int:
         if min(worst) < demo.ALIKE:
             print("NOT EXPORTED: a case could be linked back to its account")
             return 1
-    OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / ("demo.json" if a.form == "local" else "demo_public.json")
-    path.write_text(json.dumps(demo.export(store, a.k, exact=a.form == "local"), indent=1) + "\n", encoding="utf-8", newline="\n")
-    print("written", path.relative_to(ROOT).as_posix(), f"{path.stat().st_size / 1024:.0f} KB")
-    return 0
+    return write("demo.json" if a.form == "local" else "demo_public.json", demo.export(store, a.k, exact=a.form == "local"))
 
 
 if __name__ == "__main__":

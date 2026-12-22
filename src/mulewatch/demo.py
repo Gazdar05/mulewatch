@@ -8,6 +8,8 @@ exact=False  totals in wide bands, the only form that may ever be public, and on
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -100,3 +102,58 @@ def linkage(edges: pd.DataFrame, nodes, day: pd.Timestamp) -> pd.DataFrame:
     totals = [c for c in t if not c.startswith("mark")]
     return pd.DataFrame({"alike_totals": t.groupby(totals)["n_sent"].transform("size"),
                          "alike_flow": t.groupby(list(t))["n_sent"].transform("size")}).reindex(nodes)
+
+
+# ------------------------------------------------------------------ the model comparison, from the saved result files
+RESULT_FILES = ("compare_test.csv", "hi_medium_setup_runs.csv", "investigator_rescored_summary.csv", "hi_medium_single_columns.csv", "hi_medium_shuffled.csv",
+                "hi_medium_shuffled_gnn.csv", "hi_medium_setup_ranges.csv", "hi_medium_test_ranges.csv")
+SINGLE_COLUMN_LINE, SHUFFLED_LINE = 0.10, 2.0  # docs/hi_medium_recipe.md: the second one is times guessing
+
+
+def results(root: Path) -> dict:
+    """Totals only, so this file may be public. What has no saved file is "pending". Nothing is computed from scores."""
+    folder = Path(root) / "docs" / "results"
+    read = lambda name: pd.read_csv(folder / name) if (folder / name).exists() else None
+
+    t = read("compare_test.csv")
+    release_1 = []
+    for m in ("GNN", "tree v2", "tree v1"):
+        rows = t[t["model"] == m].set_index("view")
+        a = rows.loc["all"]
+        release_1.append({"model": m, "pr_auc": a["pr_auc"], "low": a["pr_auc_low"], "high": a["pr_auc_high"], "guessing": a["base_rate"],
+                          "precision_100": a["precision_100"], "recall_100": a["recall_100"], "f1": a["f1"],
+                          "pr_auc_by_day": {d: float(rows.loc[d, "pr_auc"]) for d in ("2022-09-09", "2022-09-10")}})
+    q = read("investigator_rescored_summary.csv").set_index("run").loc["held-out"]
+
+    def ranges(name: str, note: str):
+        r = read(name)
+        if r is None:
+            return "pending"
+        out = []
+        for m in ("tree", "partner", "gnn"):
+            rows = r[r["recipe"] == m].set_index("day")
+            a = rows.loc["all days"]
+            out.append({"model": m, "pr_auc": float(a["pr_auc"]), "low": float(a["low"]), "high": float(a["high"]),
+                        "pr_auc_by_day": {d: float(v) for d, v in rows["pr_auc"].items() if d != "all days"}})
+        return {"note": note, "models": out}
+
+    single = read("hi_medium_single_columns.csv")["best"].max()
+    checks = [{"check": "highest single column", "value": float(single), "line": SINGLE_COLUMN_LINE,
+               "outcome": "passed" if single <= SINGLE_COLUMN_LINE else "FAILED"}]
+    runs = read("hi_medium_setup_runs.csv")
+    for who, recipe, name in (("trees", "partner", "hi_medium_shuffled.csv"), ("GNN", "gnn", "hi_medium_shuffled_gnn.csv")):
+        s = read(name)
+        if s is not None:  # the recipe's two conditions: the average is under the line, and every real run beats every shuffled one
+            line = SHUFFLED_LINE * float(s["base_rate"].iloc[0])
+            real = runs[(runs["recipe"] == recipe) & runs["day"].isin(s["day"])]["pr_auc"].min()
+        checks.append({"check": f"shuffled labels, {who}", "outcome": "pending"} if s is None else
+                      {"check": f"shuffled labels, {who}", "value": float(s["pr_auc"].mean()), "line": line, "runs": len(s),
+                       "highest": float(s["pr_auc"].max()), "lowest_real": float(real),
+                       "outcome": "passed" if s["pr_auc"].mean() < line and real > s["pr_auc"].max() else "FAILED"})
+    return {"benchmark": "Evaluated on a public synthetic benchmark (IBM AMLworld). It says nothing about real banks.",
+            "release_1_test": {"note": "HI-Small, Sep 9-10, opened once. An audit later found a setup fault in both trees, so the GNN's lead does "
+                                       "not show that a graph network is needed.",
+                               "models": release_1, "investigator_v1": {"right": int(q["corrected_passed"]), "of": int(q["questions"])}},
+            "release_2_setup": ranges("hi_medium_setup_ranges.csv", "HI-Medium, Sep 9-11: set-up days that chose the training length and the "
+                                                                    "cut-offs. This is not a final result."),
+            "release_2_test": ranges("hi_medium_test_ranges.csv", "HI-Medium, Sep 12-16, opened once."), "leak_checks": checks}

@@ -2,6 +2,7 @@
 
 import json
 import re
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -121,3 +122,55 @@ def test_linkage_agrees_with_comparing_the_banded_pictures_one_by_one():
     assert list(got["alike_totals"]) == [sum(v[0] == look[n][0] for v in look.values()) for n in sorted(look)]
     assert list(got["alike_flow"]) == [sum(v == look[n] for v in look.values()) for n in sorted(look)]
     assert got["alike_flow"].max() > 1
+
+
+# ---------- the model comparison for "How it works": saved results only
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def small_root(tmp_path, *leave_out):
+    (tmp_path / "docs" / "results").mkdir(parents=True)
+    for name in demo.RESULT_FILES:
+        source = ROOT / "docs" / "results" / name
+        if source.exists() and name not in leave_out:
+            (tmp_path / "docs" / "results" / name).write_bytes(source.read_bytes())
+    return tmp_path
+
+
+def test_release_1_numbers_are_the_saved_ones():
+    out = demo.results(ROOT)["release_1_test"]
+    assert [(m["model"], round(m["pr_auc"], 3), m["pr_auc_by_day"]["2022-09-09"]) for m in out["models"]] == [
+        ("GNN", 0.403, 0.337628), ("tree v2", 0.368, 0.272644), ("tree v1", 0.283, 0.180904)]
+    assert out["investigator_v1"] == {"right": 16, "of": 20} and "setup fault" in out["note"]
+
+
+def test_what_is_not_measured_says_pending_and_never_a_number(tmp_path):
+    out = demo.results(small_root(tmp_path, "hi_medium_setup_ranges.csv", "hi_medium_shuffled_gnn.csv", "hi_medium_test_ranges.csv"))
+    assert out["release_2_setup"] == out["release_2_test"] == "pending"
+    checks = {c["check"]: c for c in out["leak_checks"]}
+    assert checks["shuffled labels, GNN"]["outcome"] == "pending"
+
+
+def test_a_failed_check_is_shown_as_failed(tmp_path):
+    checks = {c["check"]: c for c in demo.results(ROOT)["leak_checks"]}
+    tree = checks["shuffled labels, trees"]
+    assert tree["outcome"] == "FAILED" and tree["value"] == pytest.approx(0.01111, abs=1e-5) and tree["line"] == pytest.approx(0.01077, abs=1e-5)
+    assert checks["highest single column"]["outcome"] == "passed" and checks["highest single column"]["value"] == pytest.approx(0.0470487)
+
+
+def test_setup_scores_are_labelled_as_not_final(tmp_path):
+    root = small_root(tmp_path, "hi_medium_setup_ranges.csv", "hi_medium_test_ranges.csv")
+    pd.DataFrame([{"day": d, "pr_auc": 0.5, "low": 0.4, "high": 0.6, "recipe": r} for r in ("tree", "partner", "gnn") for d in ("2022-09-09", "all days")]
+                 ).to_csv(root / "docs" / "results" / "hi_medium_setup_ranges.csv", index=False)
+    out = demo.results(root)["release_2_setup"]
+    assert "not a final result" in out["note"] and out["models"][2] == {"model": "gnn", "pr_auc": 0.5, "low": 0.4, "high": 0.6, "pr_auc_by_day": {"2022-09-09": 0.5}}
+
+
+def test_a_shuffled_run_as_good_as_a_real_one_fails_even_under_the_line(tmp_path):
+    root = small_root(tmp_path, "hi_medium_shuffled_gnn.csv")
+    f = root / "docs" / "results"
+    pd.DataFrame({"recipe": "gnn", "seed": [0, 1, 2], "day": "2022-09-11", "pr_auc": [0.004, 0.009, 0.004], "base_rate": 0.005}).to_csv(f / "hi_medium_shuffled_gnn.csv", index=False)
+    for real, want in ((0.008, "FAILED"), (0.6, "passed")):
+        pd.DataFrame({"recipe": ["gnn", "partner"], "seed": 0, "day": "2022-09-11", "pr_auc": [real, 0.6]}).to_csv(f / "hi_medium_setup_runs.csv", index=False)
+        assert {c["check"]: c["outcome"] for c in demo.results(root)["leak_checks"]}["shuffled labels, GNN"] == want
