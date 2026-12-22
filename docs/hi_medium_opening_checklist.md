@@ -1,0 +1,39 @@
+# Opening the HI-Medium test days (Sep 12-16): checklist
+
+One page to read before saying yes. **The days are still sealed. Only Zayyan's separate yes opens them, and they open once.**
+
+## 1. Before
+- [ ] GNN training and its shuffled check are finished and logged.
+- [ ] `docs/hi_medium_frozen.json` is committed: training lengths, F1 cut-offs, sha256 of the 9 model files, GNN scaling.
+- [ ] The rehearsal on Sep 9-11 gives the saved numbers (`docs/results/hi_medium_rehearsal.csv`).
+- [ ] Full test suite, `prepush_check.py`, `check_protected.py`, `check_public_ids.py` pass on the commit that will run.
+- [ ] `python scripts/hi_medium_test.py check` prints "everything is frozen and unchanged".
+- [ ] Ollama is closed, the laptop is plugged in, other heavy programs are closed, 15 GB of disk is free.
+
+## 2. The command
+```
+python scripts/hi_medium_test.py open --yes "<Zayyan's own words>"
+```
+It writes one line to `docs/hi_medium_opening_log.md` **before** it reads a label, scores all nine models, and shows numbers only at the end. It refuses to run if a model, the raw data, the recipe, the hub list or the code changed, and it refuses a second run once a result exists. If it crashes before any score is shown, only the same code may run again, with `--again "<reason>"`, and that is logged too.
+
+## 3. What is decided already (docs/hi_medium_recipe.md)
+- **"Clearly beats"** = the ring-based range of the average daily difference is above 0 **and** at least 4 of 5 days are won.
+- The partner tree is the tree candidate if it clearly beats the repaired tree; otherwise the repaired tree is.
+- The GNN is the headline only if it clearly beats the partner tree (and the repaired tree, if that is the candidate).
+- Otherwise the tree candidate is the headline, with the words **"no clear difference"**, or "the tree is clearly higher" if the whole range is below 0.
+- All three recipes are published, whatever comes out. Nothing is tuned, dropped or re-run afterwards.
+
+## 4. Stop lines
+- **Any PR-AUC above 0.80** is a finding to explain, not a result.
+- Opened labels that do not fit the database row by row stop the run before anything is scored.
+
+## 5. Words
+Say "evaluated on a public synthetic benchmark", "accounts involved in laundering", "found no sign of leakage". Never "proved", "mules", "production-ready", accuracy, or a comparison with HI-Small scores or published papers.
+
+## 6. Open risks
+1. **The tree shuffled-label check failed as written** (0.01111 against 0.01077). Its cause is understood and the line was not moved, but a reader may still object.
+2. **F1 may look poor:** its cut-off comes from Friday to Sunday and is used from Monday to Friday.
+3. **Friday Sep 16** has 3.0 million transfers, more than any learning day.
+4. **Age:** the models learned until Sep 8 and are used up to eight days later.
+5. **Same simulator** as HI-Small, so a good result says nothing about a real bank.
+6. If set-up scores and test scores differ a lot, both are reported. The set-up days chose lengths and cut-offs, so they flatter the models a little.
