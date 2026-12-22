@@ -11,6 +11,8 @@ from __future__ import annotations
 import copy
 import math
 import os
+import queue
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -125,13 +127,61 @@ class DiskGraphs:
         return self._held[1]
 
 
+def scaling_by_column(read) -> dict:
+    """graph.fit_transforms for tables too big for memory: read(column) gives that column of the learning rows."""
+    mean, std, rows = {}, {}, 0
+    for c in features.FEATURES:
+        v = np.asarray(read(c), dtype=float)
+        v = pd.Series(v if c in graph.NOT_LOGGED else graph._signed_log(v))
+        s = float(v.std(skipna=True, ddof=0))
+        mean[c], std[c], rows = float(v.mean(skipna=True)), 1.0 if s == 0 or np.isnan(s) else s, len(v)
+    return {"mean": mean, "std": std, "rows": rows, "not_logged": list(graph.NOT_LOGGED), "empty_columns": list(graph.EMPTY_COLUMNS)}
+
+
+def ahead(batches, held: int):
+    """The same items in the same order, made by one helper thread while the GPU works on the one before."""
+    box, stop, end = queue.Queue(maxsize=held), threading.Event(), object()
+
+    def put(item) -> None:
+        while not stop.is_set():
+            try:
+                return box.put(item, timeout=0.1)
+            except queue.Full:
+                pass
+
+    def make() -> None:
+        try:
+            for b in batches:
+                put((b, None))
+                if stop.is_set():
+                    return
+            put((end, None))
+        except BaseException as err:  # handed to the reader, which raises it
+            put((end, err))
+
+    helper = threading.Thread(target=make, daemon=True)
+    helper.start()
+    try:
+        while True:
+            b, err = box.get()
+            if err is not None:
+                raise err
+            if b is end:
+                return
+            yield b
+    finally:
+        stop.set()
+        helper.join()
+
+
 def fit_epochs(fit_graphs, days, cfg: dict, epochs: int, weight: float, before, after_epoch, device="cuda",
-               smooth: bool = False, state_path=None, shuffled_labels=None):
+               smooth: bool = False, state_path=None, shuffled_labels=None, ahead_by: int = 0):
     """gnn.train for a fixed number of epochs, for graphs that do not fit in memory together.
 
     after_epoch(net, epoch) is called after every epoch. state_path: where to save the training state after each
     epoch, so a stopped run continues with the same batches. smooth: the learning rate falls along a half cosine and
-    after_epoch gets a running average of the weights. shuffled_labels: labels per day that replace the real ones."""
+    after_epoch gets a running average of the weights. shuffled_labels: labels per day that replace the real ones.
+    ahead_by: how many batches a helper thread prepares in advance (same batches, same model)."""
     import torch
 
     before = pd.Timestamp(before)
@@ -161,7 +211,8 @@ def fit_epochs(fit_graphs, days, cfg: dict, epochs: int, weight: float, before, 
             g = fit_graphs[i]
             if shuffled_labels is not None:
                 g = sampling.DayGraph(g.data, g.seed_index, torch.from_numpy(shuffled_labels[i]), g.day, g.window)
-            for b in gnn._batches(g, cfg, seed=gnn._batch_seed(seed, epoch, i), shuffle=True):
+            made = gnn._batches(g, cfg, seed=gnn._batch_seed(seed, epoch, i), shuffle=True)
+            for b in ahead(made, ahead_by) if ahead_by else made:
                 b = gnn._to(b, dev)
                 if smooth:
                     for group in opt.param_groups:
@@ -182,7 +233,7 @@ def fit_epochs(fit_graphs, days, cfg: dict, epochs: int, weight: float, before, 
                         for a, p in zip(average.parameters(), net.parameters()):
                             a.lerp_(p, 1 - decay)
                 total, count = total + float(loss.detach()) * len(b.y), count + len(b.y)
-            g = b = None
+            g = b = made = None
         losses.append(total / count)
         if not np.isfinite(losses[-1]):
             raise FloatingPointError(f"the loss is not a number after epoch {epoch}")

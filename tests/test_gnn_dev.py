@@ -138,3 +138,55 @@ def test_a_stopped_run_continues_to_the_same_model(tmp_path, smooth):
 def test_fit_epochs_refuses_a_check_day():
     with pytest.raises(trees.NotAllowed):
         gnn_dev.fit_epochs([toy_day("2022-09-05", 1)], ["2022-09-05"], cfg(), 1, 1.0, "2022-09-05", lambda *a: None, device="cpu")
+
+
+def test_scaling_read_one_column_at_a_time_is_the_same_scaling():
+    learn = fold("2022-09-07").learn_rows().reset_index(drop=True)
+    learn.loc[::7, graph.EMPTY_COLUMNS[0]] = np.nan
+    learn[features.FEATURES[1]] = 3.0  # a constant column: spread 0 becomes 1
+    want = graph.fit_transforms(learn, last_day="2022-09-06")
+    got = gnn_dev.scaling_by_column(lambda c: learn[c])
+    for k in ("mean", "std"):
+        assert got[k] == pytest.approx(want[k], rel=1e-12, abs=1e-15)
+    assert got["rows"] == want["rows"] and set(got) == set(want)
+
+
+def test_ahead_keeps_the_order_passes_errors_on_and_lets_go_when_stopped():
+    import threading
+
+    assert list(gnn_dev.ahead(iter(range(50)), 3)) == list(range(50))
+
+    def broken():
+        yield 1
+        raise ValueError("inside")
+    with pytest.raises(ValueError, match="inside"):
+        list(gnn_dev.ahead(broken(), 3))
+    before = threading.active_count()
+    g = gnn_dev.ahead(iter(range(10_000)), 2)
+    assert next(g) == 0
+    g.close()
+    assert threading.active_count() == before
+
+
+@torch_only
+def test_batches_made_ahead_give_the_same_batches_and_model(tmp_path):
+    import torch
+    from mulewatch import sampling
+
+    fit, c, out = [toy_day("2022-09-03", 1), toy_day("2022-09-04", 2)], cfg(path="sampled"), []
+    prints = [[sampling.batch_fingerprint(b) for b in make(gnn._batches(fit[0], c, seed=5, shuffle=True))]
+              for make in (list, lambda g: gnn_dev.ahead(g, 4))]
+    assert prints[0] == prints[1] and len(prints[0]) > 1
+    for held in (0, 4):
+        gnn_dev.fit_epochs(fit, [g.day for g in fit], c, 3, 3.0, "2022-09-05",
+                           lambda net, e: out.append({k: v.clone() for k, v in net.state_dict().items()}) if e == 3 else None, device="cpu", ahead_by=held)
+    assert all(torch.equal(out[0][k], out[1][k]) for k in out[0])
+
+
+@torch_only
+def test_a_check_day_on_disk_carries_no_labels(tmp_path):
+    f = fold()
+    _, check = gnn_dev.graphs(f, N)
+    disk = gnn_dev.DiskGraphs(tmp_path, [f.day])
+    disk.save(check)
+    assert disk[0].y is None and disk[0].seed_index.tolist() == check.seed_index.tolist()
