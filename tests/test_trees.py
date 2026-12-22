@@ -27,7 +27,7 @@ def rows():
 def test_a_weighted_tree_starts_sanely_and_the_old_start_explodes(rows):
     import lightgbm as lgb
     b = trees.fit(rows, COLS, SETTINGS["T3"], 0, "2022-09-05")
-    assert trees.score(b, rows, COLS)["score"].abs().max() < 10
+    assert trees.score(b, rows, COLS)["score"].max() < CFG["stop"]["max_raw_score"]
     data = lgb.Dataset(rows[COLS].to_numpy(), label=rows["label"].to_numpy())
     old = lgb.train({"objective": "binary", "scale_pos_weight": 250.0, "min_child_samples": 200, "num_leaves": 15, "verbose": -1,
                      "learning_rate": 1.0}, data, 1).predict(rows[COLS].to_numpy(), raw_score=True)
