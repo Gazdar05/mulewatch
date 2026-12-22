@@ -6,12 +6,14 @@ What it does:
 - /score    one account-day: GNN and tree v2 score and rank
 - /explain  why tree v2 scored it so (TreeSHAP reasons that add up to its raw score) plus counts of
             the account's transfers in the 3-day window (totals only, never single transfers)
+- /metrics  since the start: answers by route and status, slowest answer, failures (no account, no query)
 
 What it cannot do, by construction:
 - serve any day outside Sep 3-8: the API refuses the day before it asks the store, and the store
   refuses it again (score_store.sample_label); the test and stress days were never loaded
 - give ground truth: nothing in this file reads the split, the truth tables or the raw data base
 - listen beyond this computer: the only host it accepts is 127.0.0.1
+- answer a web page that points its own name at 127.0.0.1 (DNS rebinding): only LOCAL_NAMES are answered
 
 Sep 3-6 answers carry the IN-SAMPLE warning (the models were fitted on those days). Every answer
 says the models were evaluated on a public synthetic benchmark. Accounts appear only as node_id.
@@ -23,6 +25,7 @@ import hashlib
 import json
 import math
 import re
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -33,6 +36,7 @@ import pandas as pd
 from . import db, features, graph, model, score_store as ss
 
 APP_HOST = "127.0.0.1"
+LOCAL_NAMES = [APP_HOST, "localhost", "testserver"]  # testserver: FastAPI's in-process client (investigator, tests)
 MAX_K = 1000
 MAX_TOP = 40
 SERVED_DAYS = (*ss.IN_SAMPLE_DAYS, *ss.VALIDATION_DAYS)
@@ -153,11 +157,50 @@ def _stamp(day: pd.Timestamp, body: dict) -> dict:
     return out
 
 
+class Metrics:
+    """Counts kept in memory since the start. Routes only: never a query, an account or an error text."""
+
+    def __init__(self):
+        self.since = pd.Timestamp.now().isoformat(timespec="seconds")
+        self.requests: dict[str, dict[str, int]] = {}
+        self.slowest_ms: dict[str, float] = {}
+        self.failures, self.last_failure = 0, None
+
+    def add(self, route: str, status: int, seconds: float, error: Exception | None = None) -> None:
+        by = self.requests.setdefault(route, {})
+        by[str(status)] = by.get(str(status), 0) + 1
+        self.slowest_ms[route] = max(self.slowest_ms.get(route, 0.0), round(seconds * 1000, 1))
+        if status >= 500:
+            self.failures += 1
+            self.last_failure = {"route": route, "error": type(error).__name__ if error else None,
+                                 "at": pd.Timestamp.now().isoformat(timespec="seconds")}
+
+    def body(self) -> dict:
+        return {"since": self.since, "requests": self.requests, "slowest_ms": self.slowest_ms,
+                "failures": self.failures, "last_failure": self.last_failure}
+
+
 def create_app(store: Store):
     from fastapi import Depends, FastAPI, HTTPException, Query
+    from starlette.middleware.trustedhost import TrustedHostMiddleware
 
     app = FastAPI(title="MuleWatch local scoring service", version="day21",
                   description=BENCHMARK + " Serves Sep 3-8 only.", docs_url="/docs", redoc_url=None)
+    metrics = Metrics()
+
+    @app.middleware("http")
+    async def count(request, call_next):
+        path, start = request.url.path, time.perf_counter()
+        route = path if any(getattr(r, "path", None) == path for r in app.routes) else "other"
+        try:
+            response = await call_next(request)
+        except Exception as e:  # counted, then left to FastAPI: a plain 500 for the caller, the trace on the console
+            metrics.add(route, 500, time.perf_counter() - start, e)
+            raise
+        metrics.add(route, response.status_code, time.perf_counter() - start)
+        return response
+
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=LOCAL_NAMES)  # outermost: runs before everything
 
     def day_param(day: str = Query(..., description="YYYY-MM-DD, Sep 3-8 2022 only")) -> pd.Timestamp:
         try:
@@ -178,6 +221,10 @@ def create_app(store: Store):
         return {"status": "ok", "toy": bool(store.info.get("toy", False)), "benchmark": BENCHMARK, "days": list(SERVED_DAYS),
                 "in_sample_days": list(ss.IN_SAMPLE_DAYS), "warning": ss.WARNING,
                 "store_checksum": store.info.get("store_checksum"), "model_sha256": store.info.get("model_sha256")}
+
+    @app.get("/metrics")
+    def metrics_route():
+        return metrics.body()
 
     @app.get("/alerts")
     def alerts(day: pd.Timestamp = Depends(day_param), k: int = Query(100, ge=1, le=MAX_K)):

@@ -223,6 +223,41 @@ def test_evidence_holds_no_raw_rows(client):
 REAL = (ROOT / ss.STORE_FILE).exists() and (ROOT / "data" / "graph" / "edges_train.parquet").exists()
 
 
+@pytest.mark.parametrize("host", ["evil.example", "evil.example:8000", "127.0.0.1.evil.example"])
+def test_a_web_page_on_another_name_cannot_use_the_service(client, host):
+    # DNS rebinding: a hostile page points its own name at 127.0.0.1 and the browser sends that name as Host
+    assert client.get("/health", headers={"host": host}).status_code == 400
+    assert client.get("/alerts?day=2022-09-07&k=2", headers={"host": host}).status_code == 400
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1:8000", "localhost:8000"])
+def test_this_computers_own_names_still_work(client, host):
+    assert client.get("/health", headers={"host": host}).status_code == 200
+
+
+def test_metrics_count_answers_refusals_and_failures_without_naming_an_account():
+    store = toy_store()
+    c = TestClient(sv.create_app(store), raise_server_exceptions=False)
+    node = c.get("/alerts?day=2022-09-07&k=1").json()["alerts"][0]["node_id"]
+    c.get("/alerts?day=2022-09-12&k=1")  # refused
+    c.get("/score?day=2022-09-07&node_id=987654321")  # unknown
+    c.get("/wp-login.php")  # not a route: must not become a new line
+    c.get("/another-guess")
+
+    def broken(*a, **k):
+        raise RuntimeError("the store broke at 987654321")
+    store.explain = broken
+    r = c.get(f"/explain?day=2022-09-07&node_id={node}")
+    assert r.status_code == 500
+    m = c.get("/metrics").json()
+    assert m["requests"]["/alerts"] == {"200": 1, "422": 1}
+    assert m["requests"]["/score"] == {"404": 1} and m["requests"]["/explain"] == {"500": 1}
+    assert m["requests"]["other"] == {"404": 2}
+    assert m["failures"] == 1 and m["last_failure"]["route"] == "/explain" and m["last_failure"]["error"] == "RuntimeError"
+    assert "987654321" not in str(m)
+    assert set(m["slowest_ms"]) == set(m["requests"]) and all(v >= 0 for v in m["slowest_ms"].values())
+
+
 @pytest.fixture(scope="module")
 def real():
     pytest.importorskip("lightgbm")

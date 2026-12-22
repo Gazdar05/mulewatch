@@ -25,6 +25,18 @@ PR-AUC says how well the positives are ranked above the rest. Guessing scores 0.
 
 Details and more limits: [model card](docs/model_card_v2.md).
 
+## Release 2 (in progress)
+
+Three recipes were fixed in writing before the new data was downloaded: a repaired tree, the same tree with columns about an account's partners, and the graph network. They are trained on a second dataset of the same family, HI-Medium.
+
+| Model | HI-Medium test, Sep 12-16 |
+|---|---|
+| Repaired tree | pending |
+| Tree with partner columns | pending |
+| Graph neural network | pending |
+
+The test days are still sealed and will be opened once. The rules that decide the headline are in the [recipe](docs/hi_medium_recipe.md); the limits are in the [draft model card](docs/model_card_v3.md).
+
 ## How it works
 
 1. Transfers go into DuckDB. The days are split in time order, and features use only the past.
