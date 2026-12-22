@@ -174,3 +174,10 @@ def test_a_shuffled_run_as_good_as_a_real_one_fails_even_under_the_line(tmp_path
     for real, want in ((0.008, "FAILED"), (0.6, "passed")):
         pd.DataFrame({"recipe": ["gnn", "partner"], "seed": 0, "day": "2022-09-11", "pr_auc": [real, 0.6]}).to_csv(f / "hi_medium_setup_runs.csv", index=False)
         assert {c["check"]: c["outcome"] for c in demo.results(root)["leak_checks"]}["shuffled labels, GNN"] == want
+
+
+def test_a_single_column_above_its_line_is_shown_as_failed(tmp_path):
+    root = small_root(tmp_path)
+    pd.DataFrame({"day": "2022-09-09", "column": ["a", "b"], "best": [0.02, 0.11], "base_rate": 0.002}).to_csv(
+        root / "docs" / "results" / "hi_medium_single_columns.csv", index=False)
+    assert demo.results(root)["leak_checks"][0]["outcome"] == "FAILED"

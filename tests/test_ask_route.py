@@ -28,6 +28,7 @@ def test_an_answer_comes_from_the_saved_scores(client):
     assert body["status"] == "answer" and [a["node_id"] for a in body["outputs"][0]["alerts"]] == want
     assert body["request"] == {"tool": "alerts", "day": "2022-09-07", "place": None, "k": 2}
     assert "public synthetic benchmark" in body["text"]
+    assert set(body) == {"question", "request", "outputs", "status", "refusal", "text"}  # not the router's unchecked form
 
 
 @pytest.mark.parametrize("q, refusal", [("top 3 on Sep 12", "day"), ("who is the owner of place 1 on Sep 7", "scope"),
