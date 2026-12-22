@@ -9,6 +9,7 @@ Three differences from release 1:
 from __future__ import annotations
 
 import copy
+import gc
 import math
 import os
 import queue
@@ -117,6 +118,7 @@ class DiskGraphs:
         day = self.days[i]
         if self._held[0] != day:
             self._held = (None, None)
+            gc.collect()  # the batch maker leaves reference loops, so without this old days pile up in memory
             a = torch.load(self.path(day), weights_only=True)
             data = HeteroData()
             data[sampling.NODE].x = a["x"]

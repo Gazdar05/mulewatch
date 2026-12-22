@@ -226,3 +226,27 @@ def test_a_bank_first_seen_after_the_counting_days_gets_the_average_only_when_al
     day.loc[4, "out_count"] = np.nan
     with pytest.raises(ValueError, match="out_count"):
         graph.node_matrix(day, t, N, may_be_empty=("bank_size_bin",))
+
+
+@torch_only
+def test_the_day_before_is_gone_from_memory_when_the_next_one_is_loaded(tmp_path):
+    """The batch maker leaves reference loops around a day graph, which only the garbage collector frees. Waiting
+    for it let old HI-Medium days pile up (4 to 17 GB, 2026-12-23)."""
+    import gc
+    import weakref
+
+    disk = gnn_dev.DiskGraphs(tmp_path, ["2022-09-03", "2022-09-04"])
+    for g in (toy_day("2022-09-03", 1), toy_day("2022-09-04", 2)):
+        disk.save(g)
+    gc.disable()
+    try:
+        g = disk[0]
+        loop = [g]
+        loop.append(loop)  # what the batch maker does: a loop that holds the day
+        old = weakref.ref(g.data)
+        g = loop = None
+        assert old() is not None
+        disk[1]
+        assert old() is None
+    finally:
+        gc.enable()
