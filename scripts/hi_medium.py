@@ -81,7 +81,7 @@ def load() -> int:
 
 def build() -> int:
     con = db.connect(DB)
-    sealed.tune(con, OUT / "spill")
+    sealed.tune(con, OUT / "spill", memory="4GB")
     sealed.check_sealed(con, sealed.HI_MEDIUM)
     for day in sealed.HI_MEDIUM.days("learn") + sealed.HI_MEDIUM.days("setup"):
         if (OUT / f"truth_{day}.parquet").exists():  # written last, so the day is complete

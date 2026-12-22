@@ -89,3 +89,52 @@ def test_the_last_layer_is_32_bit_and_the_network_is_otherwise_the_same():
             a, b = old(batch), new(batch)
     rounded = lambda s: torch.equal(s, s.to(torch.bfloat16).float())
     assert rounded(a) and not rounded(b)
+
+
+@torch_only
+def test_graphs_from_disk_give_the_same_batches_and_the_same_model_as_release_1_training(tmp_path):
+    import torch
+    from mulewatch import sampling
+
+    fit = [toy_day("2022-09-03", 1), toy_day("2022-09-04", 2)]
+    disk = gnn_dev.DiskGraphs(tmp_path, [g.day for g in fit])
+    for g in fit:
+        disk.save(g)
+    c = cfg(path="sampled")
+    for a, b in zip(fit, disk):
+        one, two = ([sampling.batch_fingerprint(x) for x in gnn._batches(g, c, seed=5, shuffle=True)] for g in (a, b))
+        assert one == two and len(one) > 1
+    want = gnn_dev.fit(fit, c, 3, "sqrt", before="2022-09-05", device="cpu").model.state_dict()
+    weight = trees.positive_weight(pd.concat([gnn.seed_frame(g) for g in fit])["label"], "sqrt")
+    seen = {}
+    gnn_dev.fit_epochs(disk, disk.days, c, 3, weight, "2022-09-05", lambda net, e: seen.update({e: {k: v.clone() for k, v in net.state_dict().items()}}), device="cpu")
+    assert list(seen) == [1, 2, 3] and all(torch.equal(want[k], seen[3][k]) for k in want)
+
+
+@torch_only
+@pytest.mark.parametrize("smooth", [False, True])
+def test_a_stopped_run_continues_to_the_same_model(tmp_path, smooth):
+    import torch
+
+    fit = [toy_day("2022-09-03", 1), toy_day("2022-09-04", 2)]
+    days, c, out = [g.day for g in fit], cfg(path="sampled"), []
+
+    class Stop(Exception):
+        pass
+
+    def stop_after_two(net, epoch):
+        if epoch == 3:
+            raise Stop
+    run = lambda path, after: gnn_dev.fit_epochs(fit, days, c, 4, 3.0, "2022-09-05", after, device="cpu", smooth=smooth, state_path=path)
+    keep = lambda net, e: out.append({k: v.clone() for k, v in net.state_dict().items()}) if e == 4 else None
+    run(None, keep)
+    with pytest.raises(Stop):
+        run(tmp_path / "s.pt", stop_after_two)
+    run(tmp_path / "s.pt", keep)
+    assert all(torch.equal(out[0][k], out[1][k]) for k in out[0])
+
+
+@torch_only
+def test_fit_epochs_refuses_a_check_day():
+    with pytest.raises(trees.NotAllowed):
+        gnn_dev.fit_epochs([toy_day("2022-09-05", 1)], ["2022-09-05"], cfg(), 1, 1.0, "2022-09-05", lambda *a: None, device="cpu")
