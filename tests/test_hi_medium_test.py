@@ -68,3 +68,17 @@ def test_the_rehearsal_plan_contains_no_test_day():
     assert not set(script.REHEARSAL.days("test")) & set(script.sealed.HI_MEDIUM.days("test"))
     assert script.REHEARSAL.end <= pd.Timestamp(script.sealed.HI_MEDIUM.test[0])
     assert script.REHEARSAL.opening_log == ""
+
+
+def test_the_long_runs_keep_the_computer_awake_and_check_does_not(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(ht, "stay_awake", lambda: calls.append("awake"))
+    monkeypatch.setattr(ht, "problems", lambda frozen: [])
+    monkeypatch.setattr(ht, "FROZEN", tmp_path / "f.json")
+    (tmp_path / "f.json").write_text("{}")
+    monkeypatch.setattr(ht, "rehearse", lambda f: calls.append("rehearse") or 0)
+    monkeypatch.setattr(ht, "open_test_days", lambda f, w, a: calls.append("open") or 0)
+    for what in ("check", "rehearse", "open"):
+        monkeypatch.setattr(sys, "argv", ["x", what])
+        assert ht.main() == 0
+    assert calls == ["awake", "rehearse", "awake", "open"]

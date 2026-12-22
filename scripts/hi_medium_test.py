@@ -221,6 +221,14 @@ def open_test_days(frozen: dict, words: str, again: str | None) -> int:
     return 0
 
 
+def stay_awake() -> None:
+    """The run takes over an hour: Windows may not fall asleep until this process ends."""
+    if sys.platform == "win32":
+        import ctypes
+
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("what", choices=("check", "rehearse", "open"))
@@ -232,6 +240,7 @@ def main() -> int:
     print("\n".join(f"PROBLEM: {x}" for x in found) or "everything is frozen and unchanged", flush=True)
     if a.what == "check" or found:
         return int(bool(found))
+    stay_awake()
     return rehearse(frozen) if a.what == "rehearse" else open_test_days(frozen, a.yes, a.again)
 
 

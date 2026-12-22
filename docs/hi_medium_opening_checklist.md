@@ -33,7 +33,11 @@ The ranges at the end take about 30-40 minutes on their own (estimate from a tim
 ## 5. Words
 Say "evaluated on a public synthetic benchmark", "accounts involved in laundering", "found no sign of leakage". Never "proved", "mules", "production-ready", accuracy, or a comparison with HI-Small scores or published papers.
 
-## 6. Open risks
+## 6. After
+- Set `HI_MEDIUM_OPENED = True` in `scripts/check_protected.py`, in the same commit as the opening log and the result files. Not earlier: if the run has to start again after a crash, the code must be the same.
+- Fill in the model card, README and demo files from the result files, whatever they show.
+
+## 7. Open risks
 1. **The tree shuffled-label check failed as written** (0.01111 against 0.01077). Its cause is understood and the line was not moved, but a reader may still object.
 2. **F1 may look poor:** its cut-off comes from Friday to Sunday and is used from Monday to Friday.
 3. **Friday Sep 16** has 3.0 million transfers, more than any learning day.
