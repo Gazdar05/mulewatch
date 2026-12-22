@@ -42,7 +42,7 @@ The test days are still sealed and will be opened once. The rules that decide th
 1. Transfers go into DuckDB. The days are split in time order, and features use only the past.
 2. A LightGBM tree and a graph neural network (PyTorch Geometric) score each account for each day.
 3. A FastAPI service gives alerts, scores and reasons. It listens on this computer only.
-4. An optional assistant (LangGraph and a small local model) answers questions about the alerts. Code checks every number before it is shown.
+4. An assistant answers questions about the alerts. In release 1 a small local model (LangGraph, Ollama) wrote the text and code checked every number. In the new version the question only becomes a request, and code writes the whole answer.
 
 ## Run it
 
@@ -52,6 +52,15 @@ You need Python 3.11 or newer. The tests need no data:
 pip install -e ".[dev,service]"
 pytest
 ```
+
+To try the service on made-up data, without any download:
+
+```
+python scripts/make_toy_root.py toy
+python scripts/serve.py --root toy
+```
+
+Then open `http://127.0.0.1:8000/ask?q=top 3 on Sep 7`, or `http://127.0.0.1:8000/docs` for every route. It answers this computer only.
 
 To rebuild the results, download `HI-Small_Trans.csv` and `HI-Small_Patterns.txt` from [Kaggle](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) into `data/raw/`, then run these in order:
 

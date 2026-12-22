@@ -24,3 +24,4 @@ KGAT_*
 
 # Per-run training logs (the summary rows are in docs/results/gnn_runs.csv)
 runs/
+toy/
