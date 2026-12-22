@@ -30,15 +30,20 @@ from mulewatch import db, features, folds, gnn, gnn_dev, gpu_guard, graph, sampl
 dev = rg.dev
 OUT = dev.ROOT / "docs" / "results" / "release2_gnn_shift.csv"
 HISTORY = [c for c in features.FEATURES if c.startswith("prev_") or c.endswith("_3d") or c.startswith("new_partner")]
-VARIANTS = ("base", "no_history", "today_only", "smooth")
-JOBS = [[(v, s, d) for v in VARIANTS for s in (0, 1, 2)] for d in ("2022-09-05", "2022-09-06")]
+# Every column the feature SQL builds from the 2 days before (tests/test_lookback.py). "no_history", run on Sep 5-6
+# first, missed two of them (match_gap_minutes, max_shared_middles_in). The rule is judged on "no_lookback".
+LOOKBACK = [*HISTORY, "match_gap_minutes", "max_shared_middles_in"]
+VARIANTS = ("base", "no_history", "today_only", "smooth", "no_lookback")
+# One list per day, run one after the other. Sep 7-8 decide, so they need "no_lookback" only (base is logged in step 6).
+JOBS = [[("no_lookback", s, d) for s in (0, 1, 2)] for d in ("2022-09-07", "2022-09-08")]
+JOBS += [[(v, s, d) for v in VARIANTS for s in (0, 1, 2)] for d in ("2022-09-05", "2022-09-06")]
 
 
 def graphs(f: folds.Fold, n_nodes: int, variant: str):
     fit, check = gnn_dev.graphs(f, n_nodes)
-    if variant not in ("no_history", "today_only"):
+    if variant not in ("no_history", "today_only", "no_lookback"):
         return fit, check
-    cols = [i for i, c in enumerate(graph.NODE_INPUTS) if c.removesuffix("_empty") in HISTORY]
+    cols = [i for i, c in enumerate(graph.NODE_INPUTS) if c.removesuffix("_empty") in (LOOKBACK if variant == "no_lookback" else HISTORY)]
     for g in (*fit, check):
         g.data[sampling.NODE].x[:, cols] = 0.0
         if variant == "today_only":
@@ -93,7 +98,7 @@ def work(worker: int) -> None:
     import torch
 
     torch.use_deterministic_algorithms(True, warn_only=True)
-    torch.cuda.set_per_process_memory_fraction(rg.LIMIT_MIB / 2 / (torch.cuda.get_device_properties(0).total_memory / 2**20))
+    torch.cuda.set_per_process_memory_fraction(rg.LIMIT_MIB / (torch.cuda.get_device_properties(0).total_memory / 2**20))
     n_nodes = int(db.connect(dev.ROOT / "data" / "mulewatch.duckdb", read_only=True).execute("SELECT count(*) FROM accounts").fetchone()[0])
     base, s = gnn.load_config(dev.ROOT / "configs" / "gnn.toml"), rg.SETTINGS["G4"]
     f, held, made = None, None, None
@@ -127,5 +132,4 @@ if __name__ == "__main__":
         sys.exit(work(int(sys.argv[1])))
     dev.require_logged()
     print(f"GPU free: {gpu_guard.check_now()} MiB", flush=True)
-    procs = [subprocess.Popen([sys.executable, __file__, str(i)]) for i in range(2)]
-    sys.exit(int(any([p.wait() for p in procs])))
+    sys.exit(int(any([subprocess.run([sys.executable, __file__, str(i)]).returncode for i in range(len(JOBS))])))  # one at a time

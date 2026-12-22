@@ -2,6 +2,7 @@
 
   python scripts/hi_medium.py check-small    the same code on HI-Small must give the release 2 rows of Sep 8
   python scripts/hi_medium.py load           CSV -> data/hi_medium.duckdb, checked against Kaggle's description
+  python scripts/hi_medium.py sep9           transfer counts of Sep 9 beside other days, no labels
   python scripts/hi_medium.py build          one day at a time, Sep 3-11 -> data/hi_medium/
 """
 
@@ -91,6 +92,20 @@ def build() -> int:
     return 0
 
 
+def sep9() -> int:
+    """Why does Sep 9 have more transfers? Counts only, no labels, and no test day (Sep 2 and 9 are Fridays)."""
+    con = db.connect(DB, read_only=True)
+    t = con.execute("SELECT CAST(ts AS DATE)::VARCHAR AS day, dayname(ts) AS weekday, payment_format, count(*) AS transfers, "
+                    "count(*) FILTER (from_bank = to_bank AND from_account = to_account) AS to_itself, "
+                    "count(DISTINCT from_bank || '|' || from_account) AS senders FROM transactions "
+                    "WHERE CAST(ts AS DATE) IN (DATE '2022-09-02', DATE '2022-09-07', DATE '2022-09-08', DATE '2022-09-09') "
+                    "GROUP BY 1, 2, 3 ORDER BY 1, 3").df()
+    t.to_csv(ROOT / "docs" / "results" / "hi_medium_sep9.csv", index=False, lineterminator="\n")
+    print(t.pivot(index="payment_format", columns="day", values="transfers").to_string())
+    print(t.groupby(["day", "weekday"])[["transfers", "to_itself"]].sum().to_string())
+    return 0
+
+
 def check_small() -> int:
     """Everything the loader makes for HI-Small Sep 8 equals what release 2 already used."""
     SMALL.mkdir(parents=True, exist_ok=True)
@@ -116,7 +131,7 @@ def check_small() -> int:
 
 
 if __name__ == "__main__":
-    todo = {"check-small": check_small, "load": load, "build": build}
+    todo = {"check-small": check_small, "load": load, "build": build, "sep9": sep9}
     if len(sys.argv) != 2 or sys.argv[1] not in todo:
         sys.exit(__doc__)
     sys.exit(todo[sys.argv[1]]())
