@@ -73,10 +73,26 @@ Sources: `release2_dev_runs.csv` (every run), `release2_dev_compare.csv` (differ
 - Labels in random order, 20 runs on Sep 6: average 0.0049, highest 0.0150, guessing 0.0037. The weakest real run scores 0.423. Passed. Two of the 20 lie above twice guessing, so release 1's stop line would have stopped on them.
 - The GNN used 504 MiB of GPU memory at most.
 
-**Why is the GNN so weak on Sep 5? Not explained.** Two ideas were tested with one seed each (`release2_sep5_diagnosis.csv`), and neither holds:
-- *Too little training:* 40 epochs still give only 0.148.
-- *Weekend days teach too little:* learning from the same two days (Sep 3-4) and scoring Sep 6 gives 0.410.
-- So the problem appears only when a model that saw Sep 3-4 alone scores Monday Sep 5. The partner tree also drops that day, but much less. Models for HI-Medium learn from a Monday too.
+**Why is the GNN so weak on Sep 5? Mostly its look-back inputs** (added 2026-12-23; replaces "not explained").
+Fourteen inputs describe the 2 days before the scored day. A model that has seen only Sep 3-4 learns them from the
+start-up burst of Sep 1-2, and Sep 5 is the first day without that burst. Blanking them on Sep 5 lifts the GNN
+from 0.150 to 0.398, and the gap between seeds shrinks from 0.090 to 0.025 (`release2_gnn_shift.csv`).
+That this is the burst is the likely reason, not a proven one.
+
+**Should the look-back inputs be removed? No.** The rule was written before Sep 7-8 were run (`DECISIONS.md`):
+change a recipe only if it gets better without them on both Sep 7 and Sep 8. All three get worse on both days
+(3-seed averages; trees: `release2_lookback_trees.csv`).
+
+| Model | Sep 7 with | Sep 7 without | Sep 8 with | Sep 8 without |
+|---|---|---|---|---|
+| GNN (G4) | 0.542 | 0.521 | 0.573 | 0.510 |
+| Repaired tree | 0.513 | 0.443 | 0.497 | 0.421 |
+| Partner tree | 0.589 | 0.543 | 0.573 | 0.529 |
+
+**Known limit:** a model that has learned from only two days is weak on the next one, the GNN most of all.
+
+Also tried on Sep 5-6, changing nothing: a falling learning rate with averaged weights does not fix Sep 5 (0.159).
+A first version of the test blanked only 12 of the 14 inputs (`no_history`, my mistake); it was not run on Sep 7-8.
 
 **What did not go as planned**
 - **One seed was too few to choose a GNN setting.** The rule compares settings with seed 0, and the 0.005 margin came from tree runs. The chosen GNN setting differs by up to 0.09 between seeds on the same day; the trees differ by at most 0.02. The choice stands as committed, but it is partly luck. The HI-Medium recipe averages 3 seeds instead.

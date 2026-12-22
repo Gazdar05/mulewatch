@@ -1,4 +1,4 @@
-"""Why is the GNN weak on Sep 5 and noisy between seeds? HI-Small development days only; chooses nothing.
+"""Why is the GNN weak on Sep 5 and noisy between seeds? HI-Small development days only.
 
 Written 2026-12-22, after step 6. Idea 1: Sep 1-2 hold a start-up burst (1.11M and 0.75M transfers, then 0.21M at the
 weekend and 0.48M on weekdays). The 3-day history of Sep 3-4 is full of it and Sep 5 is the first day without it.
