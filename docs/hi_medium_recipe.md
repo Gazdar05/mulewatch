@@ -1,6 +1,6 @@
 # HI-Medium: the recipe for the final test
 
-**DRAFT for Zayyan's review. Not frozen.** It is frozen when step 6 has filled in the GNN setting and Zayyan says yes. The frozen commit must be older than the download. After that, nothing here changes.
+**Complete, ready for Zayyan's review. Not frozen yet.** It is frozen when Zayyan says yes. The frozen commit must be older than the download. After that, nothing here changes.
 
 ## Data
 
@@ -28,13 +28,17 @@ The models learn on Sep 3-8 and are **not** fitted again before the test. Rows, 
 
 | | Repaired tree | Partner tree | GNN |
 |---|---|---|---|
-| Setting | T2 | T2 + P1 | *open until step 6* |
+| Setting | T2 | T2 + P1 | G4, last layer in 32-bit |
 | Columns | 40 | 86 | 40 (it reads the transfers itself) |
 | Settings tried on HI-Small | 6 | 6 | 6 |
-| Training lengths to choose from | 150, 300, 600 rounds | 150, 300, 600 rounds | half, same, double its epochs |
+| Training lengths to choose from | 150, 300, 600 rounds | 150, 300, 600 rounds | 10, 20, 40 epochs |
 | Seeds | 0, 1, 2 | 0, 1, 2 | 0, 1, 2 |
 
-- Exact settings are in `configs/release2.toml`.
+- Exact settings are in `configs/release2.toml`:
+  - **T2:** LightGBM, 15 leaves, at least 200 rows per leaf, learning rate 0.05, 80% of rows and 60% of columns per tree, square-root class weight, `boost_from_average` off.
+  - **P1:** the 66 partner columns without the 20 "activity" ones, so 46.
+  - **G4:** 2 GINE layers, width 64, mean, learning rate 0.0005, 25 neighbours per direction and step, batches of 2,048, square-root class weight.
+- G4 was chosen by the committed rule, partly because of one odd day (Sep 5). G6 was second. It is **not** added, because the plan allows three recipes.
 - **Training length:** highest mean daily PR-AUC on Sep 9-11, **averaged over the 3 seeds**, because one GNN seed is too noisy (up to 0.09 apart on HI-Small). Lengths within 0.005 count as equal, and then the shortest wins. All seeds of a recipe use the same length.
 - **F1 cut-off:** best F1 on Sep 9-11 together, one per recipe and seed.
 - Nothing else is chosen on Sep 9-11, and recipes are not dropped because of them.
@@ -68,6 +72,8 @@ All three recipes are published, whatever comes out.
 **Condition:** on the HI-Small development days the change must give the same scores (trees: identical; GNN: identical batches).
 
 **Not allowed:** fewer rows, days, seeds or columns, or another batch size, neighbour limit, width, depth or number format. If the GNN still does not fit in 6.5 GB, I stop and ask.
+
+**Time (my estimate):** if HI-Medium has about 4 times as many active accounts a day, one GNN seed of 40 epochs takes about 1.5 hours. With 3 seeds and 3 shuffled runs that is most of a night.
 
 ## Order of work
 

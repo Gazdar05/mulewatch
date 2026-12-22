@@ -10,8 +10,8 @@ Finished work is in [history/TASKS_release1.md](history/TASKS_release1.md) and [
 | 3 | Better measuring on HI-Small: learn on earlier days, check on Sep 5, 6, 7, 8 (development only) | done 2026-12-22 |
 | 4 | Repair the tree | done 2026-12-22, [results](release2_dev.md) |
 | 5 | Add partner columns | done 2026-12-22, [results](release2_dev.md) |
-| 6 | The GNN on the same days with the same number of settings | running 2026-12-22 |
-| 7 | One clean final test on HI-Medium | [recipe](hi_medium_recipe.md) drafted, then Zayyan's yes to download, then a separate yes to open |
+| 6 | The GNN on the same days with the same number of settings | done 2026-12-22, [results](release2_dev.md) |
+| 7 | One clean final test on HI-Medium | [recipe](hi_medium_recipe.md) ready for review, then Zayyan's yes to download, then a separate yes to open |
 | 8 | Publish release 2 | waits for 7 |
 | 9 | Investigator v2: code writes every number and reason | after 6 (it shares the GPU) |
 | 10 | Small static demo | after 6 |

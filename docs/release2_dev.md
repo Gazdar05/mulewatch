@@ -41,19 +41,42 @@ Sources: `release2_dev_runs.csv` (every run), `release2_dev_compare.csv` (differ
 
 **Step 3, done.** The release 1 code still gives 0.34843 after 922 rounds on Sep 6. The hub rule finds the same 15 accounts on every check.
 
-**Steps 4 and 5, done.** PR-AUC, average of 3 seeds (the old recipe has one seed):
+**Steps 4 to 6, done.** PR-AUC, average of 3 seeds (the old recipe has one seed):
 
 | Recipe | Settings tried | Sep 5 | Sep 6 | Sep 7 | Sep 8 |
 |---|---|---|---|---|---|
 | Old tree v2 | - | 0.283 | 0.397 | 0.470 | 0.462 |
 | Repaired tree (T2, 40 columns) | 6 | 0.306 | 0.429 | 0.513 | 0.497 |
 | Partner tree (P1, 86 columns) | 6 | 0.385 | 0.515 | 0.589 | 0.573 |
-| GNN | 6 | waits | waits | waits | waits |
+| GNN (G4, chosen by the rule) | 6 | 0.150 | 0.454 | 0.542 | 0.573 |
+| GNN (G6, shown beside it) | same 6 | 0.084 | 0.500 | 0.565 | 0.551 |
 
 - Repaired tree minus old tree v2, average of the days: **+0.033** (range +0.025 to +0.045). Partner tree minus repaired tree: **+0.079** (+0.067 to +0.093). Both hold on each of the four days.
 - The old recipe had a small advantage: its settings and rounds were chosen on Sep 7-8 in release 1.
 - The rule left out the "activity" partner columns. They added nothing measurable. Leaving out the ACH group cost the most.
 - No column alone scores above 0.05 (stop line 0.10).
+
+**Tree against GNN, by day and seed** (PR-AUC)
+
+| | Seed | Sep 5 | Sep 6 | Sep 7 | Sep 8 | Average |
+|---|---|---|---|---|---|---|
+| Partner tree | 0 | 0.391 | 0.517 | 0.586 | 0.573 | 0.517 |
+| | 1 | 0.394 | 0.515 | 0.590 | 0.575 | 0.518 |
+| | 2 | 0.372 | 0.512 | 0.590 | 0.572 | 0.512 |
+| GNN G4 | 0 | 0.202 | 0.452 | 0.581 | 0.582 | 0.454 |
+| | 1 | 0.112 | 0.488 | 0.548 | 0.563 | 0.428 |
+| | 2 | 0.137 | 0.423 | 0.496 | 0.573 | 0.407 |
+
+- GNN minus partner tree, average of the days: **-0.086** (range -0.099 to -0.071). The partner tree is clearly higher on Sep 5, 6 and 7. On Sep 8 there is no clear difference.
+- GNN minus repaired tree (40 columns): -0.007 (-0.022 to +0.010), no clear difference overall. The GNN is far lower on Sep 5, clearly higher on Sep 7 and 8.
+- G6 would have been chosen without Sep 5. It does not change the picture: -0.091 against the partner tree, and not clearly higher on any day.
+- Labels in random order, 20 runs on Sep 6: average 0.0049, highest 0.0150, guessing 0.0037. The weakest real run scores 0.423. Passed. Two of the 20 lie above twice guessing, so release 1's stop line would have stopped on them.
+- The GNN used 504 MiB of GPU memory at most.
+
+**Why is the GNN so weak on Sep 5? Not explained.** Two ideas were tested with one seed each (`release2_sep5_diagnosis.csv`), and neither holds:
+- *Too little training:* 40 epochs still give only 0.148.
+- *Weekend days teach too little:* learning from the same two days (Sep 3-4) and scoring Sep 6 gives 0.410.
+- So the problem appears only when a model that saw Sep 3-4 alone scores Monday Sep 5. The partner tree also drops that day, but much less. Models for HI-Medium learn from a Monday too.
 
 **What did not go as planned**
 - **One seed was too few to choose a GNN setting.** The rule compares settings with seed 0, and the 0.005 margin came from tree runs. The chosen GNN setting differs by up to 0.09 between seeds on the same day; the trees differ by at most 0.02. The choice stands as committed, but it is partly luck. The HI-Medium recipe averages 3 seeds instead.
