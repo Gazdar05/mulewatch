@@ -1,0 +1,72 @@
+{
+  "source": "Kaggle ealtman2019/ibm-transactions-for-anti-money-laundering-aml, version 8, downloaded 2026-12-22",
+  "files": {
+    "HI-Medium_Trans.csv": {
+      "bytes": 3031783420,
+      "sha256": "3126afb8155e7c8815d62bc5370549a7b5ae6bf7dfe872b3cd7813e66a3d7ff5"
+    },
+    "HI-Medium_Patterns.txt": {
+      "bytes": 2279574,
+      "sha256": "d612cd7ed6f7761c0e36f3b788dfbae68aa0842c77145b192c777c22daba5c9f"
+    }
+  },
+  "counts": {
+    "transfers": 31898238,
+    "laundering": 35230,
+    "transfers_after_end": 6987,
+    "laundering_after_end": 4084,
+    "accounts": 2076983
+  },
+  "transfers_per_day": {
+    "2022-09-01": 4465985,
+    "2022-09-02": 3021258,
+    "2022-09-03": 828958,
+    "2022-09-04": 830607,
+    "2022-09-05": 1928599,
+    "2022-09-06": 1929090,
+    "2022-09-07": 1931015,
+    "2022-09-08": 1930610,
+    "2022-09-09": 2621004,
+    "2022-09-10": 831874,
+    "2022-09-11": 830143,
+    "2022-09-12": 1930240,
+    "2022-09-13": 1928626,
+    "2022-09-14": 1930957,
+    "2022-09-15": 1930419,
+    "2022-09-16": 3021866
+  },
+  "empty_values": {
+    "ts": 0,
+    "from_bank": 0,
+    "from_account": 0,
+    "to_bank": 0,
+    "to_account": 0,
+    "amount_received": 0,
+    "receiving_currency": 0,
+    "amount_paid": 0,
+    "payment_currency": 0,
+    "payment_format": 0
+  },
+  "hubs": 15,
+  "hub_busiest_day_lowest": 5301,
+  "accounts_between_40_and_200": 23,
+  "usd_rates": {
+    "Australian Dollar": 0.707814269801175,
+    "Bitcoin": 11882.047876963372,
+    "Brazil Real": 0.17710085898012984,
+    "Canadian Dollar": 0.7579777152979523,
+    "Euro": 1.1717834544307815,
+    "Mexican Peso": 0.047296754019863836,
+    "Ruble": 0.012852809624132126,
+    "Rupee": 0.013615816131941915,
+    "Saudi Riyal": 0.2665884674750919,
+    "Shekel": 0.29612081724349343,
+    "Swiss Franc": 1.0928961750661954,
+    "UK Pound": 1.2916559022915504,
+    "US Dollar": 1.0,
+    "Yen": 0.009487666034062809,
+    "Yuan": 0.14930721453373105
+  },
+  "sealed_from": "2022-09-12",
+  "recipe_commit": "52c5f40d3ce1bfff1466039b69ca247382a2b33a"
+}

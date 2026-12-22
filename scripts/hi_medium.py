@@ -50,7 +50,7 @@ def load() -> int:
         sys.exit(f"STOP: the columns differ from HI-Small: {header}")
     t = time.time()
     con = db.connect(DB)
-    sealed.tune(con, OUT / "spill")
+    sealed.tune(con, OUT / "spill", memory="4GB")
     counts = sealed.load(con, CSV, PATTERNS, sealed.HI_MEDIUM)
     counts["accounts"] = int(con.execute("SELECT count(*) FROM accounts").fetchone()[0])
     print("counts", counts, f"{time.time() - t:.0f}s", flush=True)
