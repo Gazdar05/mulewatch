@@ -37,6 +37,7 @@ def gpu() -> None:
 
     print(f"GPU free: {gpu_guard.check_now()} MiB", flush=True)
     torch.use_deterministic_algorithms(True, warn_only=True)
+    torch.utils.deterministic.fill_uninitialized_memory = False  # time only: check-small gives the same scores
     torch.backends.cudnn.benchmark = False
     torch.cuda.set_per_process_memory_fraction(LIMIT_MIB / (torch.cuda.get_device_properties(0).total_memory / 2**20))
 
