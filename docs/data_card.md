@@ -1,4 +1,4 @@
-# Data card (draft): IBM AMLworld HI-Small
+# Data card (draft): IBM AMLworld HI-Small and HI-Medium
 
 Status: DRAFT from Day 2 exploration. **The full analysis, with charts, is in [notebooks/02_eda_hi_small.ipynb](../notebooks/02_eda_hi_small.ipynb); this card is the short summary.** Every number below was measured in this repo (see docs/day1_validation.md and docs/data_dictionary.md) unless it cites a source.
 
@@ -36,3 +36,22 @@ What it means here, in plain words (not legal advice):
 
 ## Open questions (to resolve before modelling)
 Decided on Days 3 and 4: the account key, the label rule and how the 1,968 unlisted laundering rows are treated (docs/label_definition.md), and the split with the sparse days after 09-10 as a separate stress part (docs/split_definition.md). Still open: why 1,968 laundering rows are in no listed attempt; time zone.
+
+## HI-Medium, the dataset of the release 2 final test (added 2026-12-23)
+
+Same simulator, same licence and same columns as HI-Small. Kaggle says the datasets are independent of each other. All numbers below are measured (`docs/hi_medium_manifest.json`), and a test compares them with that file.
+
+| | HI-Medium |
+|---|---|
+| Transfers | 31,898,238 |
+| Laundering transfers, whole file | 35,230 |
+| Accounts active up to Sep 16 | 2,076,983 |
+| Transfers after Sep 16 (left out) | 6,987, of which 4,084 are laundering |
+| Hubs (over 200 transfers sent in one day of Sep 1-8) | 15, the quietest with 5,301 on its busiest day |
+| Empty values | none |
+
+- **Days:** Sep 1-2 history, Sep 3-8 learning, Sep 9-11 set-up, Sep 12-16 test. The recipe was frozen before the download.
+- **The test days are sealed.** The database holds no laundering flag from Sep 12 on, and the code refuses these days until an approved opening is logged. Only their transfer counts and the whole-file laundering total are known.
+- **Days differ a lot in size:** Sep 9 has 2.6 million transfers and Sep 10 has 0.8 million. Sep 2, 9 and 16 are Fridays and all three are large.
+- 23 accounts sent between 40 and 200 transfers on their busiest day, so the hub limit is not as clean as on HI-Small, where nobody was in between.
+- **What it cannot show:** the same simulator made both datasets. Doing well on HI-Medium says the method carries over to another draw of this simulator, not to a real bank.
