@@ -164,14 +164,17 @@ def reproduce() -> None:
     f = load("2022-09-06")
     saved = features.load_features("train", features_dir=ROOT / "data" / "features", manifest_path=ROOT / "docs" / "feature_manifest.json")
     saved["day"] = pd.to_datetime(saved["day"])
+    saved = saved[saved["day"] >= model.LEARN_START]
     m = saved.merge(f.rows, on=["node_id", "day"], suffixes=("", "_new"), validate="one_to_one")
     diff = {c: float((m[c] - m[c + "_new"]).abs().max()) for c in features.FEATURES}
     moved = {c: round(v, 4) for c, v in diff.items() if v > 1e-9}
     hubs = set(con.execute("SELECT node_id FROM accounts WHERE is_hub").df()["node_id"].astype(int))
     print("columns that differ from release 1 (rates learned without Sep 6):", moved)
-    print("hubs found equal the 15 of release 1 on every check:", all(set(load(d).hubs) == hubs for d in folds.CHECK_DAYS))
+        same_hubs = all(set(load(d).hubs) == hubs for d in folds.CHECK_DAYS)
+    only_rates = all("usd" in c or "match" in c for c in moved)  # only money columns use the currency rates
     empty_same = all((m[c].isna() == m[c + "_new"].isna()).all() for c in features.FEATURES)
-    ok = abs(got - want.pr_auc_all) < 1e-5 and b.best_iteration == int(want.best_round) and len(m) == len(saved) and empty_same
+    ok = abs(got - want.pr_auc_all) < 1e-5 and b.best_iteration == int(want.best_round) and len(m) == len(saved) and empty_same and same_hubs and only_rates
+    print(f"15 hubs on every check: {same_hubs and len(hubs) == 15}; only money columns moved: {only_rates}; same empty cells: {empty_same}")
     print("REPRODUCED" if ok else "NOT REPRODUCED")
     sys.exit(0 if ok else 1)
 

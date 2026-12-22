@@ -130,7 +130,7 @@ def measure(check_truth: pd.DataFrame, scores: pd.DataFrame, draws: int = metric
     y, s, n = f["label"].to_numpy(), f["score"].to_numpy(dtype=float), len(f)
     nohub = ~f["is_hub"].to_numpy(dtype=bool)
     out = {"active": n, "positives": int(y.sum()), "base_rate": float(y.mean()), "pr_auc": metrics.pr_auc(y, s),
-           "pr_auc_no_hubs": metrics.pr_auc(y[nohub], s[nohub]), "largest_score": float(abs(s).max())}
+           "pr_auc_no_hubs": metrics.pr_auc(y[nohub], s[nohub]), "largest_score": float(s.max()), "lowest_score": float(s.min())}
     if draws:
         low, high = pd.Series(metrics.bootstrap_draws(f, draws=draws, unit="ring")["pr_auc"]).quantile([0.025, 0.975])
         out |= {"pr_auc_low": float(low), "pr_auc_high": float(high)}
