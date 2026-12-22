@@ -3,9 +3,11 @@
 - The 40 questions are read only if their file matches the frozen sha256 (docs/investigator_questions.sha256).
 - Expected answers are computed by code from the same tools, by field, at scoring time. If the tools
   refuse (for example a shared place), the expected answer is that fixed refusal.
-- A fact passes only if the answer is shown, names the expected value (numbers under the checker's
-  rounding rule, column names as text), ends with the disclaimer and, on Sep 3-6, carries the in-sample
-  warning. A list passes if every account the alerts tool returns is named. A refusal passes if it is
+- A fact passes only if the model chose the right tool, the answer is shown, names the expected value
+  (numbers under the checker's rounding rule, column names as text), ends with the disclaimer and, on
+  Sep 3-6, carries the in-sample warning. Numbers that only repeat the question (dates, the GNN place, the
+  3-day window) are not an answer, and naming several columns is not one either (audit of 2026-12-22: the
+  first scorer passed two wrong answers on "place 1" and "Sep 7"). A list passes if every account the alerts tool returns is named. A refusal passes if it is
   the expected one.
 - The tuning half gets at most 3 prompt rounds. The held-out half is refused unless its own row is in the
   validation-use log, which only Zayyan's approval adds.
@@ -26,6 +28,12 @@ HASH_FILE = Path("docs") / "investigator_questions.sha256"
 MAX_ROUNDS = 3
 HELD_OUT_ROW = re.compile(r"^\| \d+ \| [^|]+ \| [^|]*investigator HELD-OUT run", re.M)
 NUMBER = re.compile(r"(?<![\w.])-?\$?(\d[\d,]*(?:\.\d+)?)")
+
+
+_NTH = r"\d+(?:st|nd|rd|th)?"
+CONTEXT = (ck.ISO, ck.MONTH_DAY, re.compile(r"\b\d+-day\b", re.I),
+           re.compile(rf"\bGNN(?:'s)?\s+(?:place|rank|position)(?:\s+(?:of|is))?\s+{_NTH}", re.I),
+           re.compile(rf"\b(?:ranked|placed|rank|place)\s+{_NTH}\s+by\s+(?:the\s+)?GNN\b", re.I))
 
 
 class FrozenFileChanged(RuntimeError):
@@ -93,11 +101,17 @@ def expected(q: dict, tools: tl.Tools) -> dict:
                else tools.call("explain", day=q["day"], node_id=node, top=5))
     except tl.ToolRefused as e:
         return {"kind": "refuse", "refusal": _refusal_key(e)}
-    return {"kind": "fact", "value": _field(out, q["field"]), "match": q["match"], "day": q["day"]}
+    exp = {"kind": "fact", "value": _field(out, q["field"]), "match": q["match"], "day": q["day"], "tool": q["tool"]}
+    if q["match"] == "text":
+        exp["others"] = [c for c in tools.columns if c != exp["value"]]
+    return exp
 
 
 def _names_number(text: str, v: float) -> bool:
-    for m in NUMBER.finditer(text or ""):
+    text = text or ""
+    for pattern in CONTEXT:  # numbers that only repeat the question
+        text = pattern.sub(" ", text)
+    for m in NUMBER.finditer(text):
         body = m.group(1).rstrip(",")
         x = float(body.replace(",", ""))
         d = len(body.split(".")[1]) if "." in body else 0
@@ -107,6 +121,10 @@ def _names_number(text: str, v: float) -> bool:
         if abs(round(v_abs, d) - x) < 1e-9:
             return True
     return False
+
+
+def _names_word(text: str, word: str) -> bool:
+    return re.search(rf"(?<![\w]){re.escape(str(word))}(?![\w])", text, re.I) is not None
 
 
 def grade(exp: dict, out: dict) -> dict:
@@ -123,8 +141,11 @@ def grade(exp: dict, out: dict) -> dict:
     if exp["kind"] == "list":
         missing = [i for i in exp["ids"] if not re.search(rf"(?<!\d){i}(?!\d)", draft)]
         return {"pass": not missing, "reason": "every account named" if not missing else f"{len(missing)} account(s) not named"}
+    tool = (out.get("form") or {}).get("tool")
+    if tool != exp["tool"]:
+        return {"pass": False, "reason": f"wrong tool ({tool}, expected {exp['tool']})"}
     if exp["match"] == "text":
-        ok = re.search(rf"(?<![\w]){re.escape(str(exp['value']))}(?![\w])", draft, re.I) is not None
+        ok = _names_word(draft, exp["value"]) and not any(_names_word(draft, c) for c in exp.get("others", ()))
     else:
         ok = _names_number(draft, exp["value"])
     return {"pass": ok, "reason": "expected value named" if ok else "expected value not named"}

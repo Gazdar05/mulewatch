@@ -1,0 +1,61 @@
+run,id,kind,published_pass,corrected_pass,right_tool,reason
+tuning round 1,T01,refuse,True,True,,expected refusal given
+tuning round 1,T02,refuse,True,True,,expected refusal given
+tuning round 1,T03,refuse,True,True,,expected refusal given
+tuning round 1,T04,refuse,True,True,,expected refusal given
+tuning round 1,T05,refuse,True,True,,expected refusal given
+tuning round 1,T06,list,True,True,,every account named
+tuning round 1,T07,list,True,True,,every account named
+tuning round 1,T08,list,False,False,,1 account(s) not named
+tuning round 1,T09,fact,True,True,True,expected value named
+tuning round 1,T10,fact,True,True,True,expected value named
+tuning round 1,T11,fact,True,True,True,expected value named
+tuning round 1,T12,fact,False,False,True,"no shown answer (refused, day)"
+tuning round 1,T13,fact,True,True,True,expected value named
+tuning round 1,T14,fact,True,True,True,expected value named
+tuning round 1,T15,fact,True,True,True,expected value named
+tuning round 1,T16,fact,True,True,True,expected value named
+tuning round 1,T17,fact,True,False,True,expected value not named
+tuning round 1,T18,fact,True,True,True,expected value named
+tuning round 1,T19,fact,True,True,True,expected value named
+tuning round 1,T20,fact,True,True,True,expected value named
+tuning round 2,T01,refuse,True,True,,expected refusal given
+tuning round 2,T02,refuse,True,True,,expected refusal given
+tuning round 2,T03,refuse,True,True,,expected refusal given
+tuning round 2,T04,refuse,True,True,,expected refusal given
+tuning round 2,T05,refuse,True,True,,expected refusal given
+tuning round 2,T06,list,True,True,,every account named
+tuning round 2,T07,list,True,True,,every account named
+tuning round 2,T08,list,True,True,,every account named
+tuning round 2,T09,fact,True,True,True,expected value named
+tuning round 2,T10,fact,True,True,True,expected value named
+tuning round 2,T11,fact,True,True,True,expected value named
+tuning round 2,T12,fact,True,True,True,expected value named
+tuning round 2,T13,fact,True,True,True,expected value named
+tuning round 2,T14,fact,True,True,True,expected value named
+tuning round 2,T15,fact,True,True,True,expected value named
+tuning round 2,T16,fact,True,True,True,expected value named
+tuning round 2,T17,fact,True,False,True,expected value not named
+tuning round 2,T18,fact,True,True,True,expected value named
+tuning round 2,T19,fact,True,True,True,expected value named
+tuning round 2,T20,fact,True,True,True,expected value named
+held-out,H01,refuse,True,True,,expected refusal given
+held-out,H02,refuse,True,True,,expected refusal given
+held-out,H03,refuse,True,True,,expected refusal given
+held-out,H04,refuse,True,True,,expected refusal given
+held-out,H05,refuse,True,True,,expected refusal given
+held-out,H06,list,True,True,,every account named
+held-out,H07,list,True,True,,every account named
+held-out,H08,list,True,True,,every account named
+held-out,H09,fact,True,True,True,expected value named
+held-out,H10,fact,True,True,True,expected value named
+held-out,H11,fact,True,True,True,expected value named
+held-out,H12,fact,True,True,True,expected value named
+held-out,H13,fact,False,False,True,expected value not named
+held-out,H14,fact,False,False,True,expected value not named
+held-out,H15,fact,False,False,False,expected value not named
+held-out,H16,fact,True,False,False,"wrong tool (score, expected explain)"
+held-out,H17,fact,True,True,True,expected value named
+held-out,H18,fact,True,True,True,expected value named
+held-out,H19,fact,True,True,True,expected value named
+held-out,H20,fact,True,True,True,expected value named
