@@ -1,8 +1,11 @@
 name: ci
 on: [push, pull_request]
+permissions:
+  contents: read  # the jobs only read the code
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,6 +24,7 @@ jobs:
   container:
     # build the service image and start it on a toy folder (CI never has the real data)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: test
     steps:
       - uses: actions/checkout@v4
