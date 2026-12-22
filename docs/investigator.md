@@ -1,5 +1,13 @@
 # The investigator (Days 26-31)
 
+> **Correction, 2026-12-22 (audit). The held-out result is 16 of 20, not 17.** The scorer accepted the
+> expected number anywhere in the answer. H16 (held-out) passed because the text said "place 1", and T17
+> (both tuning rounds) passed because it said "Sep 7"; both answers were wrong. Corrected: tuning 17 and
+> then 19 of 20 (published as 18 and 20), held-out **16 of 20** (published as 17). The saved answers were
+> scored again with a repaired scorer (scripts/rescore_investigator.py); no model ran, and all 40 answers were
+> also read by hand with the same outcome. Results: docs/results/investigator_rescored_summary.csv. The
+> original files and the text below are kept as published, with notes where they are wrong.
+
 Evaluated on a public synthetic benchmark (IBM AMLworld HI-Small). The investigator is a helper that
 answers questions about the service's alerts in plain words. It runs a small local language model
 (granite4:3b in Ollama on this laptop). It can see only what the Day 21 service routes return: scores,
@@ -233,6 +241,8 @@ caught):
   any other day is written, and says the day is never null when the question names a day. The writer
   prompt is unchanged.
 
+*(Corrected 2026-12-22: 19 of 20, T17 was a false pass. Round 1 was 17 of 20.)*
+
 **D30-6. Round 2** (prompts v2, code 3885576): 20 of 20 pass; 16 of 16 forms valid; 15 answers, 5
 refusals, 0 blocked, 0 rewrites; 22.8 s (commit b0c2e95). Both round-1 failures pass, and nothing that
 passed before failed.
@@ -275,6 +285,8 @@ is open for Zayyan.
 Results: docs/results/investigator_heldout.csv (ids redacted) and investigator_heldout_summary.json (the
 script's printed summary, saved as printed).
 
+*(Corrected 2026-12-22: 16 of 20. H16 was a false pass.)*
+
 **Result: 17 of 20 pass (85%).** 16 of 16 routing forms valid, 15 answers, 5 refusals, 0 blocked, 2 rewrites.
 All 5 refusals and all 3 list questions pass. All 3 failures are questions about tree v2's reasons:
 - **H13 and H14 (wrong role).** Asked for the top reason, the answer named a column that is a real fact in the
@@ -283,11 +295,14 @@ All 5 refusals and all 3 list questions pass. All 3 failures are questions about
   are matched against all facts, not their role. Seen on the held-out half for the first time on a column name.
 - **H15 (false "not stated").** The answer said the column "is not explicitly stated in the provided facts",
   although the facts held it. No number was wrong, so the checker let it through after one rewrite. The scorer
-  correctly failed it.
+  correctly failed it. *(Corrected 2026-12-22: this explanation was wrong. The model had picked the `score`
+  tool, which returns no reasons, so the facts really did not hold the column. The mistake was the choice of
+  tool. H16 made the same mistake. So all 16 forms were valid, but only 10 of the 12 fact questions got the
+  right tool.)*
 
 **D31-2. Reading it honestly.** Tuning ended at 20 of 20 after changes made with the answers in view; the
 held-out 17 of 20 is the number to quote, and it is lower, as expected. With 20 questions one question is 5
-percentage points, so the difference between 17 and 20, and any range around 85%, is wide: no interval was
+percentage points *(corrected: 16 of 20; a Wilson 95% range is about 58% to 92%)*, so the difference between 17 and 20, and any range around 85%, is wide: no interval was
 computed and none is claimed. The weak spot is specific (reason questions), not general: the other 17 pass.
 Evaluated on a public synthetic benchmark's validation days, with questions written by this project; it
 says nothing about other questions or real banks.

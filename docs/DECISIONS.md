@@ -5,6 +5,8 @@ Newest first in the first section. The release 1 log below it is history: it is 
 ## Release 2 (from 2026-12-22)
 
 - 2026-12-22: Independent audit done and upgrade plan approved by Zayyan, with changes. Approved: tag `release-1`; the shorter CLAUDE.md; no more daily notebooks, explainer sections or daily bundles (a bundle is still made whenever finished work is not pushed); `small-business` and `superpowers` plugins off for this project; correct the investigator score beside the old number; development work on HI-Small days Sep 3-8; investigator v2 and a small demo after step 6; MIT licence for the code only. Not now: LI-Small, torch in CI. Still needs its own yes: every push after the one approved for step 2, the HI-Medium download, and the one opening of its test days.
+- 2026-12-22: **Correction of release 1.** Investigator: held-out 16 of 20 (published 17), tuning 17 and 19 (published 18 and 20), and only 10 of 12 held-out fact questions got the right tool. The two release 1 log lines below that say 18, 20 and 17 stay as written.
+- 2026-12-22: **Finding on release 1.** Both trees had a setup fault: positives were weighted about 261 times, but LightGBM's starting score ignored the weight (`boost_from_average`). "The GNN is clearly higher" is true for the frozen models and does not show that a GNN is needed.
 - 2026-12-22: The old rule 12 ("the GNN is never dropped or shrunk") is replaced by: the GNN is always reported, and the evidence picks the headline (Zayyan).
 - 2026-12-22: If the GNN misses its headline rule on the final test, the wording is "no clear difference", unless the range clearly favours the tree (Zayyan).
 - 2026-12-22: Zayyan writes at least 20 of the investigator v2 held-out questions. They are not seen or used while building.

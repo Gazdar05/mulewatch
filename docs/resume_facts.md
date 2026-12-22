@@ -4,6 +4,8 @@ Every number here comes from a measured result in this repo; the source is given
 
 Always say "evaluated on a public synthetic benchmark (IBM AMLworld HI-Small)". Never "accuracy", never "production-ready", never "detects money laundering in real banks".
 
+> **Added 2026-12-22 (audit).** (1) Quote the GNN's lead only together with: "the trees had a setup fault, found later; a fair rematch is release 2". (2) Investigator: **16 of 20** held-out questions right, not 17. (3) At 100 alerts a day most correct alerts belong to attempts already under way before the test days.
+
 ## Rules for using these numbers
 
 - **PR-AUC is not accuracy.** With about 0.36% positives among the scored account-days (validation: 1,629 of 450,244; `docs/results/compare_validation.csv`), a model that flags nobody is 99.6% "accurate". PR-AUC measures how well positives are ranked above negatives; guessing scores about the positive rate (0.0036 on validation).
@@ -33,7 +35,7 @@ Always say "evaluated on a public synthetic benchmark (IBM AMLworld HI-Small)". 
 - Say it honestly: the GNN's lead over the better tree shrank from +0.081 on validation to +0.035 on test, and on F1 at a fixed cut-off tree v2 is higher. Sep 9 is much harder than Sep 10 for all three (GNN 0.3376 against 0.5484).
 - Stress days (922 positives): share flagged at the frozen cut-off GNN 0.824, tree v2 0.730, tree v1 0.701. A random rule reaches 1.000, so this share does not rank models. Do not quote it as a performance number.
 
-Example wording: "On a public synthetic benchmark (IBM AMLworld HI-Small), a graph neural network reached a test PR-AUC of 0.40 (95% range 0.38-0.43) against 0.37 for a tuned gradient-boosted tree, with the test window opened once after all models were frozen."
+Example wording: "On a public synthetic benchmark (IBM AMLworld HI-Small), a graph neural network reached a test PR-AUC of 0.40 (95% range 0.38-0.43) against 0.37 for a tuned gradient-boosted tree, with the test window opened once after all models were frozen. A later audit found a setup fault in the trees, so a fair rematch is in progress."
 
 ## Validation results, Sep 7-8 (docs/results/compare_validation.csv, docs/results/compare_validation_paired.csv)
 

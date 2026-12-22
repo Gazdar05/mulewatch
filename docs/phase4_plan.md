@@ -1,5 +1,7 @@
 # Plan for Phases 4 to 6: service, investigator, ship
 
+> **History (release 1).** Replaced on 2026-12-22 by the steps in [TASKS.md](TASKS.md).
+
 **Status: plan approved by Zayyan on 2026-12-21 ("go with recommended plan").** Day 19 is done. The approval covers the plan, the order and the recommended choices below. **It does not cover installs, downloads, paid services or pushes**: each group in "Approvals still needed" waits for Zayyan's explicit yes when it is due. Day counts are planning estimates, not measurements. The first version of this file (written overnight on 2026-12-21, before Day 18) is in git history.
 
 ## Ground rules for these phases
@@ -79,7 +81,7 @@ Every day ends with the usual gate: tests first with planted bugs, pytest with a
 | 27 (DONE 2026-12-22) | Tool layer, pure Python, no LLM | G3, G4, G5 | section | A label leaking through a feature-like field |
 | 28 (DONE 2026-12-22, plus G9) | Guardrail module (G1, G2, G6, G7, G8) on canned answers | All planted answers caught | section | Number matching too strict or too loose: rules set before testing |
 | 29 (DONE 2026-12-22) | LangGraph agent wiring; the 40 questions frozen and committed | 3 smoke questions end to end | nb 26 | Tool calling unreliable with a 7B model: fall back to a fixed plan |
-| 30-31 (tuning DONE 2026-12-22: round 1 18 of 20, round 2 20 of 20, round 3 not used; F3 and F4 pass; held-out run DONE 2026-12-22: 17 of 20, row 37) | Evaluation: 3 prompt rounds on the tuning half, one held-out run | Scorer tested with planted right and wrong answers | nb 27; section | Low pass rate: published with failures, no extra rounds |
+| 30-31 (tuning DONE 2026-12-22: round 1 18 of 20, round 2 20 of 20, round 3 not used; F3 and F4 pass; held-out run DONE 2026-12-22: 17 of 20, row 37; **corrected 2026-12-22: 16 of 20**, and tuning 17 then 19, docs/investigator.md) | Evaluation: 3 prompt rounds on the tuning half, one held-out run | Scorer tested with planted right and wrong answers | nb 27; section | Low pass rate: published with failures, no extra rounds |
 | 32 | Phase 5 gate, error analysis; **push request** | | | |
 | 33-34 | Static demo: validation-day alerts with unlinkable labels, **saved scores shown, no model running in the browser** (decided 2026-12-22, see below), subgraph pictures | No real id or raw row in demo files; demo scores equal the saved score store | | Nothing new to check for scoring; ONNX Runtime Web not needed |
 | 35 | GitHub Pages: **push** plus Pages switched on | | | |

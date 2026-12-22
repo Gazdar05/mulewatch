@@ -1,6 +1,16 @@
-# Model card v2 (DRAFT, written 2026-12-21 before the test days are opened)
+# Model card v2: the three release 1 models
 
-**Evaluated on a public synthetic benchmark (IBM AMLworld HI-Small), on the validation days only (Sep 7-8).** These results say nothing about real bank data. None of the models is production-ready or to be used for real decisions about people or accounts. **No test or stress number exists yet.** This card is completed after the one opening of the test days (Day 18) and not changed to suit what it shows.
+**Status: complete (release 1).** The test days were opened once, on 2026-12-21; those results are at the end. The validation part was written before the opening and is unchanged, so its sentences about "no test number yet" describe that moment.
+
+**Notes added by the audit of 2026-12-22** (nothing below is edited):
+
+- **The trees had a setup fault.** Positives were weighted about 261 times, but LightGBM started from the unweighted base rate, so its first steps were far too large. This explains the exploding scores, and probably the four collapsed tries (not tested directly). On the training days, one switch moved tree v1's Sep 6 PR-AUC from 0.348 to 0.412.
+- **So "the GNN is clearly higher" holds for these frozen models only.** It does not show that a graph network is needed. Release 2 compares it with a repaired tree that also sees simple facts about an account's partners.
+- **Most of the best alerts belong to laundering already under way.** Of the GNN's 197 correct alerts at 100 a day on the test days, about 160 touch an attempt that began before Sep 9 (28% of those positives found, 4% of all others; `compare_test.csv`, views `continuing` and `other`).
+- **The ranges are too narrow.** They redraw accounts one by one, but positives come in rings. They also cover neither the training seed nor a change of days.
+- **The setup assumes yesterday's labels are known today.** Real investigations take much longer.
+
+**Evaluated on a public synthetic benchmark (IBM AMLworld HI-Small), on the validation days only (Sep 7-8).** These results say nothing about real bank data. None of the models is production-ready or to be used for real decisions about people or accounts. **No test or stress number exists yet** *(true when written; see the status above)*. This card is completed after the one opening of the test days (Day 18) and not changed to suit what it shows.
 
 **Update 2026-12-21:** the test and stress days were opened once; see "Results on the test days" at the end. Everything above that section was written before the opening and is unchanged.
 

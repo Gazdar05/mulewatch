@@ -1,3 +1,5 @@
+> History of release 1, moved here unchanged on 2026-12-22. Correction: the investigator scores quoted below (tuning 18 and 20, held-out 17 of 20) are 17, 19 and **16 of 20**; see docs/investigator.md.
+
 # MuleWatch task list: FULL plan (includes the GNN), days 1 to 34
 Decided by Zayyan on 2026-12-16. All day counts and ranges are planning estimates from the brief (about 34 days, range 28-40+), not measurements. Downloads, paid services and the Phase 3 packages (PyTorch, PyTorch Geometric, WSL2) always need Zayyan's approval first; basic free packages may be installed and reported afterwards (CLAUDE.md rule 9). Exit tests are from section 8 of the brief.
 
