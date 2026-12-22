@@ -65,3 +65,18 @@ def test_the_runner_loads_and_refuses_a_closed_day():
     spec.loader.exec_module(runner)
     with pytest.raises(PermissionError):
         runner.load("2022-09-09")
+
+
+def test_the_hi_medium_runner_trains_the_same_tree_and_a_longer_one_starts_with_it(rows):
+    import importlib.util
+    import lightgbm as lgb
+    spec = importlib.util.spec_from_file_location("hi_medium_trees", ROOT / "scripts" / "hi_medium_trees.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    want = trees.score(trees.fit(rows, COLS, SETTINGS["T2"], 1, "2022-09-05"), rows, COLS)["score"].to_numpy()
+    data = lgb.Dataset(rows[COLS].to_numpy("float64"), label=rows["label"].to_numpy(), feature_name=COLS, params={"min_data_in_leaf": 200}).construct()
+    b = lgb.train(m.params(rows["label"].to_numpy(), 1), data, num_boost_round=600)
+    assert (b.predict(rows[COLS].to_numpy("float64"), raw_score=True, num_iteration=300) == want).all()
+    assert len(m.COLUMNS["tree"]) == 40 and len(m.COLUMNS["partner"]) == 86
+    with pytest.raises(PermissionError):
+        m.read("rows", "2022-09-12")
