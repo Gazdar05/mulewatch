@@ -4,6 +4,7 @@
   python scripts/release2_dev.py reproduce                release 1 numbers with the release 1 settings
   python scripts/release2_dev.py old                      the two release 1 tree recipes on the four checks
   python scripts/release2_dev.py tree                     step 4: 6 settings, then the chosen one with 3 seeds
+  python scripts/release2_dev.py singles                  step 5: every column alone (a leak check)
   python scripts/release2_dev.py partner                  step 5: 6 column sets, then the chosen one with 3 seeds
 Every run adds a row to docs/results/release2_dev_runs.csv; scores go to data/release2/ (gitignored).
 """
@@ -16,6 +17,7 @@ import time
 import tomllib
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +35,11 @@ LOG_ROW = "Release 2 development"
 
 def git(*a) -> str:
     return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+
+# The code and settings are read when the program starts, so their git state is noted then, not after each run.
+STATE = {"git_commit": git("rev-parse", "--short", "HEAD"),
+         "uncommitted_code": bool(git("status", "--porcelain", "--", "src", "scripts", "configs"))}
 
 
 def require_logged() -> None:
@@ -83,8 +90,7 @@ def record(recipe: str, setting: str, seed: int, f: folds.Fold, scores: pd.DataF
     if m["pr_auc"] > CFG["stop"]["leak_pr_auc"]:
         sys.exit(f"STOP: {recipe} {setting} scores {m['pr_auc']:.4f} on {day}: check for leakage")
     row = {"recipe": recipe, "setting": setting, "seed": seed, "day": day} | m | {"seconds": round(seconds, 1), "columns": more.get("columns"),
-           "detail": more.get("detail", ""), "peak_mib": more.get("peak_mib"), "git_commit": git("rev-parse", "--short", "HEAD"),
-           "uncommitted_code": bool(git("status", "--porcelain", "--", "src", "scripts", "configs"))}
+           "detail": more.get("detail", ""), "peak_mib": more.get("peak_mib"), **STATE}
     old = pd.read_csv(RUNS) if RUNS.exists() else pd.DataFrame()
     if len(old) and ((old.recipe == recipe) & (old.setting == setting) & (old.seed == seed) & (old.day == day)).any():
         raise ValueError(f"{recipe} {setting} seed {seed} {day} is already in the log")
@@ -131,6 +137,27 @@ def steps_4_5(which: str) -> None:
         run_tree("partner", n, s, c, [0], fs)
     best = choose("partner", list(cols))
     run_tree("partner", best, s, cols[best], CFG["choose"]["seeds"][1:], fs)
+
+
+def singles() -> None:
+    """Step 5 leak check: every column alone, read both ways up, on each check day. An empty value ranks last."""
+    require_logged()
+    out = []
+    for day in folds.CHECK_DAYS:
+        f = load(day)
+        r = f.check_rows().merge(f.check_truth()[["node_id", "label"]], on="node_id", validate="one_to_one")
+        y = r["label"].to_numpy()
+        for c in trees.ALLOWED:
+            v = r[c].to_numpy("float64")
+            up, down = (metrics.pr_auc(y, np.where(np.isnan(v), -np.inf, s * v)) for s in (1, -1))
+            out.append({"day": day, "column": c, "new": c in partners.COLUMNS, "pr_auc_high_first": up,
+                        "pr_auc_low_first": down, "best": max(up, down), "base_rate": y.mean()})
+    t = pd.DataFrame(out)
+    t.to_csv(ROOT / "docs" / "results" / "release2_single_columns.csv", index=False, float_format="%.6g", lineterminator="\n")
+    top = t.pivot(index=["new", "column"], columns="day", values="best")
+    print(top.loc[top.max(axis=1).sort_values(ascending=False).index].head(14).round(4).to_string())
+    over = sorted(t.loc[t["new"] & (t["best"] > 0.10), "column"].unique())
+    print("partner columns above 0.10 alone:", over or "none")
 
 
 def old() -> None:
@@ -181,10 +208,10 @@ def reproduce() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["build", "reproduce", "old", "tree", "partner"])
+    ap.add_argument("what", choices=["build", "reproduce", "old", "tree", "singles", "partner"])
     ap.add_argument("--day")
     a = ap.parse_args()
-    {"build": lambda: build(a.day), "reproduce": reproduce, "old": old}.get(a.what, lambda: steps_4_5(a.what))()
+    {"build": lambda: build(a.day), "reproduce": reproduce, "old": old, "singles": singles}.get(a.what, lambda: steps_4_5(a.what))()
 
 
 if __name__ == "__main__":
