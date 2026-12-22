@@ -1,0 +1,38 @@
+# Overnight report, 2026-12-23
+
+Work in progress. The morning summary goes at the top when the work is done.
+
+## Corrections to the instructions
+- The laptop had not restarted: Windows reports the last start as Dec 11. Training did not need a restart.
+- `docs/OVERNIGHT_NOTE.md` is an older note (release 1); this file is new.
+- `wsl --shutdown` was not used: a ScamCheck database is running inside WSL.
+- No single column failed a leak check. The check that failed is the shuffled-label check of the trees (DECISIONS.md, 2026-12-23).
+
+## Where the work is
+- Training: folder `mulewatch`, branch `overnight-2026-12-23`, log `data/hi_medium/overnight.log` (`.state`, `.memory.csv` beside it).
+- Everything else: folder `mulewatch-build`, branch `overnight-2026-12-23-build`, merged into the first branch after training.
+- `main` is untouched.
+
+## To resume if this session is cut off
+1. `cat data/hi_medium/overnight.log.state`. If it is not running and not `ALL DONE`, start it again (it continues from the last epoch):
+   `python scripts/run_guarded.py data/hi_medium/overnight.log "scripts/hi_medium_gnn.py fit" "scripts/hi_medium_gnn.py shuffled"`
+2. After `ALL DONE`: merge the build branch, then `scripts/hi_medium_freeze.py freeze`, `... compare`, commit, `scripts/hi_medium_test.py rehearse`.
+3. Never run `scripts/hi_medium_test.py open` without Zayyan's separate yes.
+
+## Unfinished work, in order
+| # | What | State |
+|---|---|---|
+| 1 | GNN seeds 0-2 and 3 shuffled runs | - |
+| 2 | Lengths, cut-offs, checksums (recipe step 5) | code written |
+| 3 | Set-up comparison of the three recipes with ranges | code written |
+| 4 | Rehearse the test-day code on Sep 9-11 | code written and tested on toy data |
+| 5 | Test-opening checklist | - |
+| 6 | Audit finding 16 and other gaps in tests and CI | - |
+| 7 | Investigator v2 (plan step 9) | - |
+| 8 | Demo export (plan step 10) | - |
+| 9 | Senior review of the whole system | - |
+| 10 | Frontend: one draft screen | only if 1-9 are done |
+
+## Log
+- 06:03 Machine and git checked. Memory leak in the GNN training found and fixed (`7abd769`); last night's "no leak" was wrong.
+- 06:08 Test-day code written: `src/mulewatch/opening.py`, `scripts/hi_medium_freeze.py`, `scripts/hi_medium_test.py`. 14 tests; 11 of 12 planted bugs caught at first, the missed one now has a test.
