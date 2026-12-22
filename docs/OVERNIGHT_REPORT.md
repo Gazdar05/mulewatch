@@ -37,3 +37,4 @@ Work in progress. The morning summary goes at the top when the work is done.
 - 06:03 Machine and git checked. Memory leak in the GNN training found and fixed (`7abd769`); last night's "no leak" was wrong.
 - 06:08 Test-day code written: `src/mulewatch/opening.py`, `scripts/hi_medium_freeze.py`, `scripts/hi_medium_test.py`. 14 tests; 11 of 12 planted bugs caught at first, the missed one now has a test.
 - 06:20 Training confirmed resumed at epoch 22 (not restarted). Investigator v2 built: 100 frozen questions, request form, keyword router, answers written by code. Development: 38 then 40 of 40 (not a result). Planted bugs: 9 of 12 caught at first; the last missed one (sent and received swapped) needed a second test.
+- 06:25 The public-id check knew only HI-Small's ids; it now covers HI-Medium too (2 million more). Both pass. Demo export built. The public version is refused: 25 of 51 cases could be linked back to one account.
