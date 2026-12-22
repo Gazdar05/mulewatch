@@ -35,7 +35,7 @@ The models learn on Sep 3-8 and are **not** fitted again before the test. Rows, 
 | Seeds | 0, 1, 2 | 0, 1, 2 | 0, 1, 2 |
 
 - Exact settings are in `configs/release2.toml`.
-- **Training length:** highest mean daily PR-AUC on Sep 9-11 with seed 0. Lengths within 0.005 count as equal, and then the shortest wins. All seeds use it.
+- **Training length:** highest mean daily PR-AUC on Sep 9-11, **averaged over the 3 seeds**, because one GNN seed is too noisy (up to 0.09 apart on HI-Small). Lengths within 0.005 count as equal, and then the shortest wins. All seeds of a recipe use the same length.
 - **F1 cut-off:** best F1 on Sep 9-11 together, one per recipe and seed.
 - Nothing else is chosen on Sep 9-11, and recipes are not dropped because of them.
 

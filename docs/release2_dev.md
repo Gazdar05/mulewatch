@@ -31,6 +31,10 @@ Three recipes get **6 distinct settings each**: the repaired tree, the tree with
 
 One imbalance remains: the partner tree inherits the setting chosen for the tree, and the GNN starts from the setting chosen in release 1 out of 16 grid settings and 8 validation tries.
 
+## Independent check (2026-12-22)
+
+Recomputed without the project's own scoring or SQL code: the PR-AUC of the first 106 logged runs, the labels of all four check days from the raw laundering flags, and all 66 partner columns for 3,000 accounts on Sep 6. Everything matched. Equal scores are counted as one group, so ties cannot change a result.
+
 ## What came out (development scores)
 
 Sources: `release2_dev_runs.csv` (every run), `release2_dev_compare.csv` (differences), `release2_single_columns.csv`, all in `docs/results/`.
@@ -52,6 +56,7 @@ Sources: `release2_dev_runs.csv` (every run), `release2_dev_compare.csv` (differ
 - No column alone scores above 0.05 (stop line 0.10).
 
 **What did not go as planned**
+- **One seed was too few to choose a GNN setting.** The rule compares settings with seed 0, and the 0.005 margin came from tree runs. The chosen GNN setting differs by up to 0.09 between seeds on the same day; the trees differ by at most 0.02. The choice stands as committed, but it is partly luck. The HI-Medium recipe averages 3 seeds instead.
 - T1, the tree without a class weight, reached a raw score of 17.9. The line was 15. It was not chosen.
 - T6 had the highest average (0.439). T2 (0.435) was taken because it is within 0.005 and has half the rounds.
 - At 100 alerts a day most recipes are at or near 100% precision, so this budget cannot tell them apart. 50 per 10,000 can.
