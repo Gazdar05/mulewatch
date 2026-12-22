@@ -16,6 +16,9 @@ python scripts/hi_medium_test.py open --yes "<Zayyan's own words>"
 ```
 It writes one line to `docs/hi_medium_opening_log.md` **before** it reads a label, scores all nine models, and shows numbers only at the end. It refuses to run if a model, the raw data, the recipe, the hub list or the code changed, and it refuses a second run once a result exists. If it crashes before any score is shown, only the same code may run again, with `--again "<reason>"`, and that is logged too.
 
+
+The ranges at the end take about 30-40 minutes on their own (estimate from a timing on made-up data), with nothing printed meanwhile. Do not stop it.
+
 ## 3. What is decided already (docs/hi_medium_recipe.md)
 - **"Clearly beats"** = the ring-based range of the average daily difference is above 0 **and** at least 4 of 5 days are won.
 - The partner tree is the tree candidate if it clearly beats the repaired tree; otherwise the repaired tree is.

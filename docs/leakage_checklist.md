@@ -17,3 +17,14 @@
 - [x] Results are also reported per test day, with and without the 15 hubs, and for "continuing" vs "other" positives (573 of 1,499 test positives continue an attempt that began before Sep 9). Day 18: done in docs/results/compare_test.csv (per day, no hubs, continuing, other, listed, unlisted, new accounts) for all three models and the rules.
 - [ ] The model cannot act as an account id, bank id or hub tag. Day 9 part done: the hubs are not learned from (their counts are far outside every other account, and 43 of 60 hub-days are positive); every leaf holds at least 50 rows, so at least 13 accounts; every result is also given for accounts never positive in training (validation PR-AUC 0.312, against 0.393 for all). Day 10: shuffled labels score like guessing (5 seeds, at most 0.0043 against a stop line of 0.0073); copying the label of an identical earlier row scores like guessing (3.8% of Sep 6 rows have one); pattern type, listed flag and payment format are read only in src/mulewatch/report.py after scoring, and a test shows scores ignore them. What the tree relies on is in docs/model_card.md (ACH amount: a simulator habit, stated as a limit).
 - [x] The stress part (Sep 11-18) is only ever reported as the share of its positives found, never as precision or PR-AUC. Enforced in code on Day 5 (metrics.evaluate refuses the stress part); to be ticked on Day 18. Day 18: docs/results/compare_stress.csv holds only the share flagged at the frozen cut-off.
+
+# Release 2, HI-Medium (added 2026-12-23)
+"Found no sign of leakage" is the most these checks can say.
+- [x] The labels of Sep 12-16 are not in the database. A leaked label is caught, and a test day is refused until its opening is logged (tests/test_sealed.py). `scripts/check_protected.py` also looks for any trace of these days in the saved files.
+- [x] Changing every later transfer changes no row of an earlier day (tests/test_sealed.py, tests/test_folds.py); the same loader gives release 2's HI-Small tables again (`scripts/hi_medium.py check-small`).
+- [x] Rates, hubs and scaling come from Sep 3-8 and before, bank sizes from Sep 1-2. Lengths and cut-offs come from Sep 9-11 only.
+- [x] Every column alone, Sep 3-11: highest PR-AUC 0.047, stop line 0.10 (docs/results/hi_medium_single_columns.csv).
+- [ ] Shuffled labels, trees: **FAILED as written** (average 0.01111, line 0.01077, docs/results/hi_medium_shuffled.csv). Label-free random scores also average twice guessing on that day, so the line sits inside the noise (docs/results/hi_medium_shuffle_diagnosis.csv). The line was not moved.
+- [ ] Shuffled labels, GNN: pending.
+- [ ] The test-day code, rehearsed on Sep 9-11, gives the saved scores: pending.
+- [ ] Test days opened once: waits for Zayyan's yes (docs/hi_medium_opening_checklist.md).
