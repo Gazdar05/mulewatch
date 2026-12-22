@@ -94,14 +94,21 @@ def test_a_closed_day_or_a_wrong_size_never_reaches_a_tool(monkeypatch, question
     assert inv.ask(question)["refusal"] == refusal
 
 
-def test_sent_and_received_are_not_mixed_up():
+def test_sent_and_received_are_not_mixed_up(monkeypatch):
     inv = make()
-    for place in range(1, 9):
-        a = inv.ask(f"money of place {place} on Sep 7")
-        e = a["outputs"][1]["evidence"]
-        sent, received = (next(x for x in a["text"].splitlines() if x.startswith(side)) for side in ("sent", "received"))
-        for line, side in ((sent, e["sent"]), (received, e["received"])):
-            assert f" {side['transfers']:,} transfers, {side['partners']:,} partners, ${side['usd_total']:,.2f}" in line
+    real = inv.tools.call
+
+    def call(name, **p):  # the toy store has the same totals on both sides
+        out = real(name, **p)
+        if name == "explain":
+            out["evidence"] |= {"sent": {"transfers": 7, "partners": 2, "usd_total": 1234.5, "by_format": {"ACH": 7}},
+                                "received": {"transfers": 3, "partners": 1, "usd_total": 99.0, "by_format": {"Wire": 3}}}
+        return out
+
+    monkeypatch.setattr(inv.tools, "call", call)
+    text = inv.ask("money of place 1 on Sep 7")["text"]
+    assert "sent: 7 transfers, 2 partners, $1,234.50 (by type: ACH 7)" in text
+    assert "received: 3 transfers, 1 partners, $99.00 (by type: Wire 3)" in text
 
 
 def test_a_shared_place_names_no_account():
