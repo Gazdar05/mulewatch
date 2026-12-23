@@ -23,6 +23,18 @@ Newest first in the first section. The release 1 log below it is history: it is 
   - **Test days Sep 12-16:** NOT opened. A general "do whatever is best" is not the separate yes that rule 5 and the recipe ask for, and the opening cannot be undone.
   - **Draft screen and the 20 held-out questions:** still wait for Zayyan. Only Zayyan can review the screen, and questions written by Claude would test nothing.
 
+- 2026-12-24: **The first run on the HI-Medium test days died** about 11 minutes after it started (22:57, 2026-12-23), without a message and before any score was shown or saved. No sign of too little memory, sleep or a Windows crash. A harmless experiment showed that my way of starting it gave the run and its memory guard one shared, visible black window, and that closing such a window ends both silently. That fits, but it is not proved: the cause stays logged as unknown. Long jobs now start through Windows' own process service, without a window.
+- 2026-12-24: Zayyan approved the rerun ("Start the test again"). Same frozen models, same code, `--again` with the reason in the opening log. It finished in 72 minutes with exit code 0.
+- 2026-12-24: **Result of release 2.** Headline: the partner tree. Wording against the GNN by the frozen rule: "the tree is clearly higher". All three recipes are published in docs/model_card_v3.md. HI-Medium Sep 12-16 are closed from now on, like HI-Small Sep 9-18: never scored again, never used to choose anything.
+- 2026-12-24: Zayyan's rulings for release 3:
+  - The second look (raising an account when its partners score high) is allowed under rule 4 only if the first model never trained on the day being scored.
+  - ONNX: code and packages removed, the failed result stays on record.
+  - HI-Large may be downloaded after its rules are committed and if the disk has room. Opening its sealed days needs a separate yes.
+  - Not approved: publishing a website or demo, posting anything, spending money.
+- 2026-12-24: **Correction of the entry of 2026-12-22 and of the frozen questions file.** The 20 outside questions for investigator v2 were written by a separate Claude chat at Zayyan's request, not by Zayyan. That chat had read investigator_v2.md, but not the question files or the code.
+- 2026-12-24: The rules and code of release 3 were committed on the branch `release-3` before the test results existed (recipe 23f9769, results 610842f). They came into `main` with a merge commit, so the history shows that order.
+- 2026-12-24: **The opened days lock again.** The full test run after the opening showed a gap: the opening log also let the ordinary development code read Sep 12-16. `sealed.Plan` now refuses test days again as soon as the result file exists, for HI-Medium and HI-Large (test first). No test was weakened; the two old tests that caught it are unchanged.
+
 ## Release 1: the old CLAUDE.md sections, moved unchanged on 2026-12-22
 
 Rule numbers quoted in older documents ("CLAUDE.md rule 13") mean the numbers below. The current rules are in CLAUDE.md.

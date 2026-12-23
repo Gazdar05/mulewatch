@@ -1,4 +1,4 @@
-# Open work (release 2)
+# Open work (releases 2 and 3)
 
 Finished work is in [history/TASKS_release1.md](history/TASKS_release1.md) and [DECISIONS.md](DECISIONS.md).
 
@@ -11,9 +11,23 @@ Finished work is in [history/TASKS_release1.md](history/TASKS_release1.md) and [
 | 4 | Repair the tree | done 2026-12-22, [results](release2_dev.md) |
 | 5 | Add partner columns | done 2026-12-22, [results](release2_dev.md) |
 | 6 | The GNN on the same days with the same number of settings | done 2026-12-22, [results](release2_dev.md) |
-| 7 | One clean final test on HI-Medium | [recipe](hi_medium_recipe.md) frozen, all models trained and frozen, test run rehearsed 2026-12-23. Ready, but the test days still need a separate yes: [opening checklist](hi_medium_opening_checklist.md) |
-| 8 | Publish release 2 | waits for 7; [model card v3](model_card_v3.md) is drafted with the test numbers pending |
-| 9 | Investigator v2: code writes every number and reason | [built](investigator_v2.md) 2026-12-23; the held-out questions are unused and need at least 20 written by Zayyan |
+| 7 | One clean final test on HI-Medium | done 2026-12-24, opened once: [model card v3](model_card_v3.md) |
+| 8 | Publish release 2 | done 2026-12-24: model card and README |
+| 9 | Investigator v2: code writes every number and reason | [built](investigator_v2.md) 2026-12-23; held-out run of the 60 unused and 20 outside questions: open |
 | 10 | Small static demo | the export works locally; the public file is refused because some cases could be linked back to one account. Decided 2026-12-23: a public demo shows real totals and made-up accounts only; not built yet |
+
+## Release 3
+Rules: [HI-Large recipe](hi_large_recipe.md), [cases](cases_definition.md), [average and second look](blend_definition.md), [ceiling](ceiling_definition.md).
+
+| Step | What | State |
+|---|---|---|
+| A | Ceiling check: can missed accounts be told apart at all? | open |
+| B | Alerts grouped as cases | open |
+| C | Average of tree and GNN, then the second look | open |
+| D | Small fixes: service on the release 2 model, drift, demo file | ONNX removed 2026-12-24; the rest open |
+| E | HI-Large rules, committed before the download | done 2026-12-24 |
+| F | Download HI-Large, check it, seal the labels | open |
+| G | Develop on Aug 8 - Sep 18 | open |
+| H | Freeze, rehearse, open once | opening needs a separate yes |
 
 Open question: `OLLAMA_NO_CLOUD` is left unset (Zayyan's choice, docs/investigator.md D30-8).

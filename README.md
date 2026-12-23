@@ -1,12 +1,32 @@
 # MuleWatch
 
-Finds accounts involved in money laundering in a public synthetic benchmark (IBM AMLworld, HI-Small). It compares a tree model with a graph neural network, serves the scores on your own computer, and has a small assistant whose numbers are checked by code.
+Finds accounts involved in money laundering in a public synthetic benchmark (IBM AMLworld). It compares a tree model with a graph neural network, serves the scores on your own computer, and has a small assistant whose numbers are checked by code.
 
 **Evaluated on a public synthetic benchmark.** It says nothing about real banks and is not meant for real decisions.
 
-## Results (release 1)
+## Results
 
-Each model ranks accounts by risk every day. The test days (Sep 9-10) were opened once, after everything was frozen.
+Each model ranks every active account, every day. Three recipes were fixed in writing, then a new dataset (HI-Medium) was downloaded. Its test days were opened once, after everything was frozen.
+
+| Model | Test PR-AUC (95% range) | Mon Sep 12 | Tue Sep 13 | Wed Sep 14 | Thu Sep 15 | Fri Sep 16 | Precision / recall at 50 alerts per 10,000 accounts | F1 |
+|---|---|---|---|---|---|---|---|---|
+| Tree with partner columns | 0.579 (0.557-0.602) | 0.597 | 0.639 | 0.632 | 0.618 | 0.410 | 0.43 / 0.58 | 0.577 |
+| Graph neural network | 0.569 (0.546-0.591) | 0.529 | 0.661 | 0.655 | 0.638 | 0.360 | 0.42 / 0.57 | 0.549 |
+| Repaired tree | 0.496 (0.475-0.517) | 0.491 | 0.561 | 0.554 | 0.538 | 0.335 | 0.38 / 0.51 | 0.495 |
+
+PR-AUC says how well the positives are ranked above the rest. Guessing scores about 0.004, because only about 0.4% of the rows are positive. Each number is the average of three training runs.
+
+- **The headline is the tree with partner columns.** Telling a tree about an account's trading partners helps on all five days: +0.083 (+0.079 to +0.087).
+- **The graph network does not beat it.** Difference -0.010 (-0.015 to -0.006), so by the rule fixed beforehand "the tree is clearly higher". It is slightly better on three days and worse on Monday and Friday.
+- **What it finds:** 91% of the accounts in rings that were already running, 86% in rings that began that day, and 9% of those without a named pattern. That last group is 39% of all positives, so much laundering is missed.
+- **Fridays are weak.** The models learned from six days without a Friday.
+- **One leak check failed as written** and stays on record: its limit was set too low. We found no sign of leakage.
+
+Details, all runs and limits: [model card](docs/model_card_v3.md). Rules: [recipe](docs/hi_medium_recipe.md).
+
+## Earlier results (release 1)
+
+A first version on the smaller HI-Small data. Its test days (Sep 9-10) were also opened once. Its scores cannot be compared with the table above, because the data is different.
 
 | Model | Test PR-AUC (95% range) | Sep 9 | Sep 10 | Precision at 100 alerts a day | F1 |
 |---|---|---|---|---|---|
@@ -14,28 +34,14 @@ Each model ranks accounts by risk every day. The test days (Sep 9-10) were opene
 | Tree v2 | 0.368 (0.344-0.390) | 0.273 | 0.496 | 0.930 | 0.417 |
 | Tree v1 | 0.283 (0.263-0.306) | 0.181 | 0.461 | 0.855 | 0.327 |
 
-PR-AUC says how well the positives are ranked above the rest. Guessing scores 0.003, because only 0.3% of the rows are positive.
-
 **What an audit found afterwards (2026-12-22)**
 
-- Both trees had a setup fault, so the GNN's lead does not show that a graph network is needed. A fair rematch is in progress as release 2.
+- Both trees had a setup fault, so the GNN's lead does not show that a graph network is needed. The fair rematch is the table above, and there the tree is higher.
 - About 160 of the GNN's 197 correct alerts at 100 a day belong to laundering that began before the test days.
 - No model finds laundering without a named pattern at 100 alerts a day (0 of 648), and almost none that is not paid by ACH.
 - The assistant answered **16 of 20** held-out questions correctly. This was first published as 17: the grading code had accepted one wrong answer.
 
-Details and more limits: [model card](docs/model_card_v2.md).
-
-## Release 2 (in progress)
-
-Three recipes were fixed in writing before the new data was downloaded: a repaired tree, the same tree with columns about an account's partners, and the graph network. They are trained on a second dataset of the same family, HI-Medium.
-
-| Model | HI-Medium test, Sep 12-16 |
-|---|---|
-| Repaired tree | pending |
-| Tree with partner columns | pending |
-| Graph neural network | pending |
-
-All models are trained and frozen, and the test run was rehearsed on the set-up days (Sep 9-11). The test days are still sealed and will be opened once. The rules that decide the headline are in the [recipe](docs/hi_medium_recipe.md); the limits are in the [draft model card](docs/model_card_v3.md).
+Details: [release 1 model card](docs/model_card_v2.md).
 
 ## How it works
 

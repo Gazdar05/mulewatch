@@ -1,6 +1,6 @@
 # Model card v3: the three release 2 recipes
 
-**Status 2026-12-23: DRAFT. The final test has not been run, so every test number says "pending".** Evaluated on a public synthetic benchmark (IBM AMLworld). It says nothing about real banks and is not meant for decisions about people.
+**Status 2026-12-24: final. The test days were opened once, with Zayyan's approval ([opening log](hi_medium_opening_log.md)). The headline model is the partner tree.** Evaluated on a public synthetic benchmark (IBM AMLworld). It says nothing about real banks and is not meant for decisions about people.
 
 ## What the models do
 Each evening they rank every account that was active that day. A high place means "check this account first". A positive label means the account sent or received a laundering transfer that day. It does not say who is a mule.
@@ -17,7 +17,54 @@ Each evening they rank every account that was active that day. A high place mean
 Recipe, frozen before the download: [hi_medium_recipe.md](hi_medium_recipe.md). Data: [data_card.md](data_card.md).
 
 ## Results on the test days (HI-Medium Sep 12-16)
-**Pending.** The days are sealed until Zayyan approves the one opening. PR-AUC with its range, results per day and seed, precision and recall at three alert budgets, and F1 will be added here, whatever they show.
+**Headline: the partner tree.** Against the GNN the frozen wording is **"the tree is clearly higher"**, because the whole range of the average difference is below 0. Both rules were written before the data was downloaded.
+
+- The partner tree clearly beats the repaired tree: higher on 5 of 5 days.
+- The GNN is lower than the partner tree on average, but not on every day: it is about 0.02 higher on Sep 13, 14 and 15, and clearly lower on Monday Sep 12 and Friday Sep 16. The gap on average is small.
+- The first run died without a message before any score was shown. The same frozen models and code were started again ([DECISIONS.md](DECISIONS.md), 2026-12-24). This is the only result there is.
+
+Brackets: the middle 95% of 200 re-draws of whole rings. Guessing scores 0.003 to 0.004. Tables made by `scripts/results_tables.py test`.
+
+| PR-AUC (3 seeds averaged) | Sep 12 | Sep 13 | Sep 14 | Sep 15 | Sep 16 | average |
+| --- | --- | --- | --- | --- | --- | --- |
+| Repaired tree | 0.491 (0.461 to 0.521) | 0.561 (0.530 to 0.589) | 0.554 (0.526 to 0.581) | 0.538 (0.507 to 0.569) | 0.335 (0.311 to 0.358) | 0.496 (0.475 to 0.517) |
+| Partner tree | 0.597 (0.569 to 0.629) | 0.639 (0.606 to 0.667) | 0.632 (0.606 to 0.656) | 0.618 (0.585 to 0.649) | 0.410 (0.383 to 0.436) | 0.579 (0.557 to 0.602) |
+| GNN | 0.529 (0.500 to 0.559) | 0.661 (0.632 to 0.690) | 0.655 (0.628 to 0.678) | 0.638 (0.607 to 0.668) | 0.360 (0.335 to 0.389) | 0.569 (0.546 to 0.591) |
+
+| Difference | Sep 12 | Sep 13 | Sep 14 | Sep 15 | Sep 16 | average |
+| --- | --- | --- | --- | --- | --- | --- |
+| Partner tree minus Repaired tree | +0.105 (+0.097 to +0.115) | +0.078 (+0.071 to +0.085) | +0.078 (+0.071 to +0.085) | +0.080 (+0.073 to +0.086) | +0.075 (+0.063 to +0.086) | +0.083 (+0.079 to +0.087) |
+| GNN minus Partner tree | -0.068 (-0.078 to -0.058) | +0.022 (+0.016 to +0.029) | +0.023 (+0.017 to +0.030) | +0.020 (+0.012 to +0.027) | -0.050 (-0.062 to -0.038) | -0.010 (-0.015 to -0.006) |
+| GNN minus Repaired tree | +0.038 (+0.024 to +0.052) | +0.100 (+0.092 to +0.110) | +0.102 (+0.091 to +0.111) | +0.100 (+0.088 to +0.108) | +0.024 (+0.012 to +0.037) | +0.073 (+0.067 to +0.079) |
+
+| Average over days and seeds | precision / recall at 100 | precision / recall at 5 per 10,000 | precision / recall at 50 per 10,000 | F1 |
+| --- | --- | --- | --- | --- |
+| Repaired tree | 1.000 / 0.028 | 0.966 / 0.133 | 0.383 / 0.514 | 0.495 |
+| Partner tree | 0.998 / 0.028 | 0.982 / 0.136 | 0.433 / 0.583 | 0.577 |
+| GNN | 0.999 / 0.028 | 0.976 / 0.135 | 0.422 / 0.565 | 0.549 |
+
+| PR-AUC of seeds 0 / 1 / 2 | Sep 12 | Sep 13 | Sep 14 | Sep 15 | Sep 16 |
+| --- | --- | --- | --- | --- | --- |
+| Repaired tree | 0.491 / 0.491 / 0.492 | 0.561 / 0.560 / 0.561 | 0.555 / 0.554 / 0.553 | 0.539 / 0.538 / 0.537 | 0.332 / 0.337 / 0.337 |
+| Partner tree | 0.597 / 0.597 / 0.596 | 0.639 / 0.638 / 0.640 | 0.632 / 0.632 / 0.632 | 0.619 / 0.618 / 0.617 | 0.407 / 0.410 / 0.413 |
+| GNN | 0.538 / 0.507 / 0.543 | 0.661 / 0.660 / 0.663 | 0.653 / 0.656 / 0.657 | 0.636 / 0.638 / 0.638 | 0.355 / 0.352 / 0.372 |
+
+**What is found, at 50 alerts per 10,000 accounts** (about 4,500 alerts on Monday to Thursday, 7,107 on Friday):
+
+| Share found | Named pattern, already running | Named pattern, new that day | No named pattern |
+| --- | --- | --- | --- |
+| Repaired tree | 81% | 76% | 8% |
+| Partner tree | 91% | 86% | 9% |
+| GNN | 91% | 81% | 6% |
+| Share of all positives | 49% | 11% | 39% |
+
+**What was worse than expected**
+- **Friday Sep 16 is weak for every model.** At 50 alerts per 10,000, 27% of the partner tree's alerts are right, against 45% to 49% on the other days. The models learned from Saturday Sep 3 to Thursday Sep 8, so they never saw a Friday, and 1.42 million accounts were active instead of about 0.9 million.
+- **The GNN fell more than the trees** from the set-up days: average 0.609 there, 0.569 here. The partner tree went from 0.602 to 0.579. Its three seeds also differ a lot on Monday (0.507 to 0.543).
+- **Laundering without a named pattern is still almost invisible,** and it is 39% of all positives.
+- **Precision at 100 alerts looks perfect and says little.** There are about 3,600 positives a day, so the first 100 are the easiest ones and hold under 3% of them.
+
+The highest single score is 0.663, below the 0.80 line that would have needed an explanation first.
 
 ## Set-up days (Sep 9-11)
 These days chose the training lengths and cut-offs, so **their scores are not results**.
@@ -69,5 +116,6 @@ Chosen lengths: 600 rounds for both trees, 20 epochs for the GNN. Brackets: the 
 2. **Yesterday's labels are assumed known today.** Real investigations take far longer.
 3. **Trained once on six days.** The models are not trained again before the test, up to eight days later.
 4. **F1 may fit badly.** Its cut-off comes from a Friday to Sunday and is used from Monday to Friday.
-5. **Laundering without a named pattern** was almost invisible on HI-Small.
+   No Friday was among the learning days, and both Fridays scored lowest.
+5. **Laundering without a named pattern** was almost invisible on HI-Small, and is on HI-Medium too.
 6. **A young GNN is weak:** with only two learning days it scored 0.15 on HI-Small Sep 5, against 0.39 for the partner tree.

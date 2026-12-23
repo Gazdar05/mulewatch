@@ -1,6 +1,6 @@
 # Opening the HI-Medium test days (Sep 12-16): checklist
 
-One page to read before saying yes. **The days are still sealed. Only Zayyan's separate yes opens them, and they open once.**
+**Used up, 2026-12-24.** The days were opened once with Zayyan's yes; the result is in the [model card](model_card_v3.md). They may not be opened again. The rest of this page is as it was read before the opening.
 
 ## 1. Before
 - [x] GNN training and its shuffled check are finished and logged.
@@ -35,8 +35,9 @@ The ranges at the end take about 30-40 minutes on their own (estimate from a tim
 Say "evaluated on a public synthetic benchmark", "accounts involved in laundering", "found no sign of leakage". Never "proved", "mules", "production-ready", accuracy, or a comparison with HI-Small scores or published papers.
 
 ## 6. After
-- Set `HI_MEDIUM_OPENED = True` in `scripts/check_protected.py`, in the same commit as the opening log and the result files. Not earlier: if the run has to start again after a crash, the code must be the same.
-- Fill in the model card, README and demo files from the result files, whatever they show.
+Both done 2026-12-24 (opening commit 610842f).
+- [x] Set `HI_MEDIUM_OPENED = True` in `scripts/check_protected.py`, in the same commit as the opening log and the result files. Not earlier: if the run has to start again after a crash, the code must be the same.
+- [x] Fill in the model card, README and demo files from the result files, whatever they show.
 
 ## 7. Open risks
 1. **The tree shuffled-label check failed as written** (0.01111 against 0.01077). Its cause is understood and the line was not moved, but a reader may still object.

@@ -44,6 +44,6 @@ def test_a_second_run_is_refused(tmp_path, monkeypatch):
     done = tmp_path / "done.csv"
     done.write_text("x\n", encoding="utf-8")
     monkeypatch.setattr(ev, "FINAL", done)
-    monkeypatch.setattr(ho, "CODE", ("README.md",))
+    monkeypatch.setattr(ho, "CODE", ("LICENSE",))
     with pytest.raises(SystemExit, match="already used"):
         ho.main("run")

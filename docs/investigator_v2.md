@@ -15,7 +15,9 @@ In v1 (16 of 20 held-out questions right) a small language model chose the tool 
 If a router gets a day or number wrong, the answer is a refusal, not a wrong answer. A wrong **tool** can still give a true answer to another question; the first line of every answer says which account and day it is about.
 
 ## How it is measured
-Only the request is graded, because everything after it is code. 40 development questions and 60 held-out questions were frozen before any router was written (`docs/investigator_v2_questions.txt`). Claude wrote both the questions and the rules, so these numbers are likely too good. **The real test needs at least 20 questions written by Zayyan.**
+Only the request is graded, because everything after it is code. 40 development questions and 60 held-out questions were frozen before any router was written (`docs/investigator_v2_questions.txt`). Claude wrote both the questions and the rules, so these numbers are likely too good. **The real test needs at least 20 questions from someone else.**
+
+**Correction, 2026-12-24:** this page, TASKS.md, DECISIONS.md and the frozen questions file said that Zayyan writes those 20 questions. They were written by a separate Claude chat at Zayyan's request, not by Zayyan. That chat had read investigator_v2.md, but not the question files or the code. The frozen file itself is not edited.
 
 - Rounds on the development questions: `docs/results/investigator_v2_rounds.csv` (at most 3 per router). They were used to improve the rules, so they are not a result.
 - Rule: if the model is not better than the keyword rules on the held-out questions, the keyword rules are used. They need no GPU and no download.

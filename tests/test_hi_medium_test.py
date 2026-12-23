@@ -17,7 +17,7 @@ TABLES = {k: pd.DataFrame({"pr_auc": [0.5]}) for k in ("runs", "ranges", "differ
 @pytest.fixture
 def place(tmp_path, monkeypatch):
     log = tmp_path / "log.md"
-    monkeypatch.setattr(script.hm, "PLAN", replace(script.hm.PLAN, opening_log=str(log)))
+    monkeypatch.setattr(script.hm, "PLAN", replace(script.hm.PLAN, opening_log=str(log), result=str(tmp_path / "results" / "hi_medium_test_runs.csv")))
     monkeypatch.setattr(script.hm, "RES", tmp_path / "results")
     monkeypatch.setattr(script.hm, "DATA", tmp_path / "data")
     monkeypatch.setattr(script, "git", lambda *a: "abc1234" if a[0] == "rev-parse" else "")
@@ -89,7 +89,7 @@ def test_a_whole_opening_on_made_up_scores_reaches_the_saved_tables(tmp_path, mo
     import numpy as np
 
     rng, log = np.random.default_rng(0), tmp_path / "log.md"
-    monkeypatch.setattr(script.hm, "PLAN", replace(script.hm.PLAN, opening_log=str(log)))
+    monkeypatch.setattr(script.hm, "PLAN", replace(script.hm.PLAN, opening_log=str(log), result=str(tmp_path / "results" / "hi_medium_test_runs.csv")))
     monkeypatch.setattr(script.hm, "RES", tmp_path / "results")
     monkeypatch.setattr(script.hm, "DATA", tmp_path / "data")
     monkeypatch.setattr(script, "git", lambda *a: "abc1234" if a[0] == "rev-parse" else "")

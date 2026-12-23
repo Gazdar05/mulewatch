@@ -1,3 +1,23 @@
+# Overnight report, 2026-12-24
+
+Evaluated on a public synthetic benchmark. This page is updated during the night, so the work can be picked up again after a stop. The report of 2026-12-23 is further down.
+
+## Where the work stands
+| Step | State |
+|---|---|
+| 1. Final test on HI-Medium Sep 12-16 | **done**, one result, [model card](model_card_v3.md) |
+| 2. Results published in the documents, files protected | done |
+| 3a. GNN memory growth: find the cause | open |
+| 3b. Investigator: 60 unused and 20 outside questions, once | open |
+| 4. Release 3 steps A to C on Sep 3-11 | open |
+| 4. Step D: service, drift, demo file | open; ONNX removed |
+| 5. HI-Large: download, check, seal, develop | rules committed, download open |
+
+## The final test in short
+The partner tree is the headline: average PR-AUC 0.579 (0.557 to 0.602), GNN 0.569, repaired tree 0.496. By the frozen rule "the tree is clearly higher" than the GNN. All days, seeds and weak points are in the model card.
+
+---
+
 # Overnight report, 2026-12-23
 
 Evaluated on a public synthetic benchmark. **The test days (Sep 12-16) are still sealed**: no opening log, no test result.

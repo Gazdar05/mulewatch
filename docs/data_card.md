@@ -53,7 +53,7 @@ Same simulator, same licence and same columns as HI-Small. Kaggle says the datas
 | Empty values | none |
 
 - **Days:** Sep 1-2 history, Sep 3-8 learning, Sep 9-11 set-up, Sep 12-16 test. The recipe was frozen before the download.
-- **The test days are sealed.** The database holds no laundering flag from Sep 12 on, and the code refuses these days until an approved opening is logged. Only their transfer counts and the whole-file laundering total are known.
+- **The test days were sealed until 2026-12-24**, when they were opened once (docs/hi_medium_opening_log.md). Until then the database held no laundering flag from Sep 12 on. They are closed again now: never scored a second time, never used to choose anything.
 - **Days differ a lot in size:** Sep 9 has 2.6 million transfers and Sep 10 has 0.8 million. Sep 2, 9 and 16 are Fridays and all three are large.
 - 23 accounts sent between 40 and 200 transfers on their busiest day, so the hub limit is not as clean as on HI-Small, where nobody was in between.
 - **What it cannot show:** the same simulator made both datasets. Doing well on HI-Medium says the method carries over to another draw of this simulator, not to a real bank.

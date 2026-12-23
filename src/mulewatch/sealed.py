@@ -4,7 +4,8 @@ The dates live in a Plan, so the same code runs on HI-Small, where it must give 
 already has (scripts/hi_medium.py check-small). Differences from folds.py are only about size: everything is done
 per day inside DuckDB, which writes to disk when memory is short. Meaning and formulas are the same SQL files.
 
-The labels of the test days are not in the database at all. A test day is refused until its opening is logged.
+The labels of the test days are not in the database at all. A test day is refused until its opening is logged, and
+refused again for good once its result file exists: the days open once.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ class Plan:
     bank_count_end: str = features.BANK_COUNT_END
     rates_before: str = ""  # currency rates from days before this one; empty: the whole learning period
     seal: str = ""  # labels are never loaded from this day on; empty: from the first test day
+    result: str = ""  # the result file of the one opening; once it exists the test days are closed for good
     loaded_until: str = ""  # first day that is left out of the database; empty: the day after the test
 
     @property
@@ -50,22 +52,26 @@ class Plan:
         return [str(d.date()) for d in pd.date_range(*getattr(self, part))]
 
     def check(self, day) -> pd.Timestamp:
-        """A day that may be built now. Test days need a line in the opening log."""
+        """A day that may be built now. Test days need a line in the opening log and no result yet."""
         name = str(pd.Timestamp(day).date())
         if name in self.days("test"):
             log = Path(self.opening_log)
             if not (self.opening_log and log.exists() and any(s.startswith("- ") for s in log.read_text(encoding="utf-8").splitlines())):
                 raise Sealed(f"{name} is a test day: its opening is not logged")
+            if self.result and Path(self.result).exists():
+                raise Sealed(f"{name} was opened once and has its result: it is closed for good")
         elif name not in self.days("learn") + self.days("setup"):
             raise Sealed(f"{name} is not a day of this plan")
         return pd.Timestamp(day)
 
 
 HI_MEDIUM = Plan(("2022-09-03", "2022-09-08"), ("2022-09-09", "2022-09-11"), ("2022-09-12", "2022-09-16"),
-                 opening_log=str(Path(__file__).resolve().parents[2] / "docs" / "hi_medium_opening_log.md"))
+                 opening_log=str(Path(__file__).resolve().parents[2] / "docs" / "hi_medium_opening_log.md"),
+                 result=str(Path(__file__).resolve().parents[2] / "docs" / "results" / "hi_medium_test_runs.csv"))
 # docs/hi_large_recipe.md. Test A only: the days of test B (Oct 24 - Nov 4) are in no plan, so nothing can build them.
 HI_LARGE = Plan(("2022-08-08", "2022-09-18"), ("2022-09-19", "2022-09-18"), ("2022-09-26", "2022-10-16"), history_from="2022-08-01",
                 opening_log=str(Path(__file__).resolve().parents[2] / "docs" / "hi_large_opening_log.md"),
+                result=str(Path(__file__).resolve().parents[2] / "docs" / "results" / "hi_large_test_runs.csv"),
                 bank_count_end="2022-08-08", rates_before="2022-08-08", seal="2022-09-19", loaded_until="2022-11-05")
 
 

@@ -1,5 +1,7 @@
 # Ideas for release 3
 
+**Ranked 2026-12-24** in the approved plan, best first: 4, a second look at partners (new), 1 with full weeks from HI-Large, 3, 2. Idea 5 (cases) is the most useful one for an investigator. Definitions and drop rules are in [TASKS.md](TASKS.md).
+
 Nothing here is part of release 2. Every idea changes a model or the question, so it needs its own days or data that no model choice has seen. Links were read as search summaries on 2026-12-23; read the paper before building anything.
 
 | # | Idea | Why it might help | What would count against it |

@@ -82,6 +82,18 @@ def test_a_test_day_needs_a_logged_opening(tmp_path, loaded):
         sealed.HI_MEDIUM.check("2022-09-12")
 
 
+def test_a_test_day_closes_again_once_its_result_exists(tmp_path):
+    log, result = tmp_path / "log.md", tmp_path / "result.csv"
+    log.write_text("- 2022-01-01 | approved\n", encoding="utf-8")
+    plan = sealed.Plan(PLAN.learn, PLAN.setup, PLAN.test, opening_log=str(log), result=str(result))
+    assert plan.check("2022-09-06") == pd.Timestamp("2022-09-06")
+    result.write_text("x\n", encoding="utf-8")
+    with pytest.raises(sealed.Sealed, match="closed"):
+        plan.check("2022-09-06")
+    assert plan.check("2022-09-05") == pd.Timestamp("2022-09-05")
+    assert sealed.HI_MEDIUM.result.endswith("hi_medium_test_runs.csv") and sealed.HI_LARGE.result.endswith("hi_large_test_runs.csv")
+
+
 def test_changing_every_later_transfer_changes_no_row_of_a_day(files, loaded, tmp_path):
     _, _, _, out = loaded
     text = (files / "t.csv").read_text(encoding="utf-8").splitlines()
