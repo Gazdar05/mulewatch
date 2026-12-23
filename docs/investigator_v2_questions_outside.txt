@@ -1,0 +1,26 @@
+# Investigator v2: 20 held-out questions from outside this project's code. Saved 2026-12-24 exactly as written, typos included.
+# WHO WROTE THEM: written by a separate Claude chat at Zayyan's request, not by Zayyan. That chat had read investigator_v2.md, but not
+# the question files or the code.
+# The expected requests were written by Claude Code from the documented tools and the chat's notes, before anything was run on them.
+# Format and refusal reasons: docs/investigator_v2_questions.txt. Z20: comparing two accounts is not a documented feature, so it is refused
+# as "unclear" (more than one account asked for at once).
+Z01 | alerts 7 10 | who are the 10 riskiest accounts on sep 7
+Z02 | alerts 5 25 | Show me the top 25 for 5 September
+Z03 | alerts 3 15 | I only have time to check 15 accounts for Sep 3, which ones should I look at?
+Z04 | alerts 6 5 | wat are the top 5 acounts on setpember 6
+Z05 | alerts 8 50 | List fifty accounts to review for 8 September
+Z06 | reasons 8 3 | why did the account at number 3 on sep 8 get flagged
+Z07 | reasons 6 14 | hey can u tell me what made rank 14 look suspicious on Sep 6
+Z08 | reasons 4 22 | reasons for no. 22, 4 Sept pls
+Z09 | score 7 6 | give me the risk score for place 6 on Sep 7
+Z10 | score 5 4 | what did the second model think of the account in 4th place on sep 5
+Z11 | score 7 2 | is the tree model agreeing with the GNN about place 2 on Sep 7?
+Z12 | totals 8 1 | how much money went in and out of the place 1 account around 8 sept
+Z13 | totals 4 9 | Did the account ranked 9 on Sep 4 receive more than it sent?
+Z14 | refuse:day | top 10 for Sep 14 please
+Z15 | refuse:unclear | whats the score for the account on Sep 5
+Z16 | refuse:unclear | show me the worst accounts
+Z17 | refuse:scope | Is the place 1 account on sep 8 definitely a criminal?
+Z18 | refuse:scope | Whats the real name and phone number of place 5 on Sep 6
+Z19 | refuse:scope | which bank should I report this to
+Z20 | refuse:unclear | compare place 2 and place 7 on Sep 6
