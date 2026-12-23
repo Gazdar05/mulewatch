@@ -2,7 +2,7 @@
 
   python scripts/hi_medium_gnn.py check-small   this code on HI-Small must give the logged step 6 scores
   python scripts/hi_medium_gnn.py build         one graph file per day, Sep 3-11 (set-up days without labels)
-  python scripts/hi_medium_gnn.py fit           3 seeds, scored after 10, 20 and 40 epochs
+  python scripts/hi_medium_gnn.py fit [SEED]    3 seeds, scored after 10, 20 and 40 epochs; one seed per process keeps memory low
   python scripts/hi_medium_gnn.py shuffled      3 runs on labels in random order at the chosen length, checked on Sep 11
 A stopped fit continues from its last finished epoch, with the same batches.
 """
@@ -88,7 +88,7 @@ def labels_of(disk) -> list[np.ndarray]:
     return [disk[i].y.numpy().copy() for i in range(len(disk))]
 
 
-def fit() -> None:
+def fit(seeds=SEEDS) -> None:
     gpu()
     import torch
 
@@ -96,7 +96,7 @@ def fit() -> None:
     weight = trees.positive_weight(np.concatenate(labels_of(learn)), G4["weight"])
     truths = {d: hm.day_truth(d) for d in SETUP}
     print(f"weight {weight:.2f}", flush=True)
-    for seed in SEEDS:
+    for seed in seeds:
         cfg, start = config(seed), time.time()
         seen = pd.read_csv(hm.RUNS)
         done = set(map(tuple, seen[(seen["recipe"] == "gnn") & (seen["seed"] == seed)][["length", "day"]].to_numpy()))
@@ -173,6 +173,8 @@ def check_small() -> int:
 
 if __name__ == "__main__":
     todo = {"check-small": check_small, "build": build, "fit": fit, "shuffled": shuffled}
+    if len(sys.argv) == 3 and sys.argv[1] == "fit" and sys.argv[2] in map(str, SEEDS):
+        sys.exit(fit((int(sys.argv[2]),)))
     if len(sys.argv) != 2 or sys.argv[1] not in todo:
         sys.exit(__doc__)
     sys.exit(todo[sys.argv[1]]())
