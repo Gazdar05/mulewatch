@@ -35,7 +35,7 @@ Three recipes were fixed in writing before the new data was downloaded: a repair
 | Tree with partner columns | pending |
 | Graph neural network | pending |
 
-The test days are still sealed and will be opened once. The rules that decide the headline are in the [recipe](docs/hi_medium_recipe.md); the limits are in the [draft model card](docs/model_card_v3.md).
+All models are trained and frozen, and the test run was rehearsed on the set-up days (Sep 9-11). The test days are still sealed and will be opened once. The rules that decide the headline are in the [recipe](docs/hi_medium_recipe.md); the limits are in the [draft model card](docs/model_card_v3.md).
 
 ## How it works
 
