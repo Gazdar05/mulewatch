@@ -82,3 +82,40 @@ def test_the_long_runs_keep_the_computer_awake_and_check_does_not(monkeypatch, t
         monkeypatch.setattr(sys, "argv", ["x", what])
         assert script.main() == 0
     assert calls == ["awake", "rehearse", "awake", "open"]
+
+
+def test_a_whole_opening_on_made_up_scores_reaches_the_saved_tables(tmp_path, monkeypatch, capsys):
+    """Everything after the models have scored: saving, reading back, the tables, the log. The first rehearsal crashed here."""
+    import numpy as np
+
+    rng, log = np.random.default_rng(0), tmp_path / "log.md"
+    monkeypatch.setattr(script.hm, "PLAN", replace(script.hm.PLAN, opening_log=str(log)))
+    monkeypatch.setattr(script.hm, "RES", tmp_path / "results")
+    monkeypatch.setattr(script.hm, "DATA", tmp_path / "data")
+    monkeypatch.setattr(script, "git", lambda *a: "abc1234" if a[0] == "rev-parse" else "")
+    days, n = script.hm.PLAN.days("test"), 400
+    truth = pd.concat([pd.DataFrame({"node_id": range(n), "day": pd.Timestamp(d), "label": (np.arange(n) % 10 == 0).astype(int)}) for d in days], ignore_index=True)
+    truth = truth.assign(is_hub=False, under_way=truth["label"] == 1, listed=truth["label"] == 1, ring=[f"r{i % 40}" for i in range(len(truth))])
+    skill = {"tree": 1.0, "partner": 2.0, "gnn": 2.0}
+
+    def score(recipes):
+        def fill(place, frozen):
+            for r in recipes:
+                for s in "012":
+                    for d in days:
+                        t = truth[truth["day"] == d]
+                        script.keep(place, r, s, d, t[["node_id", "day"]].assign(score=skill[r] * t["label"] + rng.normal(size=n)))
+        return fill
+
+    monkeypatch.setattr(script, "build", lambda place: truth)
+    monkeypatch.setattr(script, "score_trees", score(("tree", "partner")))
+    monkeypatch.setattr(script, "score_gnn", score(("gnn",)))
+    frozen = {"recipes": {r: {"length": 1, "seeds": {s: {"f1_cutoff": 1.0} for s in "012"}} for r in skill}}
+    assert script.open_test_days(frozen, YES, None) == 0
+    runs = pd.read_csv(tmp_path / "results" / "hi_medium_test_runs.csv")
+    assert len(runs) == 3 * 3 * 5 and set(runs["day"]) == set(days)
+    assert runs.groupby("recipe")["pr_auc"].mean()["tree"] < runs.groupby("recipe")["pr_auc"].mean()["partner"]
+    import results_tables
+
+    assert all("Sep 16" in t for t in results_tables.tables("test", tmp_path / "results") if "Sep 12" in t)
+    assert "headline" in capsys.readouterr().out

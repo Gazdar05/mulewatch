@@ -73,11 +73,16 @@ def build(place: Place) -> pd.DataFrame:
     return opening.tag_truth(truth, links, hm.hub_ids())
 
 
+def day_file(place: Place, what: str, day: str) -> Path:
+    """The one place that names the files of this run: rows_<day>, but scores_<recipe>-s<seed>-<day>."""
+    return place.out / (f"{what}-{day}.parquet" if what.startswith("scores_") else f"{what}_{day}.parquet")
+
+
 def load(place: Place, what: str, day: str, columns="*") -> pd.DataFrame:
     """A day file of this run, or one of the days before it."""
     if day in place.plan.days("test"):
         place.plan.check(day)
-        path = place.out / f"{what}_{day}.parquet"
+        path = day_file(place, what, day)
     else:
         return hm.read(what, day, columns)
     names = columns if columns == "*" else ", ".join(columns)
@@ -86,7 +91,7 @@ def load(place: Place, what: str, day: str, columns="*") -> pd.DataFrame:
 
 
 def keep(place: Place, recipe: str, seed: str, day: str, scores: pd.DataFrame) -> None:
-    db.connect(":memory:").from_df(scores).write_parquet(str(place.out / f"scores_{recipe}-s{seed}-{day}.parquet"))
+    db.connect(":memory:").from_df(scores).write_parquet(str(day_file(place, f"scores_{recipe}-s{seed}", day)))
 
 
 def score_trees(place: Place, frozen: dict) -> None:
