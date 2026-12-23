@@ -1,0 +1,5 @@
+router,group,right,of,answered_but_should_refuse,wrong_request,refused_but_should_answer,wrong_reason
+keywords,20 from outside,15,20,1,0,4,0
+keywords,60 by Claude,54,60,0,0,5,1
+model,20 from outside,14,20,1,0,4,1
+model,60 by Claude,43,60,3,1,10,3
