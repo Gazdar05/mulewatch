@@ -28,7 +28,7 @@ Work in progress. The morning summary goes at the top when the work is done.
 | 4 | Rehearse the test-day code on Sep 9-11 | done: identical, at the third try |
 | 5 | Test-opening checklist | done |
 | 6 | Audit finding 16 and other gaps in tests and CI | CI limits done; GNN tests in CI still need a yes (plan item M) |
-| 7 | Investigator v2 (plan step 9) | built; language-model router not measured yet; held-out questions unused |
+| 7 | Investigator v2 (plan step 9) | built and measured on development questions; held-out questions unused, waiting for 20 from Zayyan |
 | 8 | Demo export (plan step 10) | built; public file refused, needs a decision |
 | 9 | Senior review of the whole system | done, list below |
 | 10 | Frontend: one draft screen | only if 1-9 are done |
@@ -73,3 +73,5 @@ Work in progress. The morning summary goes at the top when the work is done.
 - 11:31 **Third rehearsal passed**: 12 data checks and 27 scores identical (difference 0), tables identical byte for byte, 23 minutes, 6.4 GB.
 - 11:36 Drift report: Friday Sep 9 was an unusual day (10 of 86 columns with a large shift). Nothing changes in the recipe; the model card now says the level of the test scores is hard to predict.
 - 11:45 Full test suite on the merged branch: **1,017 passed, 0 failed, 0 skipped**. Pre-push check (clean copy: 953 passed, 61 skipped because data and models are not there), protected files and public ids: all pass. Service and assistant tried on the real saved scores: answers, reasons and refusals (Sep 12, weather, foreign host name) as intended.
+- 11:42 Pushed the new branch `overnight-2026-12-23` (not `main`). Bundle in `C:\mulewatch-bundles`.
+- 11:43 Investigator v2 with the local language model as router: 33 of 40 development questions, against 38 (first round) and 40 (after tuning) for the keyword rules. The keyword rules stay. Ollama was started by me and stopped again.
