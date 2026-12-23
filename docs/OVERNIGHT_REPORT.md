@@ -22,8 +22,8 @@ Work in progress. The morning summary goes at the top when the work is done.
 ## Unfinished work, in order
 | # | What | State |
 |---|---|---|
-| 1 | GNN seeds 0-2 and 3 shuffled runs | - |
-| 2 | Lengths, cut-offs, checksums (recipe step 5) | code written |
+| 1 | GNN seeds 0-2 and 3 shuffled runs | done; shuffled check passed (3 runs) |
+| 2 | Lengths, cut-offs, checksums (recipe step 5) | done, `docs/hi_medium_frozen.json` |
 | 3 | Set-up comparison of the three recipes with ranges | code written |
 | 4 | Rehearse the test-day code on Sep 9-11 | code written and tested on toy data |
 | 5 | Test-opening checklist | done, numbers filled in after the rehearsal |
@@ -64,3 +64,5 @@ Work in progress. The morning summary goes at the top when the work is done.
 - 06:44 GNN seed 0 finished all 40 epochs (set-up PR-AUC averages at 10, 20 and 40 epochs: 0.602, 0.615, 0.588; not a result). Seed 1 started. `psutil` was used but not declared: CI would have skipped the memory-guard tests without saying so. Declared, installed in CI, and a test now finds undeclared packages.
 - 06:46 Test-day run keeps the laptop awake. Diagnosis for the GNN's shuffled check is ready in case it fails. One commit went in with a failing test (wrong name in the test); fixed in the next commit.
 - 08:45 All 3 GNN seeds trained. Averages over seeds and set-up days at 10, 20 and 40 epochs: 0.586, 0.609, 0.602, so the frozen rule gives 20 epochs. The step's memory crept up from about 6 to 10.5 GB over the three seeds (guard: 12 GB), so a small leak is left; it did not stop anything. The 3 shuffled-label runs started in a fresh process.
+- 10:13 Shuffled runs finished: average 0.0086 (line 0.0108), highest 0.0128, lowest real GNN 0.689: passed. Build branch merged into `overnight-2026-12-23`.
+- 10:20 Lengths frozen by the recipe's rule: both trees 600 rounds, GNN 20 epochs. Every saved score gave its logged number again. Checksums of the 9 models committed. I first wrote 0.689 down as an average; the document test caught it, corrected.
