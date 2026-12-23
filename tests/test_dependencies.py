@@ -1,7 +1,10 @@
 """Every package the code imports is declared in pyproject.toml, and CI installs what its tests need."""
 
 import ast
+import os
 import re
+import shutil
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -37,3 +40,27 @@ def test_every_imported_package_is_declared():
 def test_ci_installs_what_the_guard_tests_need():
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert re.search(r"pip install pytest \"?psutil==", ci)
+
+
+def test_the_service_starts_from_only_the_files_the_image_copies(tmp_path):
+    """The image holds what the Dockerfile copies and nothing else. A file read from docs/ was missing there once: everything
+    passed on the laptop and the container died at the start."""
+    root = Path(__file__).resolve().parents[1]
+    for line in (root / "Dockerfile").read_text(encoding="utf-8").splitlines():
+        if not line.startswith("COPY "):
+            continue
+        *sources, target = line.split()[1:]
+        for s in sources:
+            to = tmp_path / target / ("" if (root / s).is_dir() else Path(s).name) if target.endswith("/") else tmp_path / target
+            to.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(root / s, to, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__")) if (root / s).is_dir() else shutil.copy(root / s, to)
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"} | {"PYTHONPATH": str(tmp_path / "src")}
+    code = "import serve, mulewatch; print(mulewatch.__file__ or list(mulewatch.__path__))"
+    out = subprocess.run([sys.executable, "-c", code], cwd=tmp_path / "scripts", env=env, capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr[-600:]
+    assert str(tmp_path) in out.stdout.replace("\\\\", "\\")  # the copy was used, not the installed package
+
+
+def test_the_code_carries_the_committed_guardrail_rules_unchanged():
+    copy, frozen = (ROOT / d / "guardrail_rules.json" for d in ("src/mulewatch/investigator", "docs"))
+    assert copy.read_bytes().replace(b"\r\n", b"\n") == frozen.read_bytes().replace(b"\r\n", b"\n")

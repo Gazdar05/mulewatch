@@ -64,4 +64,4 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.setuptools.package-data]
-mulewatch = ["sql/*.sql"]
+mulewatch = ["sql/*.sql", "investigator/guardrail_rules.json"]

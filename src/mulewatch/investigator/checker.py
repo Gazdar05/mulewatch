@@ -22,7 +22,8 @@ from mulewatch import score_store as ss
 from mulewatch.investigator import tools as tl
 
 RULE_FILE = Path("docs") / "guardrail_rules.json"
-RULES = json.loads((Path(__file__).resolve().parents[3] / RULE_FILE).read_text(encoding="utf-8"))
+# The container has no docs/, so the code carries a copy; tests/test_dependencies.py keeps it equal to the committed rules.
+RULES = json.loads(Path(__file__).with_name("guardrail_rules.json").read_text(encoding="utf-8"))
 BANNED = tuple(RULES["G6_banned_claims"])
 INSTRUCTION_LIKE = tuple(RULES["G8_instruction_like"])
 SCOPE_WORDS = tuple(RULES["G7_out_of_scope_before_the_model"]["question_words"])
