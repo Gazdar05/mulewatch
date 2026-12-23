@@ -47,3 +47,18 @@ def test_a_second_run_is_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(ho, "CODE", ("LICENSE",))
     with pytest.raises(SystemExit, match="already used"):
         ho.main("run")
+
+
+def test_the_published_held_out_numbers_and_every_mistake_match_the_result_files():
+    s = pd.read_csv(ev.RES / "investigator_v2_heldout_summary.csv").set_index(["router", "group"])
+    t = pd.read_csv(ev.FINAL)
+    doc = (ev.ROOT / "docs" / "investigator_v2.md").read_text(encoding="utf-8")
+    for router, title in (("keywords", "Keyword rules"), ("model", "Local model")):
+        z, c = s.loc[(router, "20 from outside")], s.loc[(router, "60 by Claude")]
+        assert f"| {title} | {z['right']} of 20 | {c['right']} of 60 | {z['right'] + c['right']} of 80 |" in doc
+    part = {r: doc.split(f"**Mistakes of the {r}")[1].split("**")[1] for r in ("keyword rules", "local model")}
+    for router, r in (("keywords", "keyword rules"), ("model", "local model")):
+        for wrong in t.loc[(t["router"] == router) & ~t["right"], "id"]:
+            assert wrong in part[r], (router, wrong)
+    readme = (ev.ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"{s.loc[('keywords', '20 from outside'), 'right']} of 20 outside questions" in readme

@@ -1,0 +1,13 @@
+column,share_of_gain
+max_usd_ach,0.0835516
+payer_max_usd_out,0.0790778
+new_partner_share,0.0774167
+payee_max_ach_in,0.0618009
+ach_share,0.0559186
+median_gap_minutes,0.0550016
+payee_mean_ach_in,0.0448088
+payer_mean_usd_out,0.0360968
+new_partners,0.032892
+payee_link_ach_share,0.0324838
+payer_link_ach_share,0.0248997
+payee_max_ach_share,0.0225419

@@ -1,0 +1,21 @@
+day,pr_auc,low,high,model
+2022-09-09,0.466199,0.433264,0.497072,"partner tree, 3 seeds averaged"
+2022-09-10,0.670993,0.640675,0.695511,"partner tree, 3 seeds averaged"
+2022-09-11,0.67598,0.646644,0.705345,"partner tree, 3 seeds averaged"
+all days,0.60439,0.577326,0.628461,"partner tree, 3 seeds averaged"
+2022-09-09,0.488396,0.453443,0.517607,"GNN, 3 seeds averaged"
+2022-09-10,0.690972,0.663325,0.71446,"GNN, 3 seeds averaged"
+2022-09-11,0.704276,0.6751,0.731484,"GNN, 3 seeds averaged"
+all days,0.627881,0.600887,0.652094,"GNN, 3 seeds averaged"
+2022-09-09,0.533809,0.500541,0.563973,average
+2022-09-10,0.697632,0.669606,0.719682,average
+2022-09-11,0.707583,0.679395,0.735998,average
+all days,0.646341,0.620207,0.669273,average
+2022-09-09,0.533391,0.501132,0.564887,partner tree + second look
+2022-09-10,0.684649,0.656173,0.708755,partner tree + second look
+2022-09-11,0.688217,0.658075,0.71811,partner tree + second look
+all days,0.635419,0.60829,0.659472,partner tree + second look
+2022-09-09,0.554158,0.521962,0.586109,average + second look
+2022-09-10,0.698356,0.668889,0.720942,average + second look
+2022-09-11,0.70733,0.678049,0.735893,average + second look
+all days,0.653281,0.626684,0.676376,average + second look

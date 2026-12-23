@@ -13,7 +13,7 @@ Finished work is in [history/TASKS_release1.md](history/TASKS_release1.md) and [
 | 6 | The GNN on the same days with the same number of settings | done 2026-12-22, [results](release2_dev.md) |
 | 7 | One clean final test on HI-Medium | done 2026-12-24, opened once: [model card v3](model_card_v3.md) |
 | 8 | Publish release 2 | done 2026-12-24: model card and README |
-| 9 | Investigator v2: code writes every number and reason | [built](investigator_v2.md) 2026-12-23; held-out run of the 60 unused and 20 outside questions: open |
+| 9 | Investigator v2: code writes every number and reason | done 2026-12-24: [held-out run](investigator_v2.md), 69 of 80, goal of 90% missed |
 | 10 | Small static demo | the export works locally; the public file is refused because some cases could be linked back to one account. Decided 2026-12-23: a public demo shows real totals and made-up accounts only; not built yet |
 
 ## Release 3

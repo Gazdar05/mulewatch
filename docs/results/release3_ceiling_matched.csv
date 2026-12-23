@@ -1,0 +1,10 @@
+group,day,accounts,look_alikes,roc_auc,low,high,verdict
+unnamed,2022-09-09,1266,24503,0.838382,0.827846,0.84861,a usable difference
+unnamed,2022-09-10,1156,20993,0.798211,0.787258,0.806964,a usable difference
+unnamed,2022-09-11,1043,19273,0.793348,0.781816,0.80724,a usable difference
+"unnamed, labels shuffled",2022-09-09,1266,24503,0.476718,0.460329,0.495425,looks normal
+"unnamed, labels shuffled",2022-09-10,1156,20993,0.460882,0.443648,0.477271,looks normal
+"unnamed, labels shuffled",2022-09-11,1043,19273,0.456444,0.438634,0.473822,looks normal
+named,2022-09-09,2063,31870,0.98992,0.988188,0.991696,a usable difference
+named,2022-09-10,2176,25842,0.995486,0.994194,0.996533,a usable difference
+named,2022-09-11,2075,24254,0.995475,0.994197,0.99647,a usable difference

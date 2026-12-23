@@ -34,6 +34,7 @@ Newest first in the first section. The release 1 log below it is history: it is 
 - 2026-12-24: **Correction of the entry of 2026-12-22 and of the frozen questions file.** The 20 outside questions for investigator v2 were written by a separate Claude chat at Zayyan's request, not by Zayyan. That chat had read investigator_v2.md, but not the question files or the code.
 - 2026-12-24: The rules and code of release 3 were committed on the branch `release-3` before the test results existed (recipe 23f9769, results 610842f). They came into `main` with a merge commit, so the history shows that order.
 - 2026-12-24: **The opened days lock again.** The full test run after the opening showed a gap: the opening log also let the ordinary development code read Sep 12-16. `sealed.Plan` now refuses test days again as soon as the result file exists, for HI-Medium and HI-Large (test first). No test was weakened; the two old tests that caught it are unchanged.
+- 2026-12-24: Investigator v2 held-out run, once (raw file committed before anything was written about it): keyword rules 15 of 20 outside and 54 of 60 own questions, local model 14 and 43. By the rule of 2026-12-23 the keyword rules stay. The 90% goal is missed. Every mistake is published in docs/investigator_v2.md; nothing is fixed from this run. Ollama was started by me on 127.0.0.1 with its cloud features off and stopped again.
 
 ## Release 1: the old CLAUDE.md sections, moved unchanged on 2026-12-22
 

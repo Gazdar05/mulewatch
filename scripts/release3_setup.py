@@ -54,7 +54,7 @@ def matched(day: str, who: str, missed: dict | None, seed: int):
     t, rows = hm.day_truth(day), hm.read("rows", day, ["node_id", *COLUMNS])
     pos = ((t["label"] == 1) & (t["listed"].astype(bool) == (who == "named"))).to_numpy()
     if missed is not None:
-        pos &= t["node_id"].isin(missed[day]).to_numpy()
+        pos = pos & t["node_id"].isin(missed[day]).to_numpy()
     m = ceiling.match(rows, pos, ((t["label"] == 0) & ~t["is_hub"]).to_numpy(), seed=seed)
     at = np.concatenate([np.flatnonzero(pos), m["row"].to_numpy()])
     y = np.repeat([1, 0], [int(pos.sum()), len(m)])

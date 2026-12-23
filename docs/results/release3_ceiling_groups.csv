@@ -1,0 +1,4 @@
+day,positives,alerts,pr_auc,pr_auc_if_named_rings_were_perfect,"share: named, already running","found: named, already running","share of misses: named, already running","share: named, new that day","found: named, new that day","share of misses: named, new that day",share: no named pattern,found: no named pattern,share of misses: no named pattern
+2022-09-09,3411,6968,0.466199,0.633335,0.492817,0.905413,0.107287,0.111991,0.850785,0.0384615,0.395192,0.0608309,0.854251
+2022-09-10,3386,2957,0.670993,0.729403,0.527171,0.908683,0.119152,0.115475,0.87468,0.0358187,0.357354,0.0446281,0.845029
+2022-09-11,3176,2949,0.67598,0.734558,0.532116,0.92426,0.10415,0.121222,0.849351,0.0471928,0.346662,0.0526794,0.848657

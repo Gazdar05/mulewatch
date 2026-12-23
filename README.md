@@ -20,6 +20,7 @@ PR-AUC says how well the positives are ranked above the rest. Guessing scores ab
 - **The graph network does not beat it.** Difference -0.010 (-0.015 to -0.006), so by the rule fixed beforehand "the tree is clearly higher". It is slightly better on three days and worse on Monday and Friday.
 - **What it finds:** 91% of the accounts in rings that were already running, 86% in rings that began that day, and 9% of those without a named pattern. That last group is 39% of all positives, so much laundering is missed.
 - **Fridays are weak.** The models learned from six days without a Friday.
+- **The question assistant** (keyword rules, code writes every number) understood 15 of 20 outside questions and 54 of 60 of our own. The goal was 90%, so it is missed. [All mistakes](docs/investigator_v2.md).
 - **One leak check failed as written** and stays on record: its limit was set too low. We found no sign of leakage.
 
 Details, all runs and limits: [model card](docs/model_card_v3.md). Rules: [recipe](docs/hi_medium_recipe.md).

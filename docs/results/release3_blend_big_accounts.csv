@@ -1,0 +1,16 @@
+model,day,alerts,wrong,wrong_next_to_a_big_account
+"partner tree, 3 seeds averaged",2022-09-09,6968,5039,1958
+"GNN, 3 seeds averaged",2022-09-09,6968,5135,3249
+average,2022-09-09,6968,5012,2737
+partner tree + second look,2022-09-09,6968,4941,1856
+average + second look,2022-09-09,6968,4979,2706
+"partner tree, 3 seeds averaged",2022-09-10,2957,939,177
+"GNN, 3 seeds averaged",2022-09-10,2957,872,127
+average,2022-09-10,2957,853,144
+partner tree + second look,2022-09-10,2957,875,143
+average + second look,2022-09-10,2957,818,149
+"partner tree, 3 seeds averaged",2022-09-11,2949,1002,182
+"GNN, 3 seeds averaged",2022-09-11,2949,946,138
+average,2022-09-11,2949,914,149
+partner tree + second look,2022-09-11,2949,962,154
+average + second look,2022-09-11,2949,895,173

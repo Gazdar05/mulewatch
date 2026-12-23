@@ -1,0 +1,21 @@
+day,difference,low,high,pair
+2022-09-09,0.0454128,0.0402156,0.0506356,"average minus GNN, 3 seeds averaged"
+2022-09-10,0.00666022,0.00399708,0.00934794,"average minus GNN, 3 seeds averaged"
+2022-09-11,0.00330779,-0.000139824,0.00644875,"average minus GNN, 3 seeds averaged"
+all days,0.0184603,0.0160873,0.0208813,"average minus GNN, 3 seeds averaged"
+2022-09-09,0.0676103,0.0602397,0.0749093,"average minus partner tree, 3 seeds averaged"
+2022-09-10,0.0266387,0.022165,0.0311952,"average minus partner tree, 3 seeds averaged"
+2022-09-11,0.0316036,0.0256209,0.0372921,"average minus partner tree, 3 seeds averaged"
+all days,0.0419509,0.0388331,0.0452358,"average minus partner tree, 3 seeds averaged"
+2022-09-09,0.0203487,0.0171446,0.0235569,average + second look minus average
+2022-09-10,0.000724077,-0.00189135,0.00370163,average + second look minus average
+2022-09-11,-0.000253507,-0.00284373,0.00272419,average + second look minus average
+all days,0.00693977,0.00514632,0.00899369,average + second look minus average
+2022-09-09,0.0671918,0.0617383,0.0725726,"partner tree + second look minus partner tree, 3 seeds averaged"
+2022-09-10,0.0136558,0.0101958,0.0171117,"partner tree + second look minus partner tree, 3 seeds averaged"
+2022-09-11,0.0122368,0.00920957,0.0155896,"partner tree + second look minus partner tree, 3 seeds averaged"
+all days,0.0310281,0.0284836,0.0331277,"partner tree + second look minus partner tree, 3 seeds averaged"
+2022-09-09,0.0317579,0.0270188,0.0363202,"one tree + one GNN minus GNN, 3 seeds averaged"
+2022-09-10,0.00210964,-0.000790562,0.00469633,"one tree + one GNN minus GNN, 3 seeds averaged"
+2022-09-11,-0.000765331,-0.00379794,0.00217294,"one tree + one GNN minus GNN, 3 seeds averaged"
+all days,0.0110341,0.0089242,0.0130178,"one tree + one GNN minus GNN, 3 seeds averaged"
