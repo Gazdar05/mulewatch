@@ -1,0 +1,223 @@
+{
+  "note": "Chosen on Sep 9-11 only, before any test label was read. Nothing here changes any more.",
+  "learned_on": [
+    "2022-09-03",
+    "2022-09-08"
+  ],
+  "setup_days": [
+    "2022-09-09",
+    "2022-09-10",
+    "2022-09-11"
+  ],
+  "test_days": [
+    "2022-09-12",
+    "2022-09-13",
+    "2022-09-14",
+    "2022-09-15",
+    "2022-09-16"
+  ],
+  "recipes": {
+    "tree": {
+      "length": 600,
+      "mean_pr_auc_by_length": {
+        "150": 0.510982,
+        "300": 0.526633,
+        "600": 0.532826
+      },
+      "seeds": {
+        "0": {
+          "file": "models/hi_medium/tree-s0.txt",
+          "sha256": "05220ff8082a047f903e4ad4723dce61356dda921729daf7755b51b6d4a96e2b",
+          "f1_cutoff": 1.8042411968126932,
+          "f1_on_setup_days": 0.5306073648971784
+        },
+        "1": {
+          "file": "models/hi_medium/tree-s1.txt",
+          "sha256": "48ede4584f8d8e3a4bef4fa986978fcd378df155e64aa4fa8116f1bce647baa0",
+          "f1_cutoff": 1.825414263996216,
+          "f1_on_setup_days": 0.5284483804440131
+        },
+        "2": {
+          "file": "models/hi_medium/tree-s2.txt",
+          "sha256": "e071b57bc56441517c668a73981b9adb0f4c0e6538266f55bedf3f9867246808",
+          "f1_cutoff": 1.88452372668869,
+          "f1_on_setup_days": 0.5322461082283173
+        }
+      }
+    },
+    "partner": {
+      "length": 600,
+      "mean_pr_auc_by_length": {
+        "150": 0.581573,
+        "300": 0.595158,
+        "600": 0.6023
+      },
+      "seeds": {
+        "0": {
+          "file": "models/hi_medium/partner-s0.txt",
+          "sha256": "dfd27bd11e79ac2c6a2c626c09fd3b4db4f2fe7d234b7e76736c1b9f799e8212",
+          "f1_cutoff": 1.9206885688116857,
+          "f1_on_setup_days": 0.5863992404462378
+        },
+        "1": {
+          "file": "models/hi_medium/partner-s1.txt",
+          "sha256": "b3f46fda5c7e977686dba0f42671af85b0910728289edb85d95658b3166b5e26",
+          "f1_cutoff": 1.7810121433852868,
+          "f1_on_setup_days": 0.5888418979201668
+        },
+        "2": {
+          "file": "models/hi_medium/partner-s2.txt",
+          "sha256": "3b8432cca39410584f9f5a72d3e5a6afb1167e45af79b4a98b000a9448e39473",
+          "f1_cutoff": 1.8696525165347953,
+          "f1_on_setup_days": 0.5915326395458845
+        }
+      }
+    },
+    "gnn": {
+      "length": 20,
+      "mean_pr_auc_by_length": {
+        "10": 0.586195,
+        "20": 0.608993,
+        "40": 0.602107
+      },
+      "seeds": {
+        "0": {
+          "file": "models/hi_medium/gnn-20-s0.pt",
+          "sha256": "1fe5f1b77b2a79833537fb42c21d4291dace66acc61e64c9b4ed119f97f0ba08",
+          "f1_cutoff": 4.827727317810059,
+          "f1_on_setup_days": 0.6014950380203634
+        },
+        "1": {
+          "file": "models/hi_medium/gnn-20-s1.pt",
+          "sha256": "b70c919e346a8b648a50f23c125f0d2c275b028c9bc41827c9d693161ffd52e8",
+          "f1_cutoff": 4.901015758514404,
+          "f1_on_setup_days": 0.5922677865612648
+        },
+        "2": {
+          "file": "models/hi_medium/gnn-20-s2.pt",
+          "sha256": "c4f1d43c2a17563352da32e73cea67cb4fcce911add658d44e4b24721b196566",
+          "f1_cutoff": 4.844520568847656,
+          "f1_on_setup_days": 0.6117661508228937
+        }
+      }
+    }
+  },
+  "gnn_training_config_sha256": {
+    "0": "c9268837cf6de181b89f75199b91f9ceb12f0c35b2dcb978c0d3e85cb6a64f1e",
+    "1": "aed47cabbf3cbe63d33e16700ca5ba43cef5b4a466bae6d6a7a1eae4f964c690",
+    "2": "c506e9b100acb4a540430f0a21085b62b15a4016ede1452b511148e300e5f231"
+  },
+  "gnn_scaling": {
+    "mean": {
+      "out_count": 0.6901197047854221,
+      "in_count": 0.9132915298799913,
+      "self_count": 0.0198686888155818,
+      "partners": 0.9644926065102596,
+      "out_partners": 0.4796187667690027,
+      "in_partners": 0.6012377298860724,
+      "partner_banks": 0.9620205380057221,
+      "ach_out": 0.1530709012687916,
+      "ach_in": 0.12596533200815163,
+      "ach_share": 0.12450271364349255,
+      "cheque_count": 0.8111278357870819,
+      "credit_card_count": 0.6412368352985031,
+      "cash_count": 0.24051197867717225,
+      "wire_count": 0.09792271320988231,
+      "bitcoin_count": 0.03181746602196502,
+      "usd_out": 4.318538230084202,
+      "usd_in": 6.068846478779561,
+      "max_usd_out": 7.78178785803326,
+      "max_usd_in": 7.6050306165084285,
+      "max_usd_ach": 7.205008849644361,
+      "max_match": 0.22771926026339287,
+      "total_match": 0.22366693260517923,
+      "prev_out_count": 0.9318371619849273,
+      "prev_in_count": 1.2391426299357322,
+      "prev_partners": 1.0093373033465955,
+      "prev_ach_count": 0.3605776143652602,
+      "prev_usd_out": 4.671273529230686,
+      "prev_usd_in": 6.642256937574935,
+      "new_partners": 0.2418522933090864,
+      "new_partner_share": 0.22706633433573992,
+      "best_match_today": 0.4949318612572566,
+      "best_match_3d": 0.5361577254165122,
+      "match_gap_minutes": 6.6611940271440275,
+      "max_in_60min": 1.1620254741831255,
+      "median_gap_minutes": 2.7225097056029464,
+      "bank_size_bin": 3.002905412856342,
+      "in_partners_3d": 0.7463876332909912,
+      "two_way_partners_3d": 0.0019960425754467067,
+      "max_shared_middles_in": 0.41060713187239595,
+      "cycles3_3d": 3.9371667213004206e-05
+    },
+    "std": {
+      "out_count": 0.7480971670220292,
+      "in_count": 0.5878941741540261,
+      "self_count": 0.15087322337808168,
+      "partners": 0.3634857745112003,
+      "out_partners": 0.5130709280966687,
+      "in_partners": 0.38297923856318944,
+      "partner_banks": 0.3593708010809073,
+      "ach_out": 0.32484226508195835,
+      "ach_in": 0.2977330605267914,
+      "ach_share": 0.2402068219954627,
+      "cheque_count": 0.46215833306062276,
+      "credit_card_count": 0.46586570609124656,
+      "cash_count": 0.371634985137404,
+      "wire_count": 0.25209525583259934,
+      "bitcoin_count": 0.21370703934418955,
+      "usd_out": 4.548281556728337,
+      "usd_in": 4.052198876612834,
+      "max_usd_out": 2.734889525802179,
+      "max_usd_in": 2.5207689190008744,
+      "max_usd_ach": 3.077155027252566,
+      "max_match": 0.266271463634164,
+      "total_match": 0.26442051560754687,
+      "prev_out_count": 1.0208293327498188,
+      "prev_in_count": 0.826521250643042,
+      "prev_partners": 0.5261463233020599,
+      "prev_ach_count": 0.5431014379505857,
+      "prev_usd_out": 5.045004101470573,
+      "prev_usd_in": 4.544595647387068,
+      "new_partners": 0.4079738994816785,
+      "new_partner_share": 0.38342956156472585,
+      "best_match_today": 0.344420584746999,
+      "best_match_3d": 0.34656552796347295,
+      "match_gap_minutes": 1.1354077138008183,
+      "max_in_60min": 0.32464396579792937,
+      "median_gap_minutes": 1.3249051209055,
+      "bank_size_bin": 0.3738348351961101,
+      "in_partners_3d": 0.42868000058910444,
+      "two_way_partners_3d": 0.03778486643829581,
+      "max_shared_middles_in": 0.3425473577810396,
+      "cycles3_3d": 0.005462120702712648
+    },
+    "rows": 4779012,
+    "not_logged": [
+      "ach_share",
+      "new_partner_share",
+      "max_match",
+      "total_match",
+      "best_match_today",
+      "best_match_3d",
+      "bank_size_bin"
+    ],
+    "empty_columns": [
+      "max_usd_out",
+      "max_usd_in",
+      "max_usd_ach",
+      "max_match",
+      "total_match",
+      "new_partner_share",
+      "best_match_today",
+      "best_match_3d",
+      "match_gap_minutes",
+      "median_gap_minutes"
+    ]
+  },
+  "hubs": {
+    "count": 15,
+    "sha256": "60c8ca489b4d88b3ffee3e3f942dbcb6e2774126732622fe9d44c0abb7fbf2f9"
+  },
+  "made_at_commit": "35349b0"
+}
