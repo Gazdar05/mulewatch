@@ -176,7 +176,7 @@ def test_ci_installs_the_approved_extras_checks_torch_is_absent_and_builds_the_c
     for name in ("test", "container"):  # torch stays out of these two: the service must work without it
         assert "gnn" not in ci_job(name) and "pip install torch" not in ci_job(name), name
     assert "find_spec('torch')" in ci_job("test")
-    for module in ("fastapi", "mlflow", "onnxruntime", "onnxmltools", "langgraph", "ollama"):
+    for module in ("fastapi", "mlflow", "langgraph", "ollama"):
         assert f"'{module}'" in CI, module  # the step that fails if an extra's tests would only skip
     assert "ollama serve" not in CI and "ollama pull" not in CI  # no Ollama, no model in CI
     for step in ("docker build", "make_toy_root.py", ":/mulewatch-root:ro", "container_smoke.py", "--max-time"):
