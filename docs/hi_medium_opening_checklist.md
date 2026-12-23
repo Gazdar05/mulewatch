@@ -43,4 +43,5 @@ Say "evaluated on a public synthetic benchmark", "accounts involved in launderin
 3. **Friday Sep 16** has 3.0 million transfers, more than any learning day.
 4. **Age:** the models learned until Sep 8 and are used up to eight days later.
 5. **Same simulator** as HI-Small, so a good result says nothing about a real bank.
-6. If set-up scores and test scores differ a lot, both are reported. The set-up days chose lengths and cut-offs, so they flatter the models a little.
+6. **Lower scores are likely:** the test days are all working days. The only working day among the set-up days (Sep 9) scored 0.45 to 0.46 for the partner tree and the GNN, the weekend 0.67 to 0.70.
+7. If set-up scores and test scores differ a lot, both are reported. The set-up days chose lengths and cut-offs, so they flatter the models a little.

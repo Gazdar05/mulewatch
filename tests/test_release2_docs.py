@@ -60,3 +60,11 @@ def test_the_model_card_holds_the_generated_tables():
 def test_the_test_days_stay_pending_until_they_are_opened():
     if not (RES / "hi_medium_test_runs.csv").exists():
         assert "## Results on the test days (HI-Medium Sep 12-16)\n**Pending.**" in read("model_card_v3.md")
+
+
+def test_the_model_card_quotes_what_the_partner_tree_finds():
+    m = pd.read_csv(RES / "hi_medium_setup_report.csv").query("recipe == 'partner'").mean(numeric_only=True)
+    under_way, new, listed, unlisted = (f"{m[f'recall_50_per_10k_{k}']:.0%}" for k in ("under_way", "new", "listed", "unlisted"))
+    card = read("model_card_v3.md")
+    assert f"finds {under_way} of the positives in rings that began on an earlier day, but {new} of the others" in card
+    assert f"in a named pattern it finds {listed}, of those without one {unlisted}" in card

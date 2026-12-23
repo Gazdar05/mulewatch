@@ -51,6 +51,8 @@ Chosen lengths: 600 rounds for both trees, 20 epochs for the GNN. Brackets: the 
 - The partner tree is ahead of the repaired tree on all three days.
 - The GNN is ahead of the partner tree on Sep 10 and 11 and behind on Sep 9. Its average lead is small and its range is just above 0, but it wins only 2 of 3 days. By the frozen rule that is **"no clear difference"**, and the simpler partner tree would be the headline. The test days decide, not these.
 - F1 is flattered here: its cut-offs were chosen on these same days.
+- **Expect less on the test days.** They are all working days. The only working day here, Friday Sep 9, scores far below the weekend for every model, because more than twice as many accounts are active and a smaller share of them is positive.
+- **Mostly laundering already under way.** With 50 alerts per 10,000 accounts, the partner tree finds 91% of the positives in rings that began on an earlier day, but 25% of the others. Of positives in a named pattern it finds 90%, of those without one 5%.
 
 ## Checks before the test
 | Check | Outcome |
