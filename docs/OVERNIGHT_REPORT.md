@@ -24,7 +24,7 @@ Work in progress. The morning summary goes at the top when the work is done.
 |---|---|---|
 | 1 | GNN seeds 0-2 and 3 shuffled runs | done; shuffled check passed (3 runs) |
 | 2 | Lengths, cut-offs, checksums (recipe step 5) | done, `docs/hi_medium_frozen.json` |
-| 3 | Set-up comparison of the three recipes with ranges | code written |
+| 3 | Set-up comparison of the three recipes with ranges | done, in `docs/model_card_v3.md` |
 | 4 | Rehearse the test-day code on Sep 9-11 | code written and tested on toy data |
 | 5 | Test-opening checklist | done, numbers filled in after the rehearsal |
 | 6 | Audit finding 16 and other gaps in tests and CI | CI limits done; GNN tests in CI still need a yes (plan item M) |
@@ -66,3 +66,5 @@ Work in progress. The morning summary goes at the top when the work is done.
 - 08:45 All 3 GNN seeds trained. Averages over seeds and set-up days at 10, 20 and 40 epochs: 0.586, 0.609, 0.602, so the frozen rule gives 20 epochs. The step's memory crept up from about 6 to 10.5 GB over the three seeds (guard: 12 GB), so a small leak is left; it did not stop anything. The 3 shuffled-label runs started in a fresh process.
 - 10:13 Shuffled runs finished: average 0.0086 (line 0.0108), highest 0.0128, lowest real GNN 0.689: passed. Build branch merged into `overnight-2026-12-23`.
 - 10:20 Lengths frozen by the recipe's rule: both trees 600 rounds, GNN 20 epochs. Every saved score gave its logged number again. Checksums of the 9 models committed. I first wrote 0.689 down as an average; the document test caught it, corrected.
+- 10:30 Set-up comparison (not a result): partner tree beats the repaired tree on all 3 days; GNN minus partner tree +0.007 (+0.002 to +0.011) but only 2 of 3 days won, so "no clear difference" by the frozen rule. Tables are made from the files (`scripts/results_tables.py`).
+- 10:39 **The first rehearsal crashed** after scoring: scores were saved under one file name and looked for under another. On the real opening this would have crashed after the labels were read. Fixed in `89dd952` with a test that failed first. Rehearsal started again.
