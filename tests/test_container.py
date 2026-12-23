@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -148,12 +149,33 @@ def test_smoke_check_accepts_only_a_loopback_listener_on_the_port():
     assert cs.socket_problems([HEADER + row("0100007F", 8000), six], 8000)  # IPv6 any-address
 
 
-# ---------- CI: service, tracking and investigator extras, no torch, container job
+# ---------- CI: service, tracking and investigator extras, container job, and a separate GNN job
+
+def ci_job(name: str) -> str:
+    """The text of one job, without comments."""
+    jobs = re.split(r"(?m)^  (?=\w+:$)", CI.split("\njobs:\n")[1])
+    return re.sub(r"#.*", "", next(j for j in jobs if j.startswith(f"{name}:")))
+
+
+def test_the_gnn_tests_run_in_their_own_ci_job_on_the_processor():
+    # Zayyan's go-ahead of 2026-12-23; until then torch was not in CI and a broken GNN showed only on the laptop
+    job = ci_job("gnn")
+    wanted = {d.split("==")[0]: d for d in tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["optional-dependencies"]["gnn"]}
+    for package in ("torch", "torch_geometric", "pyg_lib"):
+        assert f"pip install {wanted[package]}" in job, package  # the same versions as on the laptop
+        assert f"'{package}'" in job, package  # the step that fails if the tests would only skip
+    assert "whl/cpu" in job and "+cpu.html" in job
+    needs = {f.name for f in (ROOT / "tests").glob("test_*.py") if f.name != Path(__file__).name
+             and re.search(r"""(find_spec|importorskip)\(["']torch["']\)""", f.read_text(encoding="utf-8"))}
+    assert len(needs) >= 11 and not {n for n in needs if f"tests/{n}" not in job}
+
 
 def test_ci_installs_the_approved_extras_checks_torch_is_absent_and_builds_the_container():
     # tracking and investigator extras added to CI with Zayyan's approval of 2026-12-22
-    assert 'pip install -e ".[service,tracking,investigator]"' in CI and "gnn" not in re.sub(r"#.*", "", CI)
-    assert "find_spec('torch')" in CI
+    assert 'pip install -e ".[service,tracking,investigator]"' in ci_job("test")
+    for name in ("test", "container"):  # torch stays out of these two: the service must work without it
+        assert "gnn" not in ci_job(name) and "pip install torch" not in ci_job(name), name
+    assert "find_spec('torch')" in ci_job("test")
     for module in ("fastapi", "mlflow", "onnxruntime", "onnxmltools", "langgraph", "ollama"):
         assert f"'{module}'" in CI, module  # the step that fails if an extra's tests would only skip
     assert "ollama serve" not in CI and "ollama pull" not in CI  # no Ollama, no model in CI
@@ -166,7 +188,7 @@ def test_the_ci_file_is_valid_yaml_that_github_can_read():
     # 2026-12-22: an unquoted "missing: " in a run line made GitHub reject the whole file (no jobs ran)
     yaml = pytest.importorskip("yaml")
     jobs = yaml.safe_load(CI)["jobs"]
-    assert set(jobs) == {"test", "container"}
+    assert set(jobs) == {"test", "gnn", "container"}
     assert all(isinstance(step.get("run", ""), str) for job in jobs.values() for step in job["steps"])
 
 

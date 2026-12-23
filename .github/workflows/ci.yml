@@ -12,7 +12,7 @@ jobs:
         with: { python-version: "3.11" }
       # the service extra (Day 22), and the tracking and investigator extras (approved by Zayyan 2026-12-22),
       # installed inside GitHub's runner only, so the service, MLflow, ONNX and investigator tests run here.
-      # Never the gnn extra; no Ollama and no model: the investigator tests use a scripted fake model.
+      # Never the gnn extra here (it has its own job below); no Ollama and no model: the investigator tests use a scripted fake model.
       - run: pip install pytest "psutil==7.2.2" && pip install -e ".[service,tracking,investigator]"
       - name: torch must not be installed in CI
         run: python -c "import importlib.util as u, sys; sys.exit('torch is installed' if u.find_spec('torch') else 0)"
@@ -20,6 +20,36 @@ jobs:
         run: |
           python -c "import importlib.util as u, sys; m=[n for n in ('fastapi','mlflow','onnxruntime','onnxmltools','langgraph','ollama') if not u.find_spec(n)]; sys.exit(f'missing: {m}' if m else 0)"
       - run: pytest
+
+  gnn:
+    # the graph network's tests, on the processor (GitHub's free runners have no graphics card).
+    # Zayyan's go-ahead of 2026-12-23. The two tests that need a CUDA card still run only on the laptop.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pytest "psutil==7.2.2" && pip install -e .
+      - run: pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install torch_geometric==2.8.1
+      - run: pip install pyg_lib==0.10.0 -f https://data.pyg.org/whl/torch-2.14.1+cpu.html
+      - name: the GNN packages are installed (their tests must run, not skip)
+        run: |
+          python -c "import importlib.util as u, sys; m=[n for n in ('torch','torch_geometric','pyg_lib') if not u.find_spec(n)]; sys.exit(f'missing: {m}' if m else 0)"
+      - run: >-
+          pytest -rs
+          tests/test_ablations.py
+          tests/test_check_gpu.py
+          tests/test_check_sampling.py
+          tests/test_gnn_dev.py
+          tests/test_gnn_shuffle_diagnosis.py
+          tests/test_gnn_torch.py
+          tests/test_gnn_validation.py
+          tests/test_graph.py
+          tests/test_profile_gnn.py
+          tests/test_sampling.py
+          tests/test_save_scores.py
 
   container:
     # build the service image and start it on a toy folder (CI never has the real data)

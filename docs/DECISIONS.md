@@ -16,6 +16,12 @@ Newest first in the first section. The release 1 log below it is history: it is 
 - 2026-12-22: Zayyan approved the HI-Medium recipe (frozen in docs/hi_medium_recipe.md) and the download of HI-Medium. Opening Sep 12-16 still needs its own yes.
 - 2026-12-22: Step 6 chose GNN setting G4 by the committed rule. On the development days the partner tree is clearly higher than the GNN. This is not a test result; HI-Medium decides the headline.
 - 2026-12-22: Steps 4 and 5 chose, by the rule committed before the runs, tree T2 (square-root class weight) and partner set P1 (40 + 46 columns). Numbers: docs/release2_dev.md.
+- 2026-12-23: Zayyan answered the six open questions of the morning report with "just do whatever is best, if all is good then you can do the merging and stuff too". Read as follows:
+  - **Merge:** yes. `overnight-2026-12-23` goes into `main` as a fast-forward, after all checks and CI pass.
+  - **PyTorch in CI:** yes, in its own job, on the processor. The rule "no torch in CI" stays for the service tests and the container, because the service must work without it. `tests/test_container.py` now checks that rule per job instead of over the whole file.
+  - **Public demo:** real totals and made-up accounts only, never a real case, because 33 of 51 cases could be narrowed down to fewer than 10 accounts. Publishing it still needs a yes.
+  - **Test days Sep 12-16:** NOT opened. A general "do whatever is best" is not the separate yes that rule 5 and the recipe ask for, and the opening cannot be undone.
+  - **Draft screen and the 20 held-out questions:** still wait for Zayyan. Only Zayyan can review the screen, and questions written by Claude would test nothing.
 
 ## Release 1: the old CLAUDE.md sections, moved unchanged on 2026-12-22
 
