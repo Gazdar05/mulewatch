@@ -53,6 +53,7 @@ Chosen lengths: 600 rounds for both trees, 20 epochs for the GNN. Brackets: the 
 - F1 is flattered here: its cut-offs were chosen on these same days.
 - **These days say little about the level of the test scores.** The test days are Monday to Friday; two of the three days here are a weekend. The one working day, Friday Sep 9, scores far lower for every model, but it is not a typical working day either: 1,393,513 accounts were active, against about 900,000 on each of Sep 5-8, and 10 of 86 columns moved a lot against those days, mostly the "new partner" ones ([drift file](results/hi_medium_drift.csv)). Scores near 0.45 are therefore possible, and so is anything up to the weekend level.
 - **Mostly laundering already under way.** With 50 alerts per 10,000 accounts, the partner tree finds 91% of the positives in rings that began on an earlier day, but 25% of the others. Of positives in a named pattern it finds 90%, of those without one 5%.
+  - **Correction, 2026-12-24:** "the others" mixed two very different groups, so 25% was misleading. Split properly, the partner tree finds: already running 91%, new that day 86%, no named pattern 5%. New rings are not the problem; laundering without a named pattern is.
 
 ## Checks before the test
 | Check | Outcome |

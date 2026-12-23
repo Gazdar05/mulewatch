@@ -1,6 +1,7 @@
 """Every package the code imports is declared in pyproject.toml, and CI installs what its tests need."""
 
 import ast
+import json
 import os
 import re
 import shutil
@@ -10,7 +11,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BROUGHT_BY = {"starlette": "fastapi", "pydantic": "fastapi", "skl2onnx": "onnxmltools", "scipy": "lightgbm"}
+BROUGHT_BY = {"starlette": "fastapi", "pydantic": "fastapi", "scipy": "lightgbm"}
 
 
 def declared() -> set[str]:
@@ -35,6 +36,15 @@ def test_every_imported_package_is_declared():
     have = declared()
     missing = {m: sorted(f) for m, f in imported().items() if m.lower() not in have and BROUGHT_BY.get(m, "?") not in have}
     assert not missing
+
+
+def test_onnx_is_gone_but_its_failed_result_stays():
+    """Removed 2026-12-24 with Zayyan's yes: the export failed its own check and nothing used it."""
+    onnx = re.compile("onnx", re.I)
+    assert not [x for x in declared() if onnx.search(x)] and not [m for m in imported() if onnx.search(m)]
+    assert not onnx.search((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    result = json.loads((ROOT / "docs" / "onnx_check.json").read_text(encoding="utf-8"))
+    assert result["verdict"].upper().startswith("FAIL") and (ROOT / "docs" / "onnx_check_rule.json").exists()
 
 
 def test_ci_installs_what_the_guard_tests_need():

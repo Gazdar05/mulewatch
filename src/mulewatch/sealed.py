@@ -28,6 +28,10 @@ class Plan:
     test: tuple[str, str]
     opening_log: str = ""
     history_from: str = features.DATA_START
+    bank_count_end: str = features.BANK_COUNT_END
+    rates_before: str = ""  # currency rates from days before this one; empty: the whole learning period
+    seal: str = ""  # labels are never loaded from this day on; empty: from the first test day
+    loaded_until: str = ""  # first day that is left out of the database; empty: the day after the test
 
     @property
     def learned_before(self) -> pd.Timestamp:
@@ -36,7 +40,11 @@ class Plan:
 
     @property
     def end(self) -> pd.Timestamp:
-        return pd.Timestamp(self.test[1]) + pd.Timedelta(days=1)
+        return pd.Timestamp(self.loaded_until) if self.loaded_until else pd.Timestamp(self.test[1]) + pd.Timedelta(days=1)
+
+    @property
+    def sealed_from(self) -> pd.Timestamp:
+        return pd.Timestamp(self.seal or self.test[0])
 
     def days(self, part: str) -> list[str]:
         return [str(d.date()) for d in pd.date_range(*getattr(self, part))]
@@ -55,6 +63,10 @@ class Plan:
 
 HI_MEDIUM = Plan(("2022-09-03", "2022-09-08"), ("2022-09-09", "2022-09-11"), ("2022-09-12", "2022-09-16"),
                  opening_log=str(Path(__file__).resolve().parents[2] / "docs" / "hi_medium_opening_log.md"))
+# docs/hi_large_recipe.md. Test A only: the days of test B (Oct 24 - Nov 4) are in no plan, so nothing can build them.
+HI_LARGE = Plan(("2022-08-08", "2022-09-18"), ("2022-09-19", "2022-09-18"), ("2022-09-26", "2022-10-16"), history_from="2022-08-01",
+                opening_log=str(Path(__file__).resolve().parents[2] / "docs" / "hi_large_opening_log.md"),
+                bank_count_end="2022-08-08", rates_before="2022-08-08", seal="2022-09-19", loaded_until="2022-11-05")
 
 
 def tune(con, spill: Path, memory: str = "6GB", threads: int = 6) -> None:
@@ -67,7 +79,7 @@ def tune(con, spill: Path, memory: str = "6GB", threads: int = 6) -> None:
 
 def load(con, csv_path, patterns_path, plan: Plan) -> dict:
     """Create transactions, accounts and transaction_labels. Returns the allowed whole-file counts."""
-    db.run(con, "load_sealed", csv_path=str(csv_path), sealed_from=plan.test[0], end=str(plan.end))
+    db.run(con, "load_sealed", csv_path=str(csv_path), sealed_from=str(plan.sealed_from.date()), end=str(plan.end))
     counts = db.run(con, "load_sealed_counts", csv_path=str(csv_path), end=str(plan.end)).iloc[0].astype(int).to_dict()
     tags = labels.laundering_tags(con, patterns_path)  # reads laundering rows with a label, so no sealed day
     con.register("laundering_tags", tags)
@@ -82,9 +94,9 @@ def load(con, csv_path, patterns_path, plan: Plan) -> dict:
 
 
 def check_sealed(con, plan: Plan) -> None:
-    """No label and no pattern tag on or after the first test day."""
+    """No label and no pattern tag from the seal on."""
     for table, column in (("transactions", "is_laundering"), ("transaction_labels", "label"), ("transaction_labels", "typology")):
-        n = con.execute(f"SELECT count(*) FROM {table} WHERE ts >= CAST(? AS TIMESTAMP) AND {column} IS NOT NULL", [plan.test[0]]).fetchone()[0]
+        n = con.execute(f"SELECT count(*) FROM {table} WHERE ts >= CAST(? AS TIMESTAMP) AND {column} IS NOT NULL", [str(plan.sealed_from)]).fetchone()[0]
         if n:
             raise Sealed(f"{n} rows of {table}.{column} show sealed labels")
 
@@ -92,9 +104,9 @@ def check_sealed(con, plan: Plan) -> None:
 def learn_constants(con, plan: Plan) -> dict:
     """Currency rates, bank sizes and hubs, from the learning period only. Saved as tables for the day builds."""
     con.execute("CREATE OR REPLACE TEMP VIEW train_transactions AS SELECT row_id FROM transactions "
-                f"WHERE ts < TIMESTAMP '{plan.learned_before}'")
+                f"WHERE ts < TIMESTAMP '{pd.Timestamp(plan.rates_before or plan.learned_before)}'")
     rates = db.run(con, "features_fx_rates")[["currency", "usd"]]
-    banks = db.run(con, "features_bank_sizes", count_end=features.BANK_COUNT_END)
+    banks = db.run(con, "features_bank_sizes", count_end=plan.bank_count_end)
     banks["size_bin"] = banks["accounts"].astype("int64").map(features.size_bin).astype("int64")
     con.register("rates_frame", rates)
     con.register("banks_frame", banks[["bank", "size_bin"]])

@@ -1,5 +1,7 @@
 # Day 23: MLflow records, the model registry, and tree v2 in ONNX
 
+> **2026-12-24: the ONNX code and its three packages were removed, with Zayyan's yes.** The export failed the check written before it (32 of 1.19 million account-days differ by more than allowed), and nothing used it. The failed result stays: `docs/onnx_check_rule.json`, `docs/onnx_check.json`, `docs/onnx_diagnosis.json`. The code is in the git history up to commit 902ed92. The text below is the original record.
+
 Written 2026-12-22. Evaluated on a public synthetic benchmark (IBM AMLworld HI-Small). Nothing here is a
 new result: no model was trained, tuned or changed, no label was read, and test and stress stay closed
 (the unlock log still has exactly 2 lines).

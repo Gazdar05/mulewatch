@@ -49,11 +49,11 @@ Sep 3-6 answers carry `sample: in-sample` and the warning: the models were fitte
   - The strongest reason is about ACH payments for every one of the 100: ACH share 53 times, the largest ACH amount 45 times, ACH payments sent 2 times.
   - This repeats the ACH reliance found on Days 10 and 15. The reasons say why the tree scored an account-day; they are not proof of laundering.
 
-## Not yet
+## What came after (this list was titled "Not yet" until 2026-12-24)
 
-- **Docker and CI:** done on Day 22 (docs/docker.md). The container job runs on the first push after Day 22.
-- **MLflow:** MLflow and ONNX (Day 23).
-- **Drift:** the drift check (Day 24).
-- **Investigator:** the investigator (Phase 5). The investigator will call these routes and nothing else.
+- **Docker and CI:** done, green in CI ([docker.md](docker.md)).
+- **MLflow:** done for release 1's run logs only ([mlflow_onnx.md](mlflow_onnx.md)). ONNX failed its check and was removed.
+- **Drift:** done ([drift.md](drift.md)).
+- **Investigator:** done ([investigator_v2.md](investigator_v2.md)). It reads these routes and nothing else.
 
 The test client prints a `StarletteDeprecationWarning` that suggests installing `httpx2`. Nothing was installed for it: the warning does not change any result, and any new package needs Zayyan's yes.

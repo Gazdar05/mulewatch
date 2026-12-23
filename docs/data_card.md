@@ -37,6 +37,8 @@ What it means here, in plain words (not legal advice):
 ## Open questions (to resolve before modelling)
 Decided on Days 3 and 4: the account key, the label rule and how the 1,968 unlisted laundering rows are treated (docs/label_definition.md), and the split with the sparse days after 09-10 as a separate stress part (docs/split_definition.md). Still open: why 1,968 laundering rows are in no listed attempt; time zone.
 
+**Answered 2026-12-24.** The dataset's authors explain the laundering rows outside a listed attempt: once dirty money has been moved, the simulator also marks the ordinary spending of it, such as payroll and supplies, as laundering ([Altman et al.](https://arxiv.org/abs/2306.16424), section 3.4 and Table 8). Such a payment has no shape of its own, which fits our finding that no model sees it. The time zone is still unknown.
+
 ## HI-Medium, the dataset of the release 2 final test (added 2026-12-23)
 
 Same simulator, same licence and same columns as HI-Small. Kaggle says the datasets are independent of each other. All numbers below are measured (`docs/hi_medium_manifest.json`), and a test compares them with that file.

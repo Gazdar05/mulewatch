@@ -36,15 +36,12 @@ service = [
     "uvicorn==0.58.0",  # BSD-3-Clause; runs the API on 127.0.0.1 only
     "httpx==0.29.0",  # BSD-3-Clause; FastAPI's test client
 ]
-# Day 23 tracking and export, installed 2026-12-22 after Zayyan's go-ahead, with every existing package held
+# Day 23 tracking (its three ONNX packages were removed 2026-12-24, docs/mlflow_onnx.md), installed 2026-12-22 after Zayyan's go-ahead, with every existing package held
 # at its version (pip constraints); 69 new packages in all with the investigator extra, listed in
 # docs/pip_freeze_after_day23.txt. MLflow sends usage data unless MLFLOW_DISABLE_TELEMETRY or DO_NOT_TRACK is
 # set: the project's MLflow code must set it before importing mlflow.
 tracking = [
     "mlflow==3.19.0",  # Apache-2.0; full build for the model registry and the local UI (Flask, SQLAlchemy, ...)
-    "onnxmltools==1.17.0",  # Apache-2.0; LightGBM to ONNX (brings skl2onnx, scikit-learn)
-    "onnx==1.24.0",  # Apache-2.0
-    "onnxruntime==1.32.0",  # MIT; CPU build, checks the exported tree against LightGBM
 ]
 # Phase 5 investigator, approved by Zayyan 2026-12-22 (docs/phase4_plan.md), installed early on 2026-12-22.
 # LangSmith tracing must stay off (guardrail G9).
