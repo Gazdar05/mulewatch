@@ -44,7 +44,7 @@ These days chose the training lengths and cut-offs. Average PR-AUC of 3 seeds, w
 
 ## 4. Built and fixed, with proof
 - **Test-day run**: rehearsed from the raw file. All 27 model scores equal the saved ones, difference exactly 0 (`docs/results/hi_medium_rehearsal.csv`).
-- **Tests:** 1,017 passed, none skipped, on the laptop; CI green, with the container.
+- **Tests:** 1,019 passed, none skipped, on the laptop; CI green, with the container.
 - **Service:** refuses other host names, counts failures (`/metrics`), answers questions (`/ask`).
 - **Investigator v2:** code writes every number, and it no longer answers about the wrong account.
 - **Guards:** release 1 files, the sealed days and the account ids of both datasets are checked before a push.
