@@ -20,7 +20,6 @@ def test_one_bad_moment_does_not_stop_a_run_but_a_lasting_one_does():
 
 @pytest.fixture
 def quick(monkeypatch):
-    pytest.importorskip("psutil")
     monkeypatch.setattr(guard, "EVERY", 0.2)
 
 

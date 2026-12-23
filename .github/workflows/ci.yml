@@ -1,8 +1,11 @@
 name: ci
 on: [push, pull_request]
+permissions:
+  contents: read  # the jobs only read the code
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -10,7 +13,7 @@ jobs:
       # the service extra (Day 22), and the tracking and investigator extras (approved by Zayyan 2026-12-22),
       # installed inside GitHub's runner only, so the service, MLflow, ONNX and investigator tests run here.
       # Never the gnn extra; no Ollama and no model: the investigator tests use a scripted fake model.
-      - run: pip install pytest && pip install -e ".[service,tracking,investigator]"
+      - run: pip install pytest "psutil==7.2.2" && pip install -e ".[service,tracking,investigator]"
       - name: torch must not be installed in CI
         run: python -c "import importlib.util as u, sys; sys.exit('torch is installed' if u.find_spec('torch') else 0)"
       - name: the extras are installed (their tests must run, not skip)
@@ -21,6 +24,7 @@ jobs:
   container:
     # build the service image and start it on a toy folder (CI never has the real data)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: test
     steps:
       - uses: actions/checkout@v4

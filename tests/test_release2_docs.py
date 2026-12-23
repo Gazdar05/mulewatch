@@ -1,0 +1,37 @@
+"""Numbers quoted in the release 2 documents equal the saved result files."""
+
+import json
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RES = ROOT / "docs" / "results"
+read = lambda name: (ROOT / "docs" / name).read_text(encoding="utf-8")
+
+
+def test_the_data_card_matches_the_hi_medium_manifest():
+    m, card = json.loads(read("hi_medium_manifest.json")), read("data_card.md")
+    c = m["counts"]
+    for text in (f"| Transfers | {c['transfers']:,} |", f"| Laundering transfers, whole file | {c['laundering']:,} |",
+                 f"| Accounts active up to Sep 16 | {c['accounts']:,} |",
+                 f"{c['transfers_after_end']:,}, of which {c['laundering_after_end']:,} are laundering",
+                 f"| {m['hubs']}, the quietest with {m['hub_busiest_day_lowest']:,} on its busiest day |",
+                 f"- {m['accounts_between_40_and_200']} accounts sent between 40 and 200"):
+        assert text in card, text
+    assert not any(m["empty_values"].values()) and "| Empty values | none |" in card
+
+
+def test_the_model_card_matches_the_leak_checks():
+    card = read("model_card_v3.md")
+    top = pd.read_csv(RES / "hi_medium_single_columns.csv").sort_values("best").iloc[-1]
+    assert f"highest {top['best']:.3f} (`{top['column']}`)" in card
+    s = pd.read_csv(RES / "hi_medium_shuffled.csv")
+    assert f"average {s['pr_auc'].mean():.5f}, line {2 * s['base_rate'].iloc[0]:.5f} |" in card
+    assert len(s) == 20 and f"worst shuffled run scores {s['pr_auc'].max():.3f}" in card
+
+
+def test_the_model_card_matches_the_development_scores():
+    r = pd.read_csv(RES / "release2_dev_runs.csv")
+    mean = lambda recipe, setting: r[(r["recipe"] == recipe) & (r["setting"] == setting) & (r["day"] == "2022-09-05")]["pr_auc"].mean()
+    assert f"it scored {mean('gnn', 'G4'):.2f} on HI-Small Sep 5, against {mean('partner', 'P1'):.2f}" in read("model_card_v3.md")

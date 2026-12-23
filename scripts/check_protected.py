@@ -8,7 +8,10 @@ Checks, against the block's starting commit (default 85ffe03, Day 13 pushed and 
 - tree v1 (models/tree_day9.txt) still has its frozen sha256;
 - the split files still match docs/split_manifest.json (splits.verify) with checksum 671f1102e600301f;
 - no committed change since the base commit to the split, feature and graph manifests, tree v1's plan
-  and manifest, the neighbour budget, or the model file.
+  and manifest, the neighbour budget, or the model file;
+- release 1 is history: no result table and no manifest of the tag release-1 was changed or removed;
+- release 2: the recipe equals its tag, and nothing of the sealed HI-Medium days (Sep 12-16) exists. After Zayyan's
+  approved opening HI_MEDIUM_OPENED is set to True in the same commit as the opening log.
 Reads files and git only. Exit 0 only when nothing changed.
 """
 
@@ -32,6 +35,28 @@ FROZEN = ("docs/split_manifest.json", "docs/feature_manifest.json", "docs/graph_
 OPENED_AT = "6b03372"  # the commit that recorded the one Day 18 opening
 FROZEN_SINCE_OPENING = ("docs/test_unlock_log.md",)
 APPROVED_REASON = "Day 18: one opening for GNN, tree v1 and tree v2, approved by Zayyan on 2026-12-21"
+
+HI_MEDIUM_OPENED = False
+HI_MEDIUM_DAYS = tuple(f"2022-09-{d}" for d in range(12, 17))
+
+
+def hi_medium_problems(root: Path) -> list[str]:
+    """Any trace of the sealed days: an opening log, a test result, or a file of such a day."""
+    if HI_MEDIUM_OPENED:
+        return []
+    found = [root / "docs" / "hi_medium_opening_log.md", *(root / "docs" / "results").glob("hi_medium_test_*")]
+    found += [f for d in HI_MEDIUM_DAYS for f in (root / "data" / "hi_medium").rglob(f"*{d}*")]
+    return [f"the HI-Medium test days are sealed, but this exists: {f.relative_to(root).as_posix()}" for f in found if f.exists()]
+
+
+def changed_history(name_status: str) -> list[str]:
+    """Release 1 result tables and manifests that were changed, renamed or removed. New files are fine."""
+    lines = [line.split("\t") for line in name_status.splitlines() if line]
+    return [f[1] for f in lines if not f[0].startswith("A") and re.fullmatch(r"docs/(results/.+|[^/]+\.json)", f[1])]
+
+
+def tag_diff(tag: str, *paths: str) -> str:
+    return subprocess.run(["git", "diff", "--name-status", tag, "--", *paths], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
 
 def unlock_entries(text: str) -> int:
@@ -72,6 +97,9 @@ def problems(base: str) -> list[str]:
         found.append(f"split checksum {got['account_days'][:16]} != {SPLIT_CHECKSUM}")
     found += [f"frozen file changed since {base}: {p}" for p in changed_since(base)]
     found += [f"changed since the opening {OPENED_AT}: {p}" for p in changed_since(OPENED_AT, FROZEN_SINCE_OPENING)]
+    found += [f"release 1 history changed: {p}" for p in changed_history(tag_diff("release-1", "docs"))]
+    found += ["the recipe differs from the tag hi-medium-recipe"] if tag_diff("hi-medium-recipe", "docs/hi_medium_recipe.md") else []
+    found += hi_medium_problems(ROOT)
     return found
 
 

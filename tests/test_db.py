@@ -1,3 +1,4 @@
+import duckdb
 import pandas as pd
 import pytest
 
@@ -57,7 +58,7 @@ def test_amount_checks(con):
 def test_bad_value_fails_load(tmp_path):
     csv = tmp_path / "bad.csv"
     csv.write_text(HEADER + "not-a-date,010,A,010,A,1,US Dollar,1,US Dollar,ACH,0\n")
-    with pytest.raises(Exception):
+    with pytest.raises(duckdb.Error, match="not-a-date"):
         db.load_transactions(db.connect(":memory:"), csv)
 
 

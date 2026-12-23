@@ -45,14 +45,38 @@ def test_tracked_files_include_notebooks_and_docs_and_skip_binaries():
     assert not any(n.endswith((".png", ".duckdb", ".parquet")) for n in names)
 
 
+def toy_db(path, table, **columns):
+    import duckdb
+    import pandas as pd
+
+    con = duckdb.connect(str(path))
+    con.register("f", pd.DataFrame(columns))
+    con.execute(f"CREATE TABLE {table} AS SELECT * FROM f")
+    con.close()
+    return path
+
+
+def test_an_id_of_any_dataset_is_real(tmp_path):
+    """Until 2026-12-23 only HI-Small's ids were known, so a HI-Medium id in a public file would have passed."""
+    small = toy_db(tmp_path / "small.duckdb", "accounts", account=[A])
+    medium = toy_db(tmp_path / "medium.duckdb", "accounts", account=[B])
+    assert cpi.real_among({A, B, C}, [small, medium]) == {A, B}
+    assert cpi.real_among({A, B, C}, [small]) == {A}
+    assert cpi.real_among(set(), [small, medium]) == set()
+
+
+def test_a_missing_dataset_is_said_not_hidden(tmp_path, monkeypatch, capsys):
+    small = toy_db(tmp_path / "small.duckdb", "accounts", account=[A])
+    monkeypatch.setattr(cpi, "DATABASES", (small, tmp_path / "medium.duckdb"))
+    monkeypatch.setattr(cpi, "tracked_text_files", lambda: [])
+    assert cpi.main() == 0
+    out = capsys.readouterr().out
+    assert "not checked against medium.duckdb" in out and "exact check (small.duckdb)" in out
+
+
 @pytest.mark.skipif(not DB.exists(), reason="needs the local database (not on CI)")
 def test_no_tracked_file_holds_a_real_account_id():
-    import duckdb
-
-    con = duckdb.connect(str(DB), read_only=True)
-    ids = cpi.real_ids(con)
-    assert len(ids) == 515_080
-    assert cpi.problems(ids) == []
+    assert cpi.problems([d for d in cpi.DATABASES if d.exists()]) == []
 
 
 def test_no_tracked_file_holds_a_hex_like_account_word():

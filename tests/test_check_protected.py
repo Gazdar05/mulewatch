@@ -41,3 +41,22 @@ def test_frozen_list_covers_the_model_split_and_budget():
         assert must in cp.FROZEN
     assert "docs/test_unlock_log.md" in cp.FROZEN_SINCE_OPENING
     assert cp.OPENED_AT == "6b03372"
+
+
+def names(tmp_path, *files):
+    for f in files:
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text("x", encoding="utf-8")
+    return tmp_path
+
+
+def test_the_sealed_hi_medium_days_leave_no_trace_before_the_opening(tmp_path):
+    assert cp.hi_medium_problems(names(tmp_path, "docs/results/hi_medium_setup_runs.csv", "data/hi_medium/truth_2022-09-11.parquet")) == []
+    for trace in ("docs/hi_medium_opening_log.md", "docs/results/hi_medium_test_runs.csv", "data/hi_medium/truth_2022-09-12.parquet",
+                  "data/hi_medium/test/rows_2022-09-16.parquet", "data/hi_medium/scores_gnn-40-s0-2022-09-14.parquet"):
+        assert len(cp.hi_medium_problems(names(tmp_path / trace.replace("/", "_"), trace))) == 1, trace
+
+
+def test_only_changed_or_deleted_release_1_results_are_problems():
+    text = "A\tdocs/results/new.csv\nM\tdocs/results/compare_test.csv\nD\tdocs/gnn_manifest.json\nM\tdocs/TASKS.md\nR090\tdocs/results/a.csv\tdocs/results/b.csv\n"
+    assert cp.changed_history(text) == ["docs/results/compare_test.csv", "docs/gnn_manifest.json", "docs/results/a.csv"]
