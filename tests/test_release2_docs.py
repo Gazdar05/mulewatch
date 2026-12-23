@@ -70,6 +70,17 @@ def test_the_model_card_quotes_what_the_partner_tree_finds():
     assert f"in a named pattern it finds {listed}, of those without one {unlisted}" in card
 
 
+def test_the_corrected_split_separates_new_rings_from_no_named_pattern():
+    r = pd.read_csv(RES / "hi_medium_setup_report.csv").query("recipe == 'partner'")
+    got, new = "recall_50_per_10k_", r["positives_listed"] - r["positives_under_way"]
+    new_found = (r[got + "listed"] * r["positives_listed"] - r[got + "under_way"] * r["positives_under_way"]) / new
+    assert f"already running {r[got + 'under_way'].mean():.0%}, new that day {new_found.mean():.0%}, no named pattern {r[got + 'unlisted'].mean():.0%}" in read("model_card_v3.md")
+    t = pd.read_csv(RES / "compare_test.csv").query("model == 'GNN'").set_index("view")
+    named_new, found = t.loc["other", "positives"] - t.loc["unlisted", "positives"], t.loc["other", "hits_100"] - t.loc["unlisted", "hits_100"]
+    assert f"{found:.0f} of {named_new:.0f} ({found / named_new:.0%}) in named patterns that began on the test days" in read("model_card_v2.md")
+    assert f"{t.loc['unlisted', 'hits_100']:.0f} of {t.loc['unlisted', 'positives']:.0f} without a named pattern" in read("model_card_v2.md")
+
+
 def test_the_model_card_and_checklist_match_the_drift_and_rehearsal_files():
     d = pd.read_csv(RES / "hi_medium_drift.csv")
     friday = d[d["view"] == "weekdays against Friday Sep 9"]

@@ -7,6 +7,7 @@
 - **The trees had a setup fault.** Positives were weighted about 261 times, but LightGBM started from the unweighted base rate, so its first steps were far too large. This explains the exploding scores, and probably the four collapsed tries (not tested directly). On the training days, one switch moved tree v1's Sep 6 PR-AUC from 0.348 to 0.412.
 - **So "the GNN is clearly higher" holds for these frozen models only.** It does not show that a graph network is needed. Release 2 compares it with a repaired tree that also sees simple facts about an account's partners.
 - **Most of the best alerts belong to laundering already under way.** Of the GNN's 197 correct alerts at 100 a day on the test days, about 160 touch an attempt that began before Sep 9 (28% of those positives found, 4% of all others; `compare_test.csv`, views `continuing` and `other`).
+  - *Correction, 2026-12-24:* "all others" mixed two groups. The GNN found 37 of 278 (13%) in named patterns that began on the test days, and 0 of 648 without a named pattern.
 - **The ranges are too narrow.** They redraw accounts one by one, but positives come in rings. They also cover neither the training seed nor a change of days.
 - **The setup assumes yesterday's labels are known today.** Real investigations take much longer.
 
