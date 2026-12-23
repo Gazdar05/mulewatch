@@ -29,6 +29,12 @@ def test_the_model_card_matches_the_leak_checks():
     s = pd.read_csv(RES / "hi_medium_shuffled.csv")
     assert f"average {s['pr_auc'].mean():.5f}, line {2 * s['base_rate'].iloc[0]:.5f} |" in card
     assert len(s) == 20 and f"worst shuffled run scores {s['pr_auc'].max():.3f}" in card
+    g, frozen = pd.read_csv(RES / "hi_medium_shuffled_gnn.csv"), json.loads(read("hi_medium_frozen.json"))["recipes"]["gnn"]
+    runs = pd.read_csv(RES / "hi_medium_setup_runs.csv")
+    real = runs[(runs["recipe"] == "gnn") & (runs["length"] == frozen["length"]) & (runs["day"] == "2022-09-11")]["pr_auc"]
+    line = 2 * g["base_rate"].iloc[0]
+    assert len(g) == 3 and set(g["length"]) == {frozen["length"]} and g["pr_auc"].mean() < line and real.min() > g["pr_auc"].max()
+    assert f"passed: average {g['pr_auc'].mean():.5f}, line {line:.5f}, highest {g['pr_auc'].max():.4f}, real GNN {real.mean():.3f}" in card
 
 
 def test_the_model_card_matches_the_development_scores():

@@ -3,8 +3,8 @@
 One page to read before saying yes. **The days are still sealed. Only Zayyan's separate yes opens them, and they open once.**
 
 ## 1. Before
-- [ ] GNN training and its shuffled check are finished and logged.
-- [ ] `docs/hi_medium_frozen.json` is committed: training lengths, F1 cut-offs, sha256 of the 9 model files, GNN scaling.
+- [x] GNN training and its shuffled check are finished and logged.
+- [x] `docs/hi_medium_frozen.json` is committed: training lengths, F1 cut-offs, sha256 of the 9 model files, GNN scaling.
 - [ ] The rehearsal on Sep 9-11 gives the saved numbers (`docs/results/hi_medium_rehearsal.csv`).
 - [ ] Full test suite, `prepush_check.py`, `check_protected.py`, `check_public_ids.py` pass on the commit that will run.
 - [ ] `python scripts/hi_medium_test.py check` prints "everything is frozen and unchanged".
