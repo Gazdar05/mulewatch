@@ -1,0 +1,32 @@
+# Release 3 on HI-Large. Committed 2026-12-24 before the download; the rules are in docs/hi_large_recipe.md.
+# Model settings are not here: they stay those of configs/release2.toml (T2, P1, G4).
+
+[days]
+history_from = "2022-08-01"
+bank_count_end = "2022-08-08"   # bank sizes are counted on Aug 1-7
+develop = ["2022-08-08", "2022-09-18"]
+sealed_from = "2022-09-19"      # labels from here on are never loaded
+test_a = ["2022-09-26", "2022-10-16"]
+test_b = ["2022-10-24", "2022-11-04"]
+choose = [["2022-08-29", "2022-09-04"], ["2022-09-05", "2022-09-11"]]
+confirm = ["2022-09-12", "2022-09-18"]
+
+[tree]
+rounds = 600
+seeds = [0, 1, 2]
+learning_days = [6, 14, 28]
+delays = [0, 1, 3, 7]
+retrain = ["never", "weekly", "daily"]
+
+[gnn]
+epochs = 20
+seeds = [0, 1, 2]
+
+[rules]
+gain = 0.005             # smaller gains count as none
+final_delay = 7
+days_to_win = 0.8
+draws = 200
+leak_pr_auc = 0.80
+single_column = 0.10
+shuffles = 20
