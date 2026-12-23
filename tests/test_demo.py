@@ -170,9 +170,9 @@ def test_setup_scores_are_labelled_as_not_final(tmp_path):
 def test_a_shuffled_run_as_good_as_a_real_one_fails_even_under_the_line(tmp_path):
     root = small_root(tmp_path, "hi_medium_shuffled_gnn.csv")
     f = root / "docs" / "results"
-    pd.DataFrame({"recipe": "gnn", "seed": [0, 1, 2], "day": "2022-09-11", "pr_auc": [0.004, 0.009, 0.004], "base_rate": 0.005}).to_csv(f / "hi_medium_shuffled_gnn.csv", index=False)
+    pd.DataFrame({"recipe": "gnn", "seed": [0, 1, 2], "day": "2022-09-11", "length": 20, "pr_auc": [0.004, 0.009, 0.004], "base_rate": 0.005}).to_csv(f / "hi_medium_shuffled_gnn.csv", index=False)
     for real, want in ((0.008, "FAILED"), (0.6, "passed")):
-        pd.DataFrame({"recipe": ["gnn", "partner"], "seed": 0, "day": "2022-09-11", "pr_auc": [real, 0.6]}).to_csv(f / "hi_medium_setup_runs.csv", index=False)
+        pd.DataFrame({"recipe": ["gnn", "partner"], "seed": 0, "length": [20, 150], "day": "2022-09-11", "pr_auc": [real, 0.6]}).to_csv(f / "hi_medium_setup_runs.csv", index=False)
         assert {c["check"]: c["outcome"] for c in demo.results(root)["leak_checks"]}["shuffled labels, GNN"] == want
 
 
@@ -188,5 +188,5 @@ def test_the_real_score_beside_a_shuffled_check_has_the_same_training_length():
     checks = {c["check"]: c for c in demo.results(root)["leak_checks"]}
     for name, recipe, file in (("trees", "partner", "hi_medium_shuffled.csv"), ("GNN", "gnn", "hi_medium_shuffled_gnn.csv")):
         s, r = pd.read_csv(root / "docs/results" / file), pd.read_csv(root / "docs/results/hi_medium_setup_runs.csv")
-        same = r[(r["recipe"] == recipe) & (r["length"] == s["length"].iloc[0]) & (r["day"] == s["day"].iloc[0])]
+        same = r[(r["recipe"] == recipe) & (r["length"] == (s["length"].iloc[0] if "length" in s else 150)) & (r["day"] == s["day"].iloc[0])]
         assert len(same) == 3 and checks[f"shuffled labels, {name}"]["lowest_real"] == same["pr_auc"].min()

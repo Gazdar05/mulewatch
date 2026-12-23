@@ -108,6 +108,7 @@ def linkage(edges: pd.DataFrame, nodes, day: pd.Timestamp) -> pd.DataFrame:
 RESULT_FILES = ("compare_test.csv", "hi_medium_setup_runs.csv", "investigator_rescored_summary.csv", "hi_medium_single_columns.csv", "hi_medium_shuffled.csv",
                 "hi_medium_shuffled_gnn.csv", "hi_medium_setup_ranges.csv", "hi_medium_test_ranges.csv")
 SINGLE_COLUMN_LINE, SHUFFLED_LINE = 0.10, 2.0  # docs/hi_medium_recipe.md: the second one is times guessing
+SHUFFLED_TREE_ROUNDS = 150  # hi_medium_trees.py shuffled used the shortest length; its file does not say so
 
 
 def results(root: Path) -> dict:
