@@ -12,5 +12,6 @@ Nothing here is part of release 2. Every idea changes a model or the question, s
 | 4 | **Average of the tree and the GNN** | They may find different accounts | Must be frozen as its own recipe before any test day is opened |
 | 5 | **One case per ring instead of one alert per account** | An investigator works on groups. It may also cut repeated alerts for laundering already under way | Needs a new way of counting, with its own definition written first |
 | 6 | **Cut-off by daily budget instead of a fixed score** | Fixed cut-offs moved badly between days in release 1 (1,609 accounts flagged on Sep 9, 477 on Sep 10) | F1 would then depend on the budget chosen |
+| 7 | **Second look on the partner tree alone** (added 2026-12-24) | +0.031 on the set-up days with fewer false alerts next to big accounts, and no graphics card ([results](release3_setup.md)) | Found after the HI-Large list was committed, so it needs its own fresh days; the same idea on top of the average was dropped |
 
 Not ideas for release 3: more tuning on HI-Small, SMOTE, a bigger language model.

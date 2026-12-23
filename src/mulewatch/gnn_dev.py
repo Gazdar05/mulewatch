@@ -111,14 +111,18 @@ class DiskGraphs:
         torch.save(arrays | {"edge_index": s.edge_index, "edge_attr": s.edge_attr, "edge_time": s.edge_time}, part)
         os.replace(part, path)
 
+    def let_go(self) -> None:
+        """Forget the day in memory, about 1 GB on HI-Medium."""
+        self._held = (None, None)
+        gc.collect()  # the batch maker leaves reference loops, so without this old days pile up in memory
+
     def __getitem__(self, i: int) -> sampling.DayGraph:
         import torch
         from torch_geometric.data import HeteroData
 
         day = self.days[i]
         if self._held[0] != day:
-            self._held = (None, None)
-            gc.collect()  # the batch maker leaves reference loops, so without this old days pile up in memory
+            self.let_go()
             a = torch.load(self.path(day), weights_only=True)
             data = HeteroData()
             data[sampling.NODE].x = a["x"]
@@ -138,6 +142,37 @@ def scaling_by_column(read) -> dict:
         s = float(v.std(skipna=True, ddof=0))
         mean[c], std[c], rows = float(v.mean(skipna=True)), 1.0 if s == 0 or np.isnan(s) else s, len(v)
     return {"mean": mean, "std": std, "rows": rows, "not_logged": list(graph.NOT_LOGGED), "empty_columns": list(graph.EMPTY_COLUMNS)}
+
+
+class _Helper:
+    """One thread that stays for the whole run. Each new thread that uses PyTorch gets its own pool of processor
+    threads, and those stay behind when it ends: a new helper for every day grew memory without end (docs/gnn_memory_growth.md)."""
+
+    def __init__(self):
+        self._jobs, self._free, self._thread = queue.SimpleQueue(), threading.Lock(), None
+
+    def run(self, job) -> threading.Event | None:
+        """Do the job on the helper and return the event that says it is finished, or None if the helper is busy."""
+        if not self._free.acquire(blocking=False):
+            return None
+        if self._thread is None:
+            self._thread = threading.Thread(target=self._work, daemon=True)
+            self._thread.start()
+        done = threading.Event()
+        self._jobs.put((job, done))
+        return done
+
+    def _work(self) -> None:
+        while True:
+            job, done = self._jobs.get()
+            job()
+            job = None  # a finished job holds its day, about 1 GB
+            self._free.release()
+            done.set()
+            done = None
+
+
+_HELPER = _Helper()
 
 
 def ahead(batches, held: int):
@@ -161,8 +196,10 @@ def ahead(batches, held: int):
         except BaseException as err:  # handed to the reader, which raises it
             put((end, err))
 
-    helper = threading.Thread(target=make, daemon=True)
-    helper.start()
+    done = _HELPER.run(make)
+    if done is None:  # two streams at once: the second gets a thread of its own, so they never wait for each other
+        spare = threading.Thread(target=make, daemon=True)
+        spare.start()
     try:
         while True:
             b, err = box.get()
@@ -173,7 +210,7 @@ def ahead(batches, held: int):
             yield b
     finally:
         stop.set()
-        helper.join()
+        done.wait() if done else spare.join()
 
 
 def net_from_state(state_path, cfg: dict, device="cuda"):

@@ -119,6 +119,7 @@ def fit(seeds=SEEDS) -> None:
                 print("  ", d, round(m["pr_auc"], 4), flush=True)
                 if m["pr_auc"] > hm.CFG["stop"]["leak_pr_auc"]:
                     sys.exit(f"STOP: gnn scores {m['pr_auc']:.4f} on {d}")
+            setup.let_go()
 
         gnn_dev.fit_epochs(learn, LEARN, cfg, max(LENGTHS), weight, PLAN.learned_before, after, state_path=hm.DATA / f"state_gnn-s{seed}.pt", ahead_by=AHEAD)
         print(f"seed {seed} done, GPU peak {torch.cuda.max_memory_allocated() / 2**20:.0f} MiB", flush=True)

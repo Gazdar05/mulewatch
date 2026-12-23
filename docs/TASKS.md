@@ -21,9 +21,9 @@ Rules: [HI-Large recipe](hi_large_recipe.md), [cases](cases_definition.md), [ave
 
 | Step | What | State |
 |---|---|---|
-| A | Ceiling check: can missed accounts be told apart at all? | open |
-| B | Alerts grouped as cases | open |
-| C | Average of tree and GNN, then the second look | open |
+| A | Ceiling check: can missed accounts be told apart at all? | done 2026-12-24: a real but unusable difference, [results](release3_setup.md) |
+| B | Alerts grouped as cases | done 2026-12-24: kept for the partner tree only |
+| C | Average of tree and GNN, then the second look | done 2026-12-24: average kept, second look dropped |
 | D | Small fixes: service on the release 2 model, drift, demo file | ONNX removed 2026-12-24; the rest open |
 | E | HI-Large rules, committed before the download | done 2026-12-24 |
 | F | Download HI-Large, check it, seal the labels | open |

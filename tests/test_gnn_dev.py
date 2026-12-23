@@ -185,6 +185,43 @@ def test_ahead_keeps_the_order_passes_errors_on_and_lets_go_when_stopped():
     assert threading.active_count() == before
 
 
+def test_one_helper_thread_makes_every_batch_and_keeps_nothing():
+    """A new thread for every day left 13 processor-pool threads behind each time: 45 became 469 after 30 days (docs/gnn_memory_growth.md)."""
+    import threading
+    import weakref
+
+    class Day:
+        pass
+
+    def makes(day):
+        yield threading.get_ident()
+        yield threading.get_ident()
+
+    seen, days = set(), []
+    for _ in range(5):
+        day = Day()
+        days.append(weakref.ref(day))
+        seen |= set(gnn_dev.ahead(makes(day), 2))
+        del day
+    assert len(seen) == 1 and seen != {threading.get_ident()}
+    assert [d() for d in days] == [None] * 5
+    first, second = gnn_dev.ahead(iter(range(100)), 2), gnn_dev.ahead(iter(range(100, 200)), 2)  # two at once must not wait for each other
+    assert list(zip(first, second)) == list(zip(range(100), range(100, 200)))
+
+
+@torch_only
+def test_a_day_can_be_let_go(tmp_path):
+    import weakref
+
+    day = toy_day("2022-09-03", 1)
+    disk = gnn_dev.DiskGraphs(tmp_path, ["2022-09-03"])
+    disk.save(day)
+    held = weakref.ref(disk[0].data)
+    assert held() is not None
+    disk.let_go()
+    assert held() is None and len(disk[0].seed_index) == len(day.seed_index)
+
+
 @torch_only
 def test_batches_made_ahead_give_the_same_batches_and_model(tmp_path):
     import torch
