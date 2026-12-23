@@ -26,5 +26,5 @@
 - [x] Every column alone, Sep 3-11: highest PR-AUC 0.047, stop line 0.10 (docs/results/hi_medium_single_columns.csv).
 - [ ] Shuffled labels, trees: **FAILED as written** (average 0.01111, line 0.01077, docs/results/hi_medium_shuffled.csv). Label-free random scores also average twice guessing on that day, so the line sits inside the noise (docs/results/hi_medium_shuffle_diagnosis.csv). The line was not moved.
 - [x] Shuffled labels, GNN: passed as written (3 runs, average 0.00864, line 0.01077, docs/results/hi_medium_shuffled_gnn.csv). One run alone (0.0128) is above the line, so 3 runs say little; the same doubt about the line applies.
-- [ ] The test-day code, rehearsed on Sep 9-11, gives the saved scores: pending.
+- [x] The test-day code, rehearsed on Sep 9-11 from the raw file, gives exactly the saved features, labels and scores (docs/results/hi_medium_rehearsal.csv).
 - [ ] Test days opened once: waits for Zayyan's yes (docs/hi_medium_opening_checklist.md).

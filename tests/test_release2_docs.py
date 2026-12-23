@@ -68,3 +68,12 @@ def test_the_model_card_quotes_what_the_partner_tree_finds():
     card = read("model_card_v3.md")
     assert f"finds {under_way} of the positives in rings that began on an earlier day, but {new} of the others" in card
     assert f"in a named pattern it finds {listed}, of those without one {unlisted}" in card
+
+
+def test_the_model_card_and_checklist_match_the_drift_and_rehearsal_files():
+    d = pd.read_csv(RES / "hi_medium_drift.csv")
+    friday = d[d["view"] == "weekdays against Friday Sep 9"]
+    assert f"{(friday['psi_label'] == 'large').sum()} of {len(friday)} columns moved a lot" in read("model_card_v3.md")
+    r = pd.read_csv(RES / "hi_medium_rehearsal.csv")
+    assert len(r) == 12 + 27 and r["same"].all() and r["largest_difference"].dropna().eq(0).all()
+    assert "- [x] The rehearsal on Sep 9-11 gives the saved numbers" in read("hi_medium_opening_checklist.md")

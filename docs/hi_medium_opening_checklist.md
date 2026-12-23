@@ -5,7 +5,7 @@ One page to read before saying yes. **The days are still sealed. Only Zayyan's s
 ## 1. Before
 - [x] GNN training and its shuffled check are finished and logged.
 - [x] `docs/hi_medium_frozen.json` is committed: training lengths, F1 cut-offs, sha256 of the 9 model files, GNN scaling.
-- [ ] The rehearsal on Sep 9-11 gives the saved numbers (`docs/results/hi_medium_rehearsal.csv`).
+- [x] The rehearsal on Sep 9-11 gives the saved numbers: 9 models, 3 days, largest difference 0 (`docs/results/hi_medium_rehearsal.csv`). It took 23 minutes and 6.4 GB of memory. The first two tries failed on faults in the script, now fixed (DECISIONS.md).
 - [ ] Full test suite, `prepush_check.py`, `check_protected.py`, `check_public_ids.py` pass on the commit that will run.
 - [ ] `python scripts/hi_medium_test.py check` prints "everything is frozen and unchanged".
 - [ ] Ollama is closed, the laptop is plugged in, other heavy programs are closed, 15 GB of disk is free.
@@ -43,5 +43,5 @@ Say "evaluated on a public synthetic benchmark", "accounts involved in launderin
 3. **Friday Sep 16** has 3.0 million transfers, more than any learning day.
 4. **Age:** the models learned until Sep 8 and are used up to eight days later.
 5. **Same simulator** as HI-Small, so a good result says nothing about a real bank.
-6. **Lower scores are likely:** the test days are all working days. The only working day among the set-up days (Sep 9) scored 0.45 to 0.46 for the partner tree and the GNN, the weekend 0.67 to 0.70.
+6. **The level is hard to predict:** the test days are Monday to Friday. The only working day among the set-up days (Friday Sep 9) scored 0.45 to 0.46 for the partner tree and the GNN, the weekend 0.67 to 0.70. That Friday was unusual (1.39 million active accounts, 10 of 86 columns with a large shift). Friday Sep 16 may look the same.
 7. If set-up scores and test scores differ a lot, both are reported. The set-up days chose lengths and cut-offs, so they flatter the models a little.

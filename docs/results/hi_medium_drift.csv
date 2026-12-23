@@ -1,0 +1,259 @@
+column,psi,psi_label,ks_d,ks_label,empty_share_reference,empty_share_compared,rows_reference,rows_compared,view
+out_count,0.090679,small,0.0825006,-,0,0,4779102,2574791,all learning days against all set-up days
+out_count,0.221206,moderate,0.119017,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+out_count,3.3361e-06,small,0.000337664,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+in_count,0.0873846,small,0.139044,notable,0,0,4779102,2574791,all learning days against all set-up days
+in_count,0.205657,moderate,0.180353,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+in_count,1.32e-05,small,0.00132302,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+self_count,0.00047152,small,0.00317445,-,0,0,4779102,2574791,all learning days against all set-up days
+self_count,0.000481151,small,0.00360644,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+self_count,1.87323e-05,small,0.0004966,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+partners,0.0243287,small,0.0760799,-,0,0,4779102,2574791,all learning days against all set-up days
+partners,0.0131503,small,0.0502519,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+partners,1.67525e-08,small,8.71512e-05,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+out_partners,0.0292484,small,0.0461565,-,0,0,4779102,2574791,all learning days against all set-up days
+out_partners,0.0518734,small,0.058375,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+out_partners,4.57704e-07,small,0.000327526,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+in_partners,0.0700969,small,0.106706,notable,0,0,4779102,2574791,all learning days against all set-up days
+in_partners,0.190303,moderate,0.132691,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+in_partners,1.88561e-05,small,0.00132302,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+partner_banks,0.0241636,small,0.0758022,-,0,0,4779102,2574791,all learning days against all set-up days
+partner_banks,0.0131242,small,0.049843,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+partner_banks,7.85645e-08,small,8.76925e-05,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+ach_out,0.00168298,small,0.00694181,-,0,0,4779102,2574791,all learning days against all set-up days
+ach_out,0.00115683,small,0.00529568,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+ach_out,2.39299e-05,small,0.00163148,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+ach_in,0.00133712,small,0.00872323,-,0,0,4779102,2574791,all learning days against all set-up days
+ach_in,0.00201807,small,0.00660382,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+ach_in,2.11764e-06,small,0.000174846,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+ach_share,0.0242415,small,0.0400359,-,0,0,4779102,2574791,all learning days against all set-up days
+ach_share,0.0378901,small,0.0588888,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+ach_share,5.36539e-05,small,0.00204709,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+cheque_count,0.0764019,small,0.100868,notable,0,0,4779102,2574791,all learning days against all set-up days
+cheque_count,0.143612,moderate,0.144056,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+cheque_count,1.36586e-05,small,0.00153775,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+credit_card_count,0.0402707,small,0.0870483,-,0,0,4779102,2574791,all learning days against all set-up days
+credit_card_count,0.0862607,small,0.134677,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+credit_card_count,3.86392e-06,small,0.000881559,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+cash_count,0.0112872,small,0.0476533,-,0,0,4779102,2574791,all learning days against all set-up days
+cash_count,0.0109518,small,0.0458936,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+cash_count,5.54813e-07,small,0.000314016,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+wire_count,0.00766198,small,0.0284264,-,0,0,4779102,2574791,all learning days against all set-up days
+wire_count,0.00930751,small,0.0311353,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+wire_count,1.60342e-07,small,0.00011666,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+bitcoin_count,0.000427744,small,0.00371653,-,0,0,4779102,2574791,all learning days against all set-up days
+bitcoin_count,0.00107228,small,0.00559152,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+bitcoin_count,3.53484e-06,small,0.000286281,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+usd_out,0.0546341,small,0.0564293,-,0,0,4779102,2574791,all learning days against all set-up days
+usd_out,0.121621,moderate,0.0767091,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+usd_out,1.1594e-05,small,0.000713632,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+usd_in,0.0695908,small,0.123067,notable,0,0,4779102,2574791,all learning days against all set-up days
+usd_in,0.107348,moderate,0.144397,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+usd_in,9.55749e-06,small,0.00141371,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+max_usd_out,0.0393695,small,0.123643,notable,0.470081,0.442759,4779102,2574791,all learning days against all set-up days
+max_usd_out,0.0961016,small,0.180988,notable,0.46493,0.406555,3599380,1393513,weekdays against Friday Sep 9
+max_usd_out,1.61544e-05,small,0.00150094,-,0.485797,0.485469,1179722,1181278,weekend against weekend Sep 10-11
+max_usd_in,0.0641198,small,0.0444037,-,0.238154,0.344859,4779102,2574791,all learning days against all set-up days
+max_usd_in,0.101174,moderate,0.0342007,-,0.198221,0.330912,3599380,1393513,weekdays against Friday Sep 9
+max_usd_in,1.63423e-05,small,0.000832844,-,0.35999,0.361313,1179722,1181278,weekend against weekend Sep 10-11
+max_usd_ach,0.00926729,small,0.0497179,-,0.670109,0.678222,4779102,2574791,all learning days against all set-up days
+max_usd_ach,0.0288433,small,0.0890793,-,0.654265,0.645652,3599380,1393513,weekdays against Friday Sep 9
+max_usd_ach,4.70896e-05,small,0.00306248,-,0.718449,0.716644,1179722,1181278,weekend against weekend Sep 10-11
+max_match,0.03386,small,0.012794,-,0.707559,0.787015,4779102,2574791,all learning days against all set-up days
+max_match,0.0272696,small,0.0198851,-,0.662592,0.737225,3599380,1393513,weekdays against Friday Sep 9
+max_match,1.4075e-05,small,0.00218632,-,0.844757,0.845751,1179722,1181278,weekend against weekend Sep 10-11
+total_match,0.0338428,small,0.0124943,-,0.707559,0.787015,4779102,2574791,all learning days against all set-up days
+total_match,0.0272517,small,0.020139,-,0.662592,0.737225,3599380,1393513,weekdays against Friday Sep 9
+total_match,1.39749e-05,small,0.00230932,-,0.844757,0.845751,1179722,1181278,weekend against weekend Sep 10-11
+prev_out_count,0.0106357,small,0.04286,-,0,0,4779102,2574791,all learning days against all set-up days
+prev_out_count,0.0692644,small,0.119993,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+prev_out_count,0.0154616,small,0.0396988,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+prev_in_count,0.0620806,small,0.097729,-,0,0,4779102,2574791,all learning days against all set-up days
+prev_in_count,0.191216,moderate,0.186569,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+prev_in_count,0.155699,moderate,0.131451,notable,0,0,1179722,1181278,weekend against weekend Sep 10-11
+prev_partners,0.117622,moderate,0.117003,notable,0,0,4779102,2574791,all learning days against all set-up days
+prev_partners,0.346397,large,0.242578,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+prev_partners,0.089745,small,0.127019,notable,0,0,1179722,1181278,weekend against weekend Sep 10-11
+prev_ach_count,0.00864073,small,0.0322473,-,0,0,4779102,2574791,all learning days against all set-up days
+prev_ach_count,0.020962,small,0.0612424,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+prev_ach_count,0.0591971,small,0.0888068,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+prev_usd_out,0.00856941,small,0.04286,-,0,0,4779102,2574791,all learning days against all set-up days
+prev_usd_out,0.0644521,small,0.119993,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+prev_usd_out,0.0388273,small,0.080788,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+prev_usd_in,0.0473981,small,0.097608,-,0,0,4779102,2574791,all learning days against all set-up days
+prev_usd_in,0.156712,moderate,0.186569,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+prev_usd_in,0.137945,moderate,0.164131,notable,0,0,1179722,1181278,weekend against weekend Sep 10-11
+new_partners,0.149177,moderate,0.169924,notable,0,0,4779102,2574791,all learning days against all set-up days
+new_partners,0.524643,large,0.340476,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+new_partners,1.30017e-05,small,0.000598271,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+new_partner_share,0.124891,moderate,0.170083,notable,0.000674604,0.000603933,4779102,2574791,all learning days against all set-up days
+new_partner_share,0.488091,large,0.340514,notable,0.00055843,0.000241835,3599380,1393513,weekdays against Friday Sep 9
+new_partner_share,2.40948e-06,small,0.000635502,-,0.00102906,0.00103109,1179722,1181278,weekend against weekend Sep 10-11
+best_match_today,0.0172075,small,0.00549709,-,0.806745,0.855666,4779102,2574791,all learning days against all set-up days
+best_match_today,0.0102605,small,0.0259622,-,0.774738,0.814109,3599380,1393513,weekdays against Friday Sep 9
+best_match_today,7.81175e-06,small,0.00286177,-,0.9044,0.90469,1179722,1181278,weekend against weekend Sep 10-11
+best_match_3d,0.0178585,small,0.0267117,-,0.653683,0.710639,4779102,2574791,all learning days against all set-up days
+best_match_3d,0.0292868,small,0.0353664,-,0.667668,0.742838,3599380,1393513,weekdays against Friday Sep 9
+best_match_3d,0.0513597,small,0.0809441,-,0.611016,0.672656,1179722,1181278,weekend against weekend Sep 10-11
+match_gap_minutes,0.0201855,small,0.0555643,-,0.653683,0.710639,4779102,2574791,all learning days against all set-up days
+match_gap_minutes,0.0280751,small,0.0177317,-,0.667668,0.742838,3599380,1393513,weekdays against Friday Sep 9
+match_gap_minutes,0.0430153,small,0.1083,notable,0.611016,0.672656,1179722,1181278,weekend against weekend Sep 10-11
+max_in_60min,0.136177,moderate,0.164039,notable,0,0,4779102,2574791,all learning days against all set-up days
+max_in_60min,0.340715,large,0.255772,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+max_in_60min,2.93811e-06,small,0.000700968,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+median_gap_minutes,0.133491,moderate,0.0364274,-,0.178937,0.332274,4779102,2574791,all learning days against all set-up days
+median_gap_minutes,0.337721,large,0.088985,-,0.149979,0.386548,3599380,1393513,weekdays against Friday Sep 9
+median_gap_minutes,2.2622e-05,small,0.00104259,-,0.267287,0.268248,1179722,1181278,weekend against weekend Sep 10-11
+bank_size_bin,0.000908648,small,0.109301,notable,2.09244e-07,0,4779102,2574791,all learning days against all set-up days
+bank_size_bin,0.00513901,small,0.204437,notable,2.77826e-07,0,3599380,1393513,weekdays against Friday Sep 9
+bank_size_bin,5.11659e-07,small,0.000189938,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+in_partners_3d,0.0680794,small,0.0889137,-,0,0,4779102,2574791,all learning days against all set-up days
+in_partners_3d,0.158723,moderate,0.136734,notable,0,0,3599380,1393513,weekdays against Friday Sep 9
+in_partners_3d,0.124754,moderate,0.174966,notable,0,0,1179722,1181278,weekend against weekend Sep 10-11
+two_way_partners_3d,2.73351e-05,small,0.000270353,-,0,0,4779102,2574791,all learning days against all set-up days
+two_way_partners_3d,0.000321546,small,0.000831861,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+two_way_partners_3d,9.49174e-08,small,2.35301e-05,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+max_shared_middles_in,0.00715226,small,0.0418155,-,0,0,4779102,2574791,all learning days against all set-up days
+max_shared_middles_in,0.0275811,small,0.0816838,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+max_shared_middles_in,0.0339142,small,0.0799626,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+cycles3_3d,1.36465e-10,small,1.16815e-05,-,0,0,4779102,2574791,all learning days against all set-up days
+cycles3_3d,3.63267e-10,small,1.90592e-05,-,0,0,3599380,1393513,weekdays against Friday Sep 9
+cycles3_3d,6.05726e-08,small,4.64861e-05,-,0,0,1179722,1181278,weekend against weekend Sep 10-11
+payer_link_count,0.0680794,small,0.0806212,-,0.173685,0.262598,4779102,2574791,all learning days against all set-up days
+payer_link_count,0.158723,moderate,0.135056,notable,0.18968,0.326414,3599380,1393513,weekdays against Friday Sep 9
+payer_link_count,0.124754,moderate,0.160844,notable,0.124884,0.187317,1179722,1181278,weekend against weekend Sep 10-11
+payer_link_active_share,0.0564236,small,0.0361505,-,0.173685,0.262598,4779102,2574791,all learning days against all set-up days
+payer_link_active_share,0.0994938,small,0.00307411,-,0.18968,0.326414,3599380,1393513,weekdays against Friday Sep 9
+payer_link_active_share,0.0670051,small,0.097258,-,0.124884,0.187317,1179722,1181278,weekend against weekend Sep 10-11
+payer_link_transfers,0.0996542,small,0.0792741,-,0.173685,0.262598,4779102,2574791,all learning days against all set-up days
+payer_link_transfers,0.160885,moderate,0.169585,notable,0.18968,0.326414,3599380,1393513,weekdays against Friday Sep 9
+payer_link_transfers,0.147945,moderate,0.137292,notable,0.124884,0.187317,1179722,1181278,weekend against weekend Sep 10-11
+payer_link_max_usd_ach,0.00708462,small,0.0628544,-,0.77428,0.780662,4779102,2574791,all learning days against all set-up days
+payer_link_max_usd_ach,0.0112632,small,0.0598111,-,0.805074,0.801536,3599380,1393513,weekdays against Friday Sep 9
+payer_link_max_usd_ach,0.0447013,small,0.0993641,-,0.680327,0.756038,1179722,1181278,weekend against weekend Sep 10-11
+payer_link_ach_share,0.0535154,small,0.0242836,-,0.173685,0.262598,4779102,2574791,all learning days against all set-up days
+payer_link_ach_share,0.126997,moderate,0.0540841,-,0.18968,0.326414,3599380,1393513,weekdays against Friday Sep 9
+payer_link_ach_share,0.0552574,small,0.0650982,-,0.124884,0.187317,1179722,1181278,weekend against weekend Sep 10-11
+payee_link_count,0.0250324,small,0.0741035,-,0.412828,0.361066,4779102,2574791,all learning days against all set-up days
+payee_link_count,0.0768333,small,0.153392,notable,0.451316,0.386659,3599380,1393513,weekdays against Friday Sep 9
+payee_link_count,0.0187119,small,0.0489526,-,0.295402,0.330875,1179722,1181278,weekend against weekend Sep 10-11
+payee_link_active_share,0.021897,small,0.0575623,-,0.412828,0.361066,4779102,2574791,all learning days against all set-up days
+payee_link_active_share,0.0172001,small,0.0188211,-,0.451316,0.386659,3599380,1393513,weekdays against Friday Sep 9
+payee_link_active_share,0.0114626,small,0.044178,-,0.295402,0.330875,1179722,1181278,weekend against weekend Sep 10-11
+payee_link_transfers,0.106118,moderate,0.163539,notable,0.412828,0.361066,4779102,2574791,all learning days against all set-up days
+payee_link_transfers,0.302555,large,0.304594,notable,0.451316,0.386659,3599380,1393513,weekdays against Friday Sep 9
+payee_link_transfers,0.0244526,small,0.0662087,-,0.295402,0.330875,1179722,1181278,weekend against weekend Sep 10-11
+payee_link_max_usd_ach,0.00600111,small,0.053906,-,0.759442,0.749639,4779102,2574791,all learning days against all set-up days
+payee_link_max_usd_ach,0.0150595,small,0.089436,-,0.786567,0.778359,3599380,1393513,weekdays against Friday Sep 9
+payee_link_max_usd_ach,0.018833,small,0.0862273,-,0.676681,0.715758,1179722,1181278,weekend against weekend Sep 10-11
+payee_link_ach_share,0.025476,small,0.0369698,-,0.412828,0.361066,4779102,2574791,all learning days against all set-up days
+payee_link_ach_share,0.0549788,small,0.0624107,-,0.451316,0.386659,3599380,1393513,weekdays against Friday Sep 9
+payee_link_ach_share,0.0140765,small,0.034074,-,0.295402,0.330875,1179722,1181278,weekend against weekend Sep 10-11
+payer_mean_ach_share,0.0648407,small,0.0391181,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_mean_ach_share,0.124401,moderate,0.059882,-,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_mean_ach_share,0.0153656,small,0.0330046,-,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payer_max_ach_share,0.0686214,small,0.0447674,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_max_ach_share,0.128504,moderate,0.0735095,-,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_max_ach_share,0.00854933,small,0.0330065,-,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payer_mean_ach_out,0.0521461,small,0.0338188,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_mean_ach_out,0.116878,moderate,0.0438522,-,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_mean_ach_out,0.0209369,small,0.0283631,-,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payer_max_ach_out,0.0464259,small,0.0140639,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_max_ach_out,0.105628,moderate,0.0438522,-,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_max_ach_out,0.00623876,small,0.0211404,-,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payer_mean_ach_in,0.0511712,small,0.0228368,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_mean_ach_in,0.104729,moderate,0.0337072,-,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_mean_ach_in,0.00813232,small,0.0189308,-,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payer_max_ach_in,0.046875,small,0.00792828,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_max_ach_in,0.108087,moderate,0.0336514,-,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_max_ach_in,0.00767773,small,0.0189113,-,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payer_mean_max_usd_ach,0.0155998,small,0.0162488,-,0.62344,0.679268,4779102,2574791,all learning days against all set-up days
+payer_mean_max_usd_ach,0.0151699,small,0.0414034,-,0.601293,0.638723,3599380,1393513,weekdays against Friday Sep 9
+payer_mean_max_usd_ach,0.00640191,small,0.00496796,-,0.691009,0.727097,1179722,1181278,weekend against weekend Sep 10-11
+payer_max_max_usd_ach,0.0156057,small,0.0163884,-,0.62344,0.679268,4779102,2574791,all learning days against all set-up days
+payer_max_max_usd_ach,0.0154756,small,0.0421789,-,0.601293,0.638723,3599380,1393513,weekdays against Friday Sep 9
+payer_max_max_usd_ach,0.00644375,small,0.00716402,-,0.691009,0.727097,1179722,1181278,weekend against weekend Sep 10-11
+payer_mean_prev_ach_count,0.0457357,small,0.0136961,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_mean_prev_ach_count,0.106937,moderate,0.0248138,-,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_mean_prev_ach_count,0.0946839,small,0.132689,notable,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payer_max_prev_ach_count,0.0527553,small,0.0163446,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_max_prev_ach_count,0.146845,moderate,0.0375386,-,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_max_prev_ach_count,0.0956748,small,0.132464,notable,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payee_mean_ach_share,0.0204121,small,0.038379,-,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_mean_ach_share,0.0321802,small,0.0423151,-,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_mean_ach_share,0.00688507,small,0.0166352,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payee_max_ach_share,0.014788,small,0.0310646,-,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_max_ach_share,0.0221163,small,0.0222255,-,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_max_ach_share,0.00482905,small,0.00740935,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payee_mean_ach_out,0.0111707,small,0.0352952,-,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_mean_ach_out,0.026481,small,0.0346408,-,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_mean_ach_out,0.00639547,small,0.014414,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payee_max_ach_out,0.00952945,small,0.0352927,-,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_max_ach_out,0.0203949,small,0.0346389,-,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_max_ach_out,0.00501459,small,0.014411,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payee_mean_ach_in,0.0163139,small,0.0345362,-,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_mean_ach_in,0.0418694,small,0.0634364,-,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_mean_ach_in,0.00793533,small,0.0197597,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payee_max_ach_in,0.00812396,small,0.0144991,-,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_max_ach_in,0.0305845,small,0.0257171,-,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_max_ach_in,0.00489593,small,0.00826439,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payee_mean_max_usd_ach,0.00375109,small,0.0309353,-,0.692427,0.690388,4779102,2574791,all learning days against all set-up days
+payee_mean_max_usd_ach,0.0162239,small,0.0545289,-,0.689845,0.665512,3599380,1393513,weekdays against Friday Sep 9
+payee_mean_max_usd_ach,0.00231698,small,0.0107318,-,0.700304,0.719735,1179722,1181278,weekend against weekend Sep 10-11
+payee_max_max_usd_ach,0.00423723,small,0.0348805,-,0.692427,0.690388,4779102,2574791,all learning days against all set-up days
+payee_max_max_usd_ach,0.0174061,small,0.0586406,-,0.689845,0.665512,3599380,1393513,weekdays against Friday Sep 9
+payee_max_max_usd_ach,0.00227197,small,0.00799974,-,0.700304,0.719735,1179722,1181278,weekend against weekend Sep 10-11
+payee_mean_prev_ach_count,0.0129164,small,0.0368915,-,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_mean_prev_ach_count,0.0410041,small,0.064461,-,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_mean_prev_ach_count,0.0252727,small,0.077779,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payee_max_prev_ach_count,0.0102345,small,0.0368915,-,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_max_prev_ach_count,0.0395265,small,0.064461,-,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_max_prev_ach_count,0.0382145,small,0.0776008,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payer_mean_usd_out,0.0978189,small,0.0982032,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_mean_usd_out,0.199049,moderate,0.118856,notable,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_mean_usd_out,0.00946293,small,0.027777,-,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payer_max_usd_out,0.0993301,small,0.0938786,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_max_usd_out,0.208687,moderate,0.116258,notable,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_max_usd_out,0.0103397,small,0.0339366,-,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payer_mean_usd_in,0.103491,moderate,0.0779703,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_mean_usd_in,0.227561,moderate,0.149393,notable,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_mean_usd_in,0.0195899,small,0.0681374,-,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payer_max_usd_in,0.111091,moderate,0.0779125,-,0.193794,0.283696,4779102,2574791,all learning days against all set-up days
+payer_max_usd_in,0.248843,moderate,0.160021,notable,0.190121,0.32654,3599380,1393513,weekdays against Friday Sep 9
+payer_max_usd_in,0.0196173,small,0.0681403,-,0.204999,0.233155,1179722,1181278,weekend against weekend Sep 10-11
+payee_mean_usd_out,0.0180212,small,0.0715601,-,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_mean_usd_out,0.041978,small,0.0851694,-,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_mean_usd_out,0.00774914,small,0.0335726,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payee_max_usd_out,0.0180126,small,0.0715601,-,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_max_usd_out,0.038689,small,0.0851692,-,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_max_usd_out,0.00757287,small,0.0335726,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payee_mean_usd_in,0.0411329,small,0.104304,notable,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_mean_usd_in,0.0787156,small,0.129512,notable,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_mean_usd_in,0.00455481,small,0.00758634,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payee_max_usd_in,0.0435073,small,0.108229,notable,0.440984,0.404704,4779102,2574791,all learning days against all set-up days
+payee_max_usd_in,0.0895514,small,0.141675,notable,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_max_usd_in,0.00486011,small,0.0093904,-,0.381991,0.41381,1179722,1181278,weekend against weekend Sep 10-11
+payer_mean_new_partner_share,0.161868,moderate,0.171704,notable,0.193849,0.283786,4779102,2574791,all learning days against all set-up days
+payer_mean_new_partner_share,0.687109,large,0.391527,notable,0.190124,0.326542,3599380,1393513,weekdays against Friday Sep 9
+payer_mean_new_partner_share,0.0106016,small,0.0207398,-,0.205214,0.233349,1179722,1181278,weekend against weekend Sep 10-11
+payer_max_new_partner_share,0.180984,moderate,0.169551,notable,0.193849,0.283786,4779102,2574791,all learning days against all set-up days
+payer_max_new_partner_share,0.699699,large,0.390081,notable,0.190124,0.326542,3599380,1393513,weekdays against Friday Sep 9
+payer_max_new_partner_share,0.00616023,small,0.0208316,-,0.205214,0.233349,1179722,1181278,weekend against weekend Sep 10-11
+payer_mean_best_match_3d,0.0610244,small,0.0979026,-,0.411247,0.470905,4779102,2574791,all learning days against all set-up days
+payer_mean_best_match_3d,0.102657,moderate,0.122101,notable,0.446248,0.536349,3599380,1393513,weekdays against Friday Sep 9
+payer_mean_best_match_3d,0.0672999,small,0.0796611,-,0.304459,0.393703,1179722,1181278,weekend against weekend Sep 10-11
+payer_max_best_match_3d,0.0862329,small,0.130177,notable,0.411247,0.470905,4779102,2574791,all learning days against all set-up days
+payer_max_best_match_3d,0.174167,moderate,0.195703,notable,0.446248,0.536349,3599380,1393513,weekdays against Friday Sep 9
+payer_max_best_match_3d,0.0481917,small,0.0341341,-,0.304459,0.393703,1179722,1181278,weekend against weekend Sep 10-11
+payee_mean_new_partner_share,0.107994,moderate,0.209179,notable,0.440999,0.404727,4779102,2574791,all learning days against all set-up days
+payee_mean_new_partner_share,0.403428,large,0.392916,notable,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_mean_new_partner_share,0.0057746,small,0.0110211,-,0.38205,0.41386,1179722,1181278,weekend against weekend Sep 10-11
+payee_max_new_partner_share,0.0955839,small,0.192425,notable,0.440999,0.404727,4779102,2574791,all learning days against all set-up days
+payee_max_new_partner_share,0.379874,large,0.371374,notable,0.46032,0.396985,3599380,1393513,weekdays against Friday Sep 9
+payee_max_new_partner_share,0.00463295,small,0.0110487,-,0.38205,0.41386,1179722,1181278,weekend against weekend Sep 10-11
+payee_mean_best_match_3d,0.00392098,small,0.0213831,-,0.724742,0.749232,4779102,2574791,all learning days against all set-up days
+payee_mean_best_match_3d,0.00520944,small,0.0432933,-,0.728019,0.749443,3599380,1393513,weekdays against Friday Sep 9
+payee_mean_best_match_3d,0.00693032,small,0.0180449,-,0.714743,0.748983,1179722,1181278,weekend against weekend Sep 10-11
+payee_max_best_match_3d,0.00348281,small,0.0112855,-,0.724742,0.749232,4779102,2574791,all learning days against all set-up days
+payee_max_best_match_3d,0.00490271,small,0.0378542,-,0.728019,0.749443,3599380,1393513,weekdays against Friday Sep 9
+payee_max_best_match_3d,0.00729102,small,0.0248048,-,0.714743,0.748983,1179722,1181278,weekend against weekend Sep 10-11

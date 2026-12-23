@@ -25,8 +25,8 @@ Work in progress. The morning summary goes at the top when the work is done.
 | 1 | GNN seeds 0-2 and 3 shuffled runs | done; shuffled check passed (3 runs) |
 | 2 | Lengths, cut-offs, checksums (recipe step 5) | done, `docs/hi_medium_frozen.json` |
 | 3 | Set-up comparison of the three recipes with ranges | done, in `docs/model_card_v3.md` |
-| 4 | Rehearse the test-day code on Sep 9-11 | code written and tested on toy data |
-| 5 | Test-opening checklist | done, numbers filled in after the rehearsal |
+| 4 | Rehearse the test-day code on Sep 9-11 | done: identical, at the third try |
+| 5 | Test-opening checklist | done |
 | 6 | Audit finding 16 and other gaps in tests and CI | CI limits done; GNN tests in CI still need a yes (plan item M) |
 | 7 | Investigator v2 (plan step 9) | built; language-model router not measured yet; held-out questions unused |
 | 8 | Demo export (plan step 10) | built; public file refused, needs a decision |
@@ -38,7 +38,7 @@ Work in progress. The morning summary goes at the top when the work is done.
 |---|---|---|
 | 1 | GNN training leaked memory and could not finish on this laptop | fixed, same scores on HI-Small |
 | 2 | Investigator v2 could answer about the wrong account | fixed for every router |
-| 3 | The one test-day run had no code, no rehearsal and no protection against running twice | written and tested on toy data; rehearsal after training |
+| 3 | The one test-day run had no code, no rehearsal and no protection against running twice | written and tested on toy data; rehearsed: identical |
 | 4 | The public-id check did not know HI-Medium's accounts | fixed |
 | 5 | Nothing guarded release 1's result files or the sealed days | fixed (`check_protected.py`) |
 | 6 | Any host name could reach the local service (DNS rebinding) | fixed |
@@ -46,7 +46,7 @@ Work in progress. The morning summary goes at the top when the work is done.
 | 8 | The GNN is never tested in CI: 66 tests skip there | open, needs a yes (PyTorch for CPU in CI) |
 | 9 | The shuffled-label line sits inside the noise | open on purpose: the recipe is frozen. A better line belongs in release 3 |
 | 10 | The service cannot tell you when it fails or slows down | fixed (`/metrics`) |
-| 11 | No drift report for HI-Medium | written, runs after training |
+| 11 | No drift report for HI-Medium | done |
 | 12 | Yesterday's labels are assumed known today | open, a limit of the design (release 3, idea 1) |
 | 13 | Package used but not declared; CI without rights limits or time limit | fixed |
 
@@ -70,3 +70,5 @@ Work in progress. The morning summary goes at the top when the work is done.
 - 10:39 **The first rehearsal crashed** after scoring: scores were saved under one file name and looked for under another. On the real opening this would have crashed after the labels were read. Fixed in `89dd952` with a test that failed first. Rehearsal started again.
 - 11:06 Second rehearsal: verdict "DIFFERENT". All PR-AUCs equalled the logged ones; the comparison itself had selected no rows (a date compared with text). Fixed without making it milder, tested. Third rehearsal started from the beginning.
 - 11:25 My slip: one commit (demo results, training length) went in with 7 failing tests, because I committed in the same step as the edit. Fixed in the next commit. The shuffled trees were trained for 150 rounds, not the final 600; the card now says so.
+- 11:31 **Third rehearsal passed**: 12 data checks and 27 scores identical (difference 0), tables identical byte for byte, 23 minutes, 6.4 GB.
+- 11:36 Drift report: Friday Sep 9 was an unusual day (10 of 86 columns with a large shift). Nothing changes in the recipe; the model card now says the level of the test scores is hard to predict.

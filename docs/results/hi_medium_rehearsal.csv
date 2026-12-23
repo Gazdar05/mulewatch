@@ -1,0 +1,40 @@
+check,same,largest_difference
+rows 2022-09-09,True,
+edges 2022-09-09,True,
+truth 2022-09-09,True,
+labels and tags 2022-09-09,True,
+rows 2022-09-10,True,
+edges 2022-09-10,True,
+truth 2022-09-10,True,
+labels and tags 2022-09-10,True,
+rows 2022-09-11,True,
+edges 2022-09-11,True,
+truth 2022-09-11,True,
+labels and tags 2022-09-11,True,
+"tree seed 0 2022-09-09: PR-AUC 0.381807, logged 0.381807",True,0.0
+"tree seed 0 2022-09-10: PR-AUC 0.605380, logged 0.605380",True,0.0
+"tree seed 0 2022-09-11: PR-AUC 0.608210, logged 0.608210",True,0.0
+"tree seed 1 2022-09-09: PR-AUC 0.384847, logged 0.384847",True,0.0
+"tree seed 1 2022-09-10: PR-AUC 0.606458, logged 0.606458",True,0.0
+"tree seed 1 2022-09-11: PR-AUC 0.609470, logged 0.609470",True,0.0
+"tree seed 2 2022-09-09: PR-AUC 0.385968, logged 0.385968",True,0.0
+"tree seed 2 2022-09-10: PR-AUC 0.605610, logged 0.605610",True,0.0
+"tree seed 2 2022-09-11: PR-AUC 0.607684, logged 0.607684",True,0.0
+"partner seed 0 2022-09-09: PR-AUC 0.459201, logged 0.459201",True,0.0
+"partner seed 0 2022-09-10: PR-AUC 0.666312, logged 0.666312",True,0.0
+"partner seed 0 2022-09-11: PR-AUC 0.675645, logged 0.675645",True,0.0
+"partner seed 1 2022-09-09: PR-AUC 0.464337, logged 0.464337",True,0.0
+"partner seed 1 2022-09-10: PR-AUC 0.669036, logged 0.669036",True,0.0
+"partner seed 1 2022-09-11: PR-AUC 0.674248, logged 0.674248",True,0.0
+"partner seed 2 2022-09-09: PR-AUC 0.465972, logged 0.465972",True,0.0
+"partner seed 2 2022-09-10: PR-AUC 0.670784, logged 0.670784",True,0.0
+"partner seed 2 2022-09-11: PR-AUC 0.675166, logged 0.675166",True,0.0
+"gnn seed 0 2022-09-09: PR-AUC 0.453647, logged 0.453647",True,0.0
+"gnn seed 0 2022-09-10: PR-AUC 0.691183, logged 0.691183",True,0.0
+"gnn seed 0 2022-09-11: PR-AUC 0.699488, logged 0.699488",True,0.0
+"gnn seed 1 2022-09-09: PR-AUC 0.437552, logged 0.437552",True,0.0
+"gnn seed 1 2022-09-10: PR-AUC 0.671514, logged 0.671514",True,0.0
+"gnn seed 1 2022-09-11: PR-AUC 0.689407, logged 0.689407",True,0.0
+"gnn seed 2 2022-09-09: PR-AUC 0.460507, logged 0.460507",True,0.0
+"gnn seed 2 2022-09-10: PR-AUC 0.680766, logged 0.680766",True,0.0
+"gnn seed 2 2022-09-11: PR-AUC 0.696873, logged 0.696873",True,0.0
