@@ -14,7 +14,7 @@ confirm = ["2022-09-12", "2022-09-18"]
 [tree]
 rounds = 600
 seeds = [0, 1, 2]
-learning_days = [6, 14, 28]
+learning_days = [6, 7, 14]   # corrected before the download: 28 do not exist before Aug 29 at a delay of 7 days
 delays = [0, 1, 3, 7]
 retrain = ["never", "weekly", "daily"]
 

@@ -40,6 +40,10 @@ Earlier releases assumed yesterday's labels are known today. Here a model that s
 
 Tree settings stay T2 + P1 with 600 rounds, and GNN settings stay G4 with 20 epochs. They are not tuned again. Every idea may lose, and "it did not help" is written down like a win.
 
+**Correction, 2026-12-24, still before the download.** Row 1 said "6, 14 or 28 days". With a delay of 7 days, only 14 learning days exist before Aug 29, so 28 cannot be tested there. It becomes **6, 7 or 14 days, at a delay of 7 days**. 7 days adds a Friday with hardly more data, so it separates "has every weekday" from "has more data". Row 2 is run with seed 0; what it picks is then run with all three seeds.
+
+**Known only for alerted accounts:** all other accounts count as normal, as in a bank that never looked at them.
+
 ## At most four recipes in the final test
 1. The release 2 headline model, trained again on HI-Large with the same settings and its 6 learning days. It is the control.
 2. The average of tree and GNN.
