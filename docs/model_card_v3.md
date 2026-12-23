@@ -22,7 +22,35 @@ Recipe, frozen before the download: [hi_medium_recipe.md](hi_medium_recipe.md). 
 ## Set-up days (Sep 9-11)
 These days chose the training lengths and cut-offs, so **their scores are not results**.
 
-*Filled in when training has finished.*
+Chosen lengths: 600 rounds for both trees, 20 epochs for the GNN. Brackets: the middle 95% of 200 re-draws of whole rings. Tables made by `scripts/results_tables.py setup`.
+
+| PR-AUC (3 seeds averaged) | Sep 9 | Sep 10 | Sep 11 | average |
+| --- | --- | --- | --- | --- |
+| Repaired tree | 0.384 (0.355 to 0.413) | 0.606 (0.575 to 0.631) | 0.608 (0.577 to 0.639) | 0.533 (0.509 to 0.558) |
+| Partner tree | 0.463 (0.430 to 0.494) | 0.669 (0.639 to 0.693) | 0.675 (0.646 to 0.704) | 0.602 (0.575 to 0.626) |
+| GNN | 0.451 (0.416 to 0.481) | 0.681 (0.654 to 0.704) | 0.695 (0.667 to 0.723) | 0.609 (0.582 to 0.632) |
+
+| Difference | Sep 9 | Sep 10 | Sep 11 | average |
+| --- | --- | --- | --- | --- |
+| Partner tree minus Repaired tree | +0.079 (+0.069 to +0.088) | +0.063 (+0.057 to +0.070) | +0.067 (+0.060 to +0.075) | +0.069 (+0.064 to +0.074) |
+| GNN minus Partner tree | -0.013 (-0.021 to -0.003) | +0.012 (+0.006 to +0.019) | +0.020 (+0.012 to +0.028) | +0.007 (+0.002 to +0.011) |
+| GNN minus Repaired tree | +0.066 (+0.054 to +0.078) | +0.075 (+0.067 to +0.084) | +0.087 (+0.078 to +0.097) | +0.076 (+0.069 to +0.082) |
+
+| Average over days and seeds | precision / recall at 100 | precision / recall at 5 per 10,000 | precision / recall at 50 per 10,000 | F1 |
+| --- | --- | --- | --- | --- |
+| Repaired tree | 1.000 / 0.030 | 0.963 / 0.121 | 0.486 / 0.529 | 0.538 |
+| Partner tree | 1.000 / 0.030 | 0.978 / 0.124 | 0.537 / 0.589 | 0.601 |
+| GNN | 0.997 / 0.030 | 0.983 / 0.125 | 0.543 / 0.587 | 0.609 |
+
+| PR-AUC of seeds 0 / 1 / 2 | Sep 9 | Sep 10 | Sep 11 |
+| --- | --- | --- | --- |
+| Repaired tree | 0.382 / 0.385 / 0.386 | 0.605 / 0.606 / 0.606 | 0.608 / 0.609 / 0.608 |
+| Partner tree | 0.459 / 0.464 / 0.466 | 0.666 / 0.669 / 0.671 | 0.676 / 0.674 / 0.675 |
+| GNN | 0.454 / 0.438 / 0.461 | 0.691 / 0.672 / 0.681 | 0.699 / 0.689 / 0.697 |
+
+- The partner tree is ahead of the repaired tree on all three days.
+- The GNN is ahead of the partner tree on Sep 10 and 11 and behind on Sep 9. Its average lead is small and its range is just above 0, but it wins only 2 of 3 days. By the frozen rule that is **"no clear difference"**, and the simpler partner tree would be the headline. The test days decide, not these.
+- F1 is flattered here: its cut-offs were chosen on these same days.
 
 ## Checks before the test
 | Check | Outcome |

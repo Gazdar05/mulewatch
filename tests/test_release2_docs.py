@@ -1,12 +1,14 @@
 """Numbers quoted in the release 2 documents equal the saved result files."""
 
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "docs" / "results"
+sys.path.insert(0, str(ROOT / "scripts"))
 read = lambda name: (ROOT / "docs" / name).read_text(encoding="utf-8")
 
 
@@ -41,3 +43,20 @@ def test_the_model_card_matches_the_development_scores():
     r = pd.read_csv(RES / "release2_dev_runs.csv")
     mean = lambda recipe, setting: r[(r["recipe"] == recipe) & (r["setting"] == setting) & (r["day"] == "2022-09-05")]["pr_auc"].mean()
     assert f"it scored {mean('gnn', 'G4'):.2f} on HI-Small Sep 5, against {mean('partner', 'P1'):.2f}" in read("model_card_v3.md")
+
+
+def test_the_model_card_holds_the_generated_tables():
+    import results_tables
+
+    card, runs = read("model_card_v3.md"), pd.read_csv(RES / "hi_medium_setup_report.csv")
+    for table in results_tables.tables("setup"):
+        assert table in card
+    # the ranges file and the per-seed file are written separately: they must tell the same story
+    ranges = pd.read_csv(RES / "hi_medium_setup_ranges.csv").set_index(["recipe", "day"])["pr_auc"]
+    for (recipe, day), v in runs.groupby(["recipe", "day"])["pr_auc"].mean().items():
+        assert abs(ranges[recipe, day] - v) < 1e-5
+
+
+def test_the_test_days_stay_pending_until_they_are_opened():
+    if not (RES / "hi_medium_test_runs.csv").exists():
+        assert "## Results on the test days (HI-Medium Sep 12-16)\n**Pending.**" in read("model_card_v3.md")
