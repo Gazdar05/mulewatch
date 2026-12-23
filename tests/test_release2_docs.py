@@ -34,7 +34,7 @@ def test_the_model_card_matches_the_leak_checks():
     real = runs[(runs["recipe"] == "gnn") & (runs["length"] == frozen["length"]) & (runs["day"] == "2022-09-11")]["pr_auc"]
     line = 2 * g["base_rate"].iloc[0]
     assert len(g) == 3 and set(g["length"]) == {frozen["length"]} and g["pr_auc"].mean() < line and real.min() > g["pr_auc"].max()
-    assert f"passed: average {g['pr_auc'].mean():.5f}, line {line:.5f}, highest {g['pr_auc'].max():.4f}, real GNN {real.mean():.3f}" in card
+    assert f"passed: average {g['pr_auc'].mean():.5f}, line {line:.5f}, highest {g['pr_auc'].max():.4f}, lowest real GNN {real.min():.3f}" in card
 
 
 def test_the_model_card_matches_the_development_scores():

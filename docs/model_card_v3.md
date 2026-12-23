@@ -29,7 +29,7 @@ These days chose the training lengths and cut-offs, so **their scores are not re
 |---|---|
 | One column alone above 0.10 | passed, highest 0.047 (`payer_max_ach_share`) |
 | Trees with labels in random order, 20 runs | **FAILED as written**: average 0.01111, line 0.01077 |
-| GNN with labels in random order, 3 runs | passed: average 0.00864, line 0.01077, highest 0.0128, real GNN 0.689. Only 3 runs, so a weak check |
+| GNN with labels in random order, 3 runs | passed: average 0.00864, line 0.01077, highest 0.0128, lowest real GNN 0.689. Only 3 runs, so a weak check |
 
 **About the failed check.** The line was set at 2 times guessing. A score made from the columns with random weights, which never saw a label, already averages 2.00 times guessing on that day, so the line cannot tell "learned nothing" from "learned something". The worst shuffled run scores 0.022 and the real tree about 0.67. We found no sign of leakage. The check stays recorded as failed and the line was not moved ([DECISIONS.md](DECISIONS.md), 2026-12-23).
 
