@@ -145,7 +145,7 @@ def results(root: Path) -> dict:
         s = read(name)
         if s is not None:  # the recipe's two conditions: the average is under the line, and every real run beats every shuffled one
             line = SHUFFLED_LINE * float(s["base_rate"].iloc[0])
-            real = runs[(runs["recipe"] == recipe) & runs["day"].isin(s["day"])]["pr_auc"].min()
+            real = runs[(runs["recipe"] == recipe) & runs["day"].isin(s["day"]) & runs["length"].isin(s.get("length", [SHUFFLED_TREE_ROUNDS]))]["pr_auc"].min()
         checks.append({"check": f"shuffled labels, {who}", "outcome": "pending"} if s is None else
                       {"check": f"shuffled labels, {who}", "value": float(s["pr_auc"].mean()), "line": line, "runs": len(s),
                        "highest": float(s["pr_auc"].max()), "lowest_real": float(real),

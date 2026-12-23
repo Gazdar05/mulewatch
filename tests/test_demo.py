@@ -181,3 +181,12 @@ def test_a_single_column_above_its_line_is_shown_as_failed(tmp_path):
     pd.DataFrame({"day": "2022-09-09", "column": ["a", "b"], "best": [0.02, 0.11], "base_rate": 0.002}).to_csv(
         root / "docs" / "results" / "hi_medium_single_columns.csv", index=False)
     assert demo.results(root)["leak_checks"][0]["outcome"] == "FAILED"
+
+
+def test_the_real_score_beside_a_shuffled_check_has_the_same_training_length():
+    root = Path(__file__).resolve().parents[1]
+    checks = {c["check"]: c for c in demo.results(root)["leak_checks"]}
+    for name, recipe, file in (("trees", "partner", "hi_medium_shuffled.csv"), ("GNN", "gnn", "hi_medium_shuffled_gnn.csv")):
+        s, r = pd.read_csv(root / "docs/results" / file), pd.read_csv(root / "docs/results/hi_medium_setup_runs.csv")
+        same = r[(r["recipe"] == recipe) & (r["length"] == s["length"].iloc[0]) & (r["day"] == s["day"].iloc[0])]
+        assert len(same) == 3 and checks[f"shuffled labels, {name}"]["lowest_real"] == same["pr_auc"].min()
