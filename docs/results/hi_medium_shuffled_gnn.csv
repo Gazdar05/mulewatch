@@ -1,0 +1,4 @@
+recipe,length,seed,day,pr_auc,base_rate,git_commit,uncommitted_code
+gnn,20,0,2022-09-11,0.00984165,0.00538478,883ce94,False
+gnn,20,1,2022-09-11,0.00323612,0.00538478,883ce94,False
+gnn,20,2,2022-09-11,0.0128448,0.00538478,883ce94,False
