@@ -6,6 +6,7 @@ One page to read before saying yes. **The days are still sealed. Only Zayyan's s
 - [x] GNN training and its shuffled check are finished and logged.
 - [x] `docs/hi_medium_frozen.json` is committed: training lengths, F1 cut-offs, sha256 of the 9 model files, GNN scaling.
 - [x] The rehearsal on Sep 9-11 gives the saved numbers: 9 models, 3 days, largest difference 0 (`docs/results/hi_medium_rehearsal.csv`). It took 23 minutes and 6.4 GB of memory. The first two tries failed on faults in the script, now fixed (DECISIONS.md).
+- [ ] The code of the test run is still the rehearsed code: `git diff --stat 2b8ca70 HEAD -- src scripts configs` shows no file the run uses (on 2026-12-23 only `demo.py`, which it does not use). If it does, rehearse again: `python scripts/hi_medium_test.py rehearse`.
 - [ ] Full test suite, `prepush_check.py`, `check_protected.py`, `check_public_ids.py` pass on the commit that will run.
 - [ ] `python scripts/hi_medium_test.py check` prints "everything is frozen and unchanged".
 - [ ] Ollama is closed, the laptop is plugged in, other heavy programs are closed, 15 GB of disk is free.

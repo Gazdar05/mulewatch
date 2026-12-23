@@ -11,7 +11,7 @@ Finished work is in [history/TASKS_release1.md](history/TASKS_release1.md) and [
 | 4 | Repair the tree | done 2026-12-22, [results](release2_dev.md) |
 | 5 | Add partner columns | done 2026-12-22, [results](release2_dev.md) |
 | 6 | The GNN on the same days with the same number of settings | done 2026-12-22, [results](release2_dev.md) |
-| 7 | One clean final test on HI-Medium | [recipe](hi_medium_recipe.md) frozen 2026-12-22, trees trained, GNN training; then freeze, rehearse, and the [opening checklist](hi_medium_opening_checklist.md). The test days still need a separate yes |
+| 7 | One clean final test on HI-Medium | [recipe](hi_medium_recipe.md) frozen, all models trained and frozen, test run rehearsed 2026-12-23. Ready, but the test days still need a separate yes: [opening checklist](hi_medium_opening_checklist.md) |
 | 8 | Publish release 2 | waits for 7; [model card v3](model_card_v3.md) is drafted with the test numbers pending |
 | 9 | Investigator v2: code writes every number and reason | [built](investigator_v2.md) 2026-12-23; the held-out questions are unused and need at least 20 written by Zayyan |
 | 10 | Small static demo | the export works locally; the public file is refused because some cases could be linked back to one account (Zayyan decides) |
