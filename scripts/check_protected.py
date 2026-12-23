@@ -36,7 +36,7 @@ OPENED_AT = "6b03372"  # the commit that recorded the one Day 18 opening
 FROZEN_SINCE_OPENING = ("docs/test_unlock_log.md",)
 APPROVED_REASON = "Day 18: one opening for GNN, tree v1 and tree v2, approved by Zayyan on 2026-12-21"
 
-HI_MEDIUM_OPENED = False
+HI_MEDIUM_OPENED = True
 HI_MEDIUM_DAYS = tuple(f"2022-09-{d}" for d in range(12, 17))
 
 
