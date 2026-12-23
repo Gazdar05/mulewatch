@@ -119,3 +119,15 @@ def test_a_whole_opening_on_made_up_scores_reaches_the_saved_tables(tmp_path, mo
 
     assert all("Sep 16" in t for t in results_tables.tables("test", tmp_path / "results") if "Sep 12" in t)
     assert "headline" in capsys.readouterr().out
+
+
+def test_the_rehearsal_compares_every_account_of_the_day_exactly():
+    days = ["2022-09-09", "2022-09-10"]
+    frame = pd.concat([pd.DataFrame({"node_id": range(5), "day": pd.Timestamp(d), "score": [0.1, 0.2, 0.3, 0.4, 0.5]}) for d in days], ignore_index=True)
+    saved = frame[frame["day"] == days[1]].copy()
+    assert script.score_gap(frame, saved, days[1]) == 0.0
+    changed = saved.assign(score=saved["score"] + [0, 0, 0, 0, 1e-12])
+    assert 0 < script.score_gap(frame, changed, days[1]) < 1e-11
+    for wrong in (saved.iloc[:-1], saved.assign(node_id=saved["node_id"] + 1), saved.assign(score=float("nan"))):
+        assert script.score_gap(frame, wrong, days[1]) == float("inf")
+    assert script.score_gap(frame, saved.iloc[:0], "2022-09-11") == float("inf")  # nothing compared is not "the same"

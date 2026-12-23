@@ -157,6 +157,16 @@ def save(place: Place, tables: dict) -> None:
     (place.results / "hi_medium_test_headline.json").write_text(json.dumps(tables["headline"], indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def score_gap(scores: pd.DataFrame, saved: pd.DataFrame, day: str) -> float:
+    """The largest difference on one day. Not the same accounts, or no accounts at all, counts as infinitely far apart.
+    The day is compared as a date: DataFrame.query("day == @day") with a text finds no row, without saying so."""
+    a = scores[scores["day"] == pd.Timestamp(day)].reset_index(drop=True)
+    b = saved.reset_index(drop=True)
+    if a.empty or not a["node_id"].equals(b["node_id"]) or a["score"].isna().any() or b["score"].isna().any():
+        return float("inf")
+    return float((a["score"] - b["score"]).abs().max())
+
+
 def rehearse(frozen: dict) -> int:
     """Sep 9-11 in the place of the test days, from the raw file to the tables, against what is already saved."""
     out = hm.DATA / "rehearsal"
@@ -183,9 +193,7 @@ def rehearse(frozen: dict) -> int:
     for r, f in frozen["recipes"].items():
         for s in f["seeds"]:
             for day in place.plan.days("test"):
-                a = scores[r][int(s)].query("day == @day").reset_index(drop=True)
-                b = saved_scores(r, f["length"], int(s), day)
-                gap = float((a["score"] - b["score"]).abs().max()) if a["node_id"].equals(b["node_id"]) else float("inf")
+                gap = score_gap(scores[r][int(s)], saved_scores(r, f["length"], int(s), day), day)
                 pick = lambda t: t[(t["recipe"] == r) & (t["seed"] == int(s)) & (t["day"] == day)]
                 want = pick(logged[logged["length"] == f["length"]])["pr_auc"].item()
                 got = pick(tables["runs"])["pr_auc"].item()
