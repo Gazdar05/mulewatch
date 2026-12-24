@@ -65,7 +65,7 @@ def test_unknown_accounts_count_as_normal(world):
     _, known = dev.learning_rows("2022-08-21", 14, "alerts")
     first = 6 * N  # Aug 8-13: everybody was looked at
     assert (known[:first] == full[:first]).all() and known[first:].sum() < full[first:].sum() and (known <= full).all()
-    s = pd.read_parquet(dev.score_path(dev.name_of(dev.FULL_UNTIL, 6), 0, "2022-08-14"))
+    s = dev.load(dev.score_path(dev.name_of(dev.FULL_UNTIL, 6), 0, "2022-08-14"))
     top = s.nlargest(2, "score")["node_id"].to_numpy()  # 50 per 10,000 of 400 accounts
     want = np.where(np.isin(np.arange(N), top), full[first:first + N], 0)
     assert (known[first:first + N] == want).all()
@@ -97,5 +97,5 @@ def test_the_saved_model_gives_the_saved_scores(world):
     dev.fit_and_score("2022-08-21", 6, (1,), ["2022-08-30"])
     b = lgb.Booster(model_file=str(dev.MODELS / "partner-L6-2022-08-21-s1.txt"))
     r = dev.read("rows", "2022-08-30")
-    s = pd.read_parquet(dev.score_path("partner-L6-2022-08-21", 1, "2022-08-30"))
+    s = dev.load(dev.score_path("partner-L6-2022-08-21", 1, "2022-08-30"))
     assert np.array_equal(b.predict(r[dev.COLUMNS].to_numpy("float64"), raw_score=True), s["score"])

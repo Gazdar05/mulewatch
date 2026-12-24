@@ -35,3 +35,17 @@ def test_the_download_waits_for_the_committed_rules_and_enough_disk():
     assert hl.may_download(free_gb=140, recipe_committed=True) == ""
     assert "disk" in hl.may_download(free_gb=80, recipe_committed=True)  # 17 GB + about 45 GB of work + 40 GB left over
     assert "rules" in hl.may_download(free_gb=140, recipe_committed=False)
+
+
+def test_the_file_comparison_sees_values_empty_places_and_rows(tmp_path):
+    from mulewatch import db
+
+    def write(name, sql):
+        db.connect(":memory:").execute(f"COPY ({sql}) TO '{(tmp_path / name).as_posix()}' (FORMAT parquet)")
+        return tmp_path / name
+
+    a = write("a", "SELECT * FROM (VALUES (1, 0.5::DOUBLE), (2, NULL)) t(node_id, x)")
+    assert hl.differences(a, a) == []
+    assert hl.differences(a, write("b", "SELECT * FROM (VALUES (1, 0.5000001::DOUBLE), (2, NULL)) t(node_id, x)")) == ["x"]
+    assert hl.differences(a, write("c", "SELECT * FROM (VALUES (1, 0.5::DOUBLE), (2, 0.0)) t(node_id, x)")) == ["x"]
+    assert hl.differences(a, write("d", "SELECT * FROM (VALUES (1, 0.5::DOUBLE)) t(node_id, x)")) == ["rows or column names"]

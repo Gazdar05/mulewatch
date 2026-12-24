@@ -126,6 +126,25 @@ def learn_constants(con, plan: Plan) -> dict:
     return {"rates": dict(zip(rates["currency"], rates["usd"].astype(float))), "hubs": hubs, "busy_accounts": sent}
 
 
+def blind_copy(con, day, folder: Path):
+    """A new database for the leak check: the same transfers up to the end of `day`, no label or pattern tag at all, and
+    nothing later. build_day must give exactly the same inputs from it (tests/test_blind_build.py)."""
+    end, folder = pd.Timestamp(day) + pd.Timedelta(days=1), Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    new = db.connect(":memory:")
+    tune(new, folder / "spill", memory="4GB")
+    hidden = {"transactions": ("is_laundering",), "transaction_labels": ("label", "typology")}
+    for table in ("transactions", "transaction_labels", "accounts", "fx_rates", "bank_sizes", "hubs"):
+        kinds = {r[0]: r[1] for r in con.execute(f"DESCRIBE {table}").fetchall()}
+        columns = ", ".join(f"NULL::{kinds[c]} AS {c}" if c in hidden.get(table, ()) else c for c in kinds)
+        where = f" WHERE ts < TIMESTAMP '{end}'" if table in hidden else ""
+        file = folder / f"blind_{table}.parquet"
+        con.execute(f"COPY (SELECT {columns} FROM {table}{where}) TO '{file.as_posix()}' (FORMAT parquet)")
+        new.execute(f"CREATE TABLE {table} AS SELECT * FROM read_parquet('{file.as_posix()}')")
+        file.unlink()
+    return new
+
+
 def build_day(con, day, plan: Plan, out: Path) -> dict:
     """rows_<day>, edges_<day> (that day's own transfers) and truth_<day> as Parquet files in `out`."""
     day = plan.check(day)

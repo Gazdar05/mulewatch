@@ -40,6 +40,10 @@ def read(what: str, day: str, columns="*") -> pd.DataFrame:
     return db.connect(":memory:").execute(f"SELECT {names} FROM read_parquet('{(OUT / f'{what}_{day}.parquet').as_posix()}') ORDER BY {order}").df()
 
 
+def load(path) -> pd.DataFrame:
+    return db.connect(":memory:").execute(f"SELECT * FROM read_parquet('{path.as_posix()}')").df()
+
+
 def save(frame: pd.DataFrame, path) -> None:
     part = path.with_suffix(".part")
     db.connect(":memory:").from_df(frame).write_parquet(str(part))
@@ -47,7 +51,7 @@ def save(frame: pd.DataFrame, path) -> None:
 
 
 def busy() -> pd.DataFrame:
-    return pd.read_parquet(OUT / "busy.parquet")
+    return load(OUT / "busy.parquet")
 
 
 def choice(name: str, value=None):
@@ -90,7 +94,7 @@ def prepare() -> None:
 
 def tagged(day: str) -> pd.DataFrame:
     PLAN.check(day)
-    return pd.read_parquet(OUT / f"tagged_{day}.parquet")
+    return load(OUT / f"tagged_{day}.parquet")
 
 
 def singles() -> int:
@@ -128,7 +132,7 @@ def learning_rows(until: str, length: int, labels: str = "all") -> tuple[list, n
             raise sealed.Sealed(f"{d} has empty labels")
         y = t["label"].to_numpy().astype("int8")
         if labels == "alerts" and d > FULL_UNTIL:
-            s = pd.read_parquet(score_path(name_of(FULL_UNTIL, 6), 0, d))
+            s = load(score_path(name_of(FULL_UNTIL, 6), 0, d))
             if not np.array_equal(s["node_id"], t["node_id"]):
                 raise ValueError("other accounts")
             on_list = np.zeros(len(s), dtype=bool)
@@ -138,11 +142,11 @@ def learning_rows(until: str, length: int, labels: str = "all") -> tuple[list, n
         keep.append(k)
         ys.append(y[k])
 
-    def load(i):
+    def day_rows(i):
         r = read("rows", days[i], ["node_id", *COLUMNS])
         return r[COLUMNS].to_numpy("float64")[keep[i]]
 
-    return large_dev.pieces([int(k.sum()) for k in keep], load), np.concatenate(ys)
+    return large_dev.pieces([int(k.sum()) for k in keep], day_rows), np.concatenate(ys)
 
 
 def score_path(name: str, seed: int, day: str):
@@ -178,7 +182,7 @@ def fit_and_score(until: str, length: int, seeds, days: list[str], labels: str =
                 s = pd.DataFrame({"node_id": r["node_id"], "day": pd.Timestamp(d), "score": b.predict(r[COLUMNS].to_numpy("float64"), raw_score=True, num_threads=8)})
                 save(s, score_path(name, seed, d))
             if measure and d not in logged:
-                m = folds.measure(tagged(d), pd.read_parquet(score_path(name, seed, d)), draws=0)
+                m = folds.measure(tagged(d), load(score_path(name, seed, d)), draws=0)
                 add_run({"model": name, "learned_until": until, "length": length, "labels": labels, "seed": seed, "day": d} | m)
                 done[d] = round(m["pr_auc"], 4)
                 if m["pr_auc"] > CFG["rules"]["leak_pr_auc"]:
@@ -213,7 +217,7 @@ def compare(recipes: dict, days: list[str], pairs: list, path) -> pd.DataFrame:
 
 def scored(length: int, how: str, delay: int, seeds, labels: str = "all", days=None):
     days = days or CHECK
-    return lambda d: [pd.read_parquet(score_path(name_of(large_dev.learned_until(d, days, how, delay), length, labels), s, d)) for s in seeds]
+    return lambda d: [load(score_path(name_of(large_dev.learned_until(d, days, how, delay), length, labels), s, d)) for s in seeds]
 
 
 # ---------------------------------------------------------------- the questions, in order

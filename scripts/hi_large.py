@@ -3,6 +3,7 @@
   python scripts/hi_large.py download   two files from Kaggle (17 GB), after the rules are committed and if the disk has room
   python scripts/hi_large.py load       CSV -> data/hi_large.duckdb, checked against Kaggle's description
   python scripts/hi_large.py build      Aug 8 - Sep 18, one day at a time -> data/hi_large/ (a stopped build continues)
+  python scripts/hi_large.py blind      leak check: days rebuilt without any label or later transfer must have the same inputs
 """
 
 import hashlib
@@ -26,6 +27,7 @@ BYTES = {"HI-Large_Trans.csv": 17_052_760_651, "HI-Large_Patterns.txt": 13_807_4
 DESCRIBED = {"transfers": (180_000_000, 500_000), "accounts": (2_116_000, 500), "laundering": (223_000, 500)}
 HEADER = "Timestamp,From Bank,Account,To Bank,Account,Amount Received,Receiving Currency,Amount Paid,Payment Currency,Payment Format,Is Laundering"
 WORK_GB, LEAVE_GB = 45, 40
+BLIND_DAYS = ("2022-08-12", "2022-09-06")  # a Friday near the start and a Tuesday in the second check week
 
 
 def off_description(counts: dict) -> list[str]:
@@ -112,8 +114,34 @@ def build() -> int:
     return 0
 
 
+def differences(a: Path, b: Path) -> list[str]:
+    """The columns in which two files differ, in rows, values or empty places."""
+    import numpy as np
+
+    one, two = (db.connect(":memory:").execute(f"SELECT * FROM read_parquet('{f.as_posix()}')").df() for f in (a, b))
+    if list(one.columns) != list(two.columns) or len(one) != len(two):
+        return ["rows or column names"]
+    same = lambda x, y: np.array_equal(x, y, equal_nan=x.dtype.kind == "f")
+    return [c for c in one.columns if not same(one[c].to_numpy(), two[c].to_numpy())]
+
+
+def blind() -> int:
+    con, bad = db.connect(DB, read_only=True), []
+    sealed.tune(con, OUT / "spill", memory="3GB")
+    for day in BLIND_DAYS:
+        t = time.time()
+        copy = sealed.blind_copy(con, day, OUT / "blind")
+        left = copy.execute("SELECT count(label) + count(typology), max(ts) FROM transaction_labels").fetchall()[0]
+        sealed.build_day(copy, day, sealed.HI_LARGE, OUT / "blind")
+        copy.close()
+        found = [f"{w}: {c}" for w in ("rows", "edges") for c in differences(OUT / f"{w}_{day}.parquet", OUT / "blind" / f"{w}_{day}.parquet")]
+        print(day, f"labels left {left[0]}, last transfer {left[1]}, different columns: {found or 'none'}, {time.time() - t:.0f}s", flush=True)
+        bad += found + (["labels were left"] if left[0] else [])
+    return int(bool(bad))
+
+
 if __name__ == "__main__":
-    todo = {"download": download, "load": load, "build": build}
+    todo = {"download": download, "load": load, "build": build, "blind": blind}
     if len(sys.argv) != 2 or sys.argv[1] not in todo:
         sys.exit(__doc__)
     sys.exit(todo[sys.argv[1]]())
