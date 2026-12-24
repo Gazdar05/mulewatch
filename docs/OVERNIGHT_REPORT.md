@@ -11,7 +11,9 @@ Evaluated on a public synthetic benchmark. This page is updated during the night
 | 3b. Investigator: 60 unused and 20 outside questions, once | done: keyword rules 15 of 20 and 54 of 60, goal of 90% missed, [all mistakes](investigator_v2.md) |
 | 4. Release 3 steps A to C on Sep 9-11 | done: average kept, second look dropped, cases kept for the partner tree, [results](release3_setup.md) |
 | 4. Step D: service, drift, demo file | done; the demo file is local and not published |
-| 5. HI-Large: download, check, seal, develop | rules committed first; download running |
+| 5a. HI-Large: download, check, seal | done: 179.7M transfers, labels from Sep 19 on are not in the database, [data card](data_card.md) |
+| 5b. HI-Large: build Aug 8 - Sep 18, leak checks | running (`scripts/hi_large.py build`, then `blind`) |
+| 5c. HI-Large: development in the order of the [rules](hi_large_recipe.md) | next: `scripts/hi_large_dev.py`, then `scripts/hi_large_gnn.py`. Every step can be stopped and started again |
 
 ## The final test in short
 The partner tree is the headline: average PR-AUC 0.579 (0.557 to 0.602), GNN 0.569, repaired tree 0.496. By the frozen rule "the tree is clearly higher" than the GNN. All days, seeds and weak points are in the model card.

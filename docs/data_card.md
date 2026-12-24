@@ -1,4 +1,4 @@
-# Data card (draft): IBM AMLworld HI-Small and HI-Medium
+# Data card (draft): IBM AMLworld HI-Small, HI-Medium and HI-Large
 
 Status: DRAFT from Day 2 exploration. **The full analysis, with charts, is in [notebooks/02_eda_hi_small.ipynb](../notebooks/02_eda_hi_small.ipynb); this card is the short summary.** Every number below was measured in this repo (see docs/day1_validation.md and docs/data_dictionary.md) unless it cites a source.
 
@@ -57,3 +57,21 @@ Same simulator, same licence and same columns as HI-Small. Kaggle says the datas
 - **Days differ a lot in size:** Sep 9 has 2.6 million transfers and Sep 10 has 0.8 million. Sep 2, 9 and 16 are Fridays and all three are large.
 - 23 accounts sent between 40 and 200 transfers on their busiest day, so the hub limit is not as clean as on HI-Small, where nobody was in between.
 - **What it cannot show:** the same simulator made both datasets. Doing well on HI-Medium says the method carries over to another draw of this simulator, not to a real bank.
+
+## HI-Large, the dataset of release 3 (added 2026-12-24)
+
+Same publisher, page, licence and simulator as the other two. Files, checksums and counts: [hi_large_manifest.json](hi_large_manifest.json). Rules: [hi_large_recipe.md](hi_large_recipe.md), first committed (23f9769) before the download.
+
+| | HI-Large |
+|---|---|
+| Transfers | 179,702,229, of which 871,811 on Nov 5 and later are only counted, never used |
+| Accounts | 2,116,140 |
+| Laundering transfers, whole file | 225,546 (1 in 797) |
+| Empty values, renamed columns | none |
+| May be read now | labels of Aug 1 - Sep 18 |
+| Sealed | every label from Sep 19 on. They are not in the database |
+
+- **Checked against Kaggle's description:** it says "180M", "2,116K" and "223K". The laundering total is 1.1% above that. This passes the committed line (1% on top of the description's own rounding), but only just. File sizes equal Kaggle's to the byte, so it is the published file and not a broken download.
+- **The last days are different here too:** Nov 5 and later hold 0.5% of the transfers and 12% of all laundering. That is why they are left out.
+- **Month ends are far busier:** 4.3M transfers on Aug 31, 5.4M on Sep 30, 3.2M on Oct 30, against about 1.9M on a normal working day. HI-Medium ended on Sep 16, so releases 1 and 2 never saw a month end. Aug 31 is in development. Sep 30 is sealed.
+- **Aug 1 has a start-up burst** (4.5M transfers), as Sep 1 had in HI-Medium. Aug 1-7 is history only.
