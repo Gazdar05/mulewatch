@@ -1,0 +1,12 @@
+{
+  "learning_days": 6,
+  "shuffled_labels": {
+    "real": 0.667085,
+    "shuffled_mean": 0.0103756765,
+    "shuffled_max": 0.0172307,
+    "untrained_mean": 0.021672903,
+    "line": 0.029834185739783442,
+    "passed": true,
+    "base_rate": 0.006287282251413711
+  }
+}
