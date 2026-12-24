@@ -49,3 +49,26 @@ Partner tree, 6 learning days, 14 check days. Seed 0; average of the daily PR-AU
 - Lateness costs little here: no retraining at all is within 0.005 of anything tried at 7 days.
 - **Labels known only for alerted accounts** (weekly, 7 days late): 0.555 against 0.559 with all labels, 0.0042 less (0.0031 to 0.0053), with about half the positives to learn from. This chooses nothing.
 - This says something about this simulator only. Its laundering may change far less over a few weeks than real laundering does.
+
+## Row 3. Average of tree and GNN: kept
+Each recipe is one list with its 3 seeds averaged. PR-AUC, average of the days, with the range.
+
+| Recipe | Aug 29 - Sep 11 (check) | Sep 12-18 (confirming, looked at once) |
+|---|---|---|
+| Partner tree | 0.558 (0.526-0.591) | 0.584 (0.570-0.601) |
+| GNN | 0.568 (0.539-0.600) | 0.627 (0.614-0.642) |
+| **Average** | **0.594 (0.563-0.627)** | **0.642 (0.628-0.657)** |
+| One tree + one GNN | 0.581 (0.551-0.613) | 0.629 (0.616-0.645) |
+
+- The average beats the partner tree by 0.036 (0.034 to 0.038) on the check weeks, on 13 of 14 days, and by 0.057 (0.055 to 0.060) on all 7 confirming days.
+- It beats the GNN by 0.026 on 14 of 14 check days and by 0.015 on 7 of 7 confirming days.
+- **The month end again:** on Aug 31 the GNN scores 0.082, the tree 0.185 and the average 0.138. That is the one day the average lost to the tree.
+- **The GNN depends much on its seed on hard days:** Sep 16 gives 0.339, 0.475 and 0.536; Sep 2 gives 0.305, 0.330 and 0.424. Sep 30 is sealed and is a month end and a Friday, so this is where the average could lose.
+- GPU peak of the training was under 270 MiB per process.
+
+## Rows 4 and 5
+- **Second look:** not tried, because step C on HI-Medium had already dropped it.
+- **Edge numbering:** not tried. The rules allow it only if there is time. It needs new code and many more trainings, and Zayyan asked on Dec 24 to finish as soon as possible. So nothing is known about whether it would help.
+
+## What goes into the sealed test
+Two recipes: the **control** (the release 2 headline, partner tree) and the **average**. By the frozen rule the average takes the headline only if it wins at least 17 of 21 days with its range above zero.
