@@ -94,7 +94,6 @@ def load(con, csv_path, patterns_path, plan: Plan) -> dict:
         db.run(con, "labels_transactions")
     finally:
         con.unregister("laundering_tags")
-    con.execute("UPDATE transaction_labels SET typology = NULL WHERE label IS NULL")
     check_sealed(con, plan)
     return counts
 

@@ -57,6 +57,22 @@ def test_no_test_label_is_in_the_database_and_later_rows_are_only_counted(files,
     assert con.execute("SELECT count(is_laundering) FROM transactions").fetchone()[0] == (days < "2022-09-06").sum()
 
 
+def test_a_sealed_row_never_gets_a_tag_not_even_for_a_moment(files, monkeypatch):
+    """The label table used to say UNLISTED on every sealed row until an update cleared it: 90 million rows on HI-Large."""
+    con, ran = db.connect(":memory:"), []
+    real = db.run
+
+    def run(c, name, **k):
+        out = real(c, name, **k)
+        if name == "labels_transactions":
+            ran.append(c.execute("SELECT count(*) FROM transaction_labels WHERE label IS NULL AND typology IS NOT NULL").fetchall()[0][0])
+        return out
+
+    monkeypatch.setattr(db, "run", run)
+    sealed.load(con, files / "t.csv", files / "p.txt", PLAN)
+    assert ran == [0] and con.execute("SELECT count(*) FROM transaction_labels WHERE label IS NULL").fetchone()[0] > 0
+
+
 def test_a_leaked_label_is_caught(files):
     con = db.connect(":memory:")
     sealed.load(con, files / "t.csv", files / "p.txt", PLAN)
