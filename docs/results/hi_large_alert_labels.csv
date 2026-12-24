@@ -1,0 +1,46 @@
+what,day,value,low,high
+labels of all accounts,2022-08-29,0.511074,0.474258,0.545195
+labels of all accounts,2022-08-30,0.570213,0.528965,0.613401
+labels of all accounts,2022-08-31,0.209122,0.180705,0.239692
+labels of all accounts,2022-09-01,0.584711,0.546706,0.627699
+labels of all accounts,2022-09-02,0.438546,0.410656,0.468847
+labels of all accounts,2022-09-03,0.646908,0.611049,0.684912
+labels of all accounts,2022-09-04,0.63093,0.594461,0.670244
+labels of all accounts,2022-09-05,0.560805,0.527325,0.589266
+labels of all accounts,2022-09-06,0.617044,0.579962,0.656348
+labels of all accounts,2022-09-07,0.61487,0.57563,0.655972
+labels of all accounts,2022-09-08,0.599283,0.555959,0.642858
+labels of all accounts,2022-09-09,0.521833,0.489265,0.557825
+labels of all accounts,2022-09-10,0.650153,0.612871,0.687825
+labels of all accounts,2022-09-11,0.667636,0.629677,0.702167
+labels of all accounts,all days,0.558795,0.526739,0.591667
+labels of alerted accounts,2022-08-29,0.506122,0.464965,0.541946
+labels of alerted accounts,2022-08-30,0.571816,0.53162,0.614291
+labels of alerted accounts,2022-08-31,0.190809,0.163628,0.21878
+labels of alerted accounts,2022-09-01,0.579408,0.543322,0.621857
+labels of alerted accounts,2022-09-02,0.431643,0.405153,0.463002
+labels of alerted accounts,2022-09-03,0.645265,0.607708,0.685569
+labels of alerted accounts,2022-09-04,0.630632,0.593799,0.669285
+labels of alerted accounts,2022-09-05,0.552821,0.51946,0.581563
+labels of alerted accounts,2022-09-06,0.615673,0.578865,0.656004
+labels of alerted accounts,2022-09-07,0.614043,0.575179,0.657542
+labels of alerted accounts,2022-09-08,0.596387,0.554078,0.642104
+labels of alerted accounts,2022-09-09,0.516639,0.481576,0.5528
+labels of alerted accounts,2022-09-10,0.647305,0.610625,0.685069
+labels of alerted accounts,2022-09-11,0.66557,0.628154,0.69854
+labels of alerted accounts,all days,0.554581,0.522668,0.587958
+labels of alerted accounts minus labels of all accounts,2022-08-29,-0.0049528,-0.0099404,-0.00042822
+labels of alerted accounts minus labels of all accounts,2022-08-30,0.00160382,-0.00165109,0.00471979
+labels of alerted accounts minus labels of all accounts,2022-08-31,-0.0183129,-0.0241286,-0.0121706
+labels of alerted accounts minus labels of all accounts,2022-09-01,-0.00530367,-0.00799686,-0.00195905
+labels of alerted accounts minus labels of all accounts,2022-09-02,-0.0069028,-0.0108485,-0.00291935
+labels of alerted accounts minus labels of all accounts,2022-09-03,-0.00164262,-0.00454654,0.00160313
+labels of alerted accounts minus labels of all accounts,2022-09-04,-0.00029784,-0.00295836,0.0025506
+labels of alerted accounts minus labels of all accounts,2022-09-05,-0.0079837,-0.0106359,-0.00472488
+labels of alerted accounts minus labels of all accounts,2022-09-06,-0.00137127,-0.00362883,0.00172281
+labels of alerted accounts minus labels of all accounts,2022-09-07,-0.000826531,-0.00382389,0.00179685
+labels of alerted accounts minus labels of all accounts,2022-09-08,-0.00289593,-0.00644958,0.000245351
+labels of alerted accounts minus labels of all accounts,2022-09-09,-0.00519473,-0.00835395,-0.00139959
+labels of alerted accounts minus labels of all accounts,2022-09-10,-0.00284765,-0.00547898,-0.000698669
+labels of alerted accounts minus labels of all accounts,2022-09-11,-0.00206582,-0.00419317,0.000247396
+labels of alerted accounts minus labels of all accounts,all days,-0.00421389,-0.00526075,-0.00314331

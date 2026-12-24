@@ -34,3 +34,18 @@ Partner tree, 3 seeds, labels 7 days late, 14 check days (Aug 29 - Sep 11).
 | the other 11 days | 0.59M to 0.90M | 0.51 to 0.67 | 39% to 72% |
 
 On Aug 31 far more normal accounts are busy, but there is no more laundering. Sep 30 is sealed, and is a month end **and** a Friday. The final models learn from Sep 13-18, which has no month end. So a low score on Sep 30 is likely. Written before any opening; the recipe is not changed for it.
+
+## Row 2. Retraining: never
+Partner tree, 6 learning days, 14 check days. Seed 0; average of the daily PR-AUC.
+
+| Labels arrive | Never retrain | Weekly | Daily |
+|---|---|---|---|
+| Same day | 0.560 | 0.553 | 0.543 |
+| 1 day late | 0.559 | 0.553 | 0.556 |
+| 3 days late | 0.551 | 0.549 | 0.555 |
+| **7 days late** (the final test) | **0.555** | 0.559 | 0.542 |
+
+- At 7 days, weekly is 0.0037 above never (0.0031 to 0.0042), under the 0.005 the rule asks for. Daily is 0.013 below (-0.014 to -0.012). **The model is not retrained.**
+- Lateness costs little here: no retraining at all is within 0.005 of anything tried at 7 days.
+- **Labels known only for alerted accounts** (weekly, 7 days late): 0.555 against 0.559 with all labels, 0.0042 less (0.0031 to 0.0053), with about half the positives to learn from. This chooses nothing.
+- This says something about this simulator only. Its laundering may change far less over a few weeks than real laundering does.

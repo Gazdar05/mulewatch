@@ -8,5 +8,6 @@
     "line": 0.029834185739783442,
     "passed": true,
     "base_rate": 0.006287282251413711
-  }
+  },
+  "retrain": "never"
 }
