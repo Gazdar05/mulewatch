@@ -1,0 +1,212 @@
+{
+  "note": "Chosen on development days only, before any label of the sealed test was read. Nothing here changes any more.",
+  "learned_until": "2022-09-18",
+  "test_days": [
+    "2022-09-26",
+    "2022-09-27",
+    "2022-09-28",
+    "2022-09-29",
+    "2022-09-30",
+    "2022-10-01",
+    "2022-10-02",
+    "2022-10-03",
+    "2022-10-04",
+    "2022-10-05",
+    "2022-10-06",
+    "2022-10-07",
+    "2022-10-08",
+    "2022-10-09",
+    "2022-10-10",
+    "2022-10-11",
+    "2022-10-12",
+    "2022-10-13",
+    "2022-10-14",
+    "2022-10-15",
+    "2022-10-16"
+  ],
+  "recipes": {
+    "control": [
+      "partner-L6"
+    ],
+    "average": [
+      "partner-L6",
+      "gnn-L6"
+    ]
+  },
+  "order": [
+    "control",
+    "average"
+  ],
+  "f1_cutoffs": {
+    "control": 2.040371802598926,
+    "average": 2.0924457543226427
+  },
+  "parts": {
+    "gnn-L6": {
+      "learned_from": [
+        "2022-09-13",
+        "2022-09-14",
+        "2022-09-15",
+        "2022-09-16",
+        "2022-09-17",
+        "2022-09-18"
+      ],
+      "seeds": {
+        "0": {
+          "file": "models/hi_large/gnn-L6-2022-09-18-s0.pt",
+          "sha256": "e3cdcc804a40ca45d28e4243c41e6ccd88b69d7b6a2d0cf82bc69e86e8dd06d3"
+        },
+        "1": {
+          "file": "models/hi_large/gnn-L6-2022-09-18-s1.pt",
+          "sha256": "476f34f6369a3d9d92feb3ef072fd356bfe51af2874961572531e890805a2b03"
+        },
+        "2": {
+          "file": "models/hi_large/gnn-L6-2022-09-18-s2.pt",
+          "sha256": "55a03ba82cd19cef590244df18d3827cb299a6433fec53e9790cb60e1c1d682b"
+        }
+      },
+      "scaling": {
+        "mean": {
+          "out_count": 0.6939959081524684,
+          "in_count": 0.8940557483446665,
+          "self_count": 0.019783567401414483,
+          "partners": 0.9761291309500407,
+          "out_partners": 0.49365240184240816,
+          "in_partners": 0.6015462756977344,
+          "partner_banks": 0.9735900887405536,
+          "ach_out": 0.15857086938290904,
+          "ach_in": 0.13342885150684686,
+          "ach_share": 0.1370716010475437,
+          "cheque_count": 0.7965384395680348,
+          "credit_card_count": 0.625633050367466,
+          "cash_count": 0.24283755367915089,
+          "wire_count": 0.09760815073832071,
+          "bitcoin_count": 0.030593970975174686,
+          "usd_out": 4.428811205026087,
+          "usd_in": 5.921938306986692,
+          "max_usd_out": 7.713547432081147,
+          "max_usd_in": 7.735042301786177,
+          "max_usd_ach": 7.272353117212358,
+          "max_match": 0.22235948426542612,
+          "total_match": 0.21876890977219832,
+          "prev_out_count": 0.9126692344396473,
+          "prev_in_count": 1.225066966997027,
+          "prev_partners": 0.9776993809839157,
+          "prev_ach_count": 0.3542994942537959,
+          "prev_usd_out": 4.521064927403014,
+          "prev_usd_in": 6.415064460416509,
+          "new_partners": 0.26544422527857436,
+          "new_partner_share": 0.2543791710502409,
+          "best_match_today": 0.5076011984859882,
+          "best_match_3d": 0.5674020723051846,
+          "match_gap_minutes": 6.595783134706944,
+          "max_in_60min": 1.136646689656691,
+          "median_gap_minutes": 2.7998890075008793,
+          "bank_size_bin": 2.911112028480162,
+          "in_partners_3d": 0.7177263417840692,
+          "two_way_partners_3d": 0.001930700656990882,
+          "max_shared_middles_in": 0.39863307856678637,
+          "cycles3_3d": 4.9325521193051024e-05
+        },
+        "std": {
+          "out_count": 0.742592579805659,
+          "in_count": 0.6243740461145837,
+          "self_count": 0.1504478922088518,
+          "partners": 0.376799232616017,
+          "out_partners": 0.5124839013079485,
+          "in_partners": 0.413756163824304,
+          "partner_banks": 0.3725103148867454,
+          "ach_out": 0.3303788435279656,
+          "ach_in": 0.3035679024951507,
+          "ach_share": 0.2612604995648687,
+          "cheque_count": 0.49743716409704564,
+          "credit_card_count": 0.4856340267309637,
+          "cash_count": 0.3784865964540277,
+          "wire_count": 0.2537628179932825,
+          "bitcoin_count": 0.21203907659595828,
+          "usd_out": 4.537365031723165,
+          "usd_in": 4.235010259937397,
+          "max_usd_out": 2.786684663662564,
+          "max_usd_in": 2.600084787703869,
+          "max_usd_ach": 3.0585200528643393,
+          "max_match": 0.2641677577844219,
+          "total_match": 0.262440630232394,
+          "prev_out_count": 1.0290988527370932,
+          "prev_in_count": 0.846094086942132,
+          "prev_partners": 0.5428926062666769,
+          "prev_ach_count": 0.5453169844104371,
+          "prev_usd_out": 5.011183514481314,
+          "prev_usd_in": 4.558720425470787,
+          "new_partners": 0.3939211153505652,
+          "new_partner_share": 0.3934576938758995,
+          "best_match_today": 0.3452646865822155,
+          "best_match_3d": 0.3374839712932479,
+          "match_gap_minutes": 1.106304494488262,
+          "max_in_60min": 0.3451571458468316,
+          "median_gap_minutes": 1.363875658702604,
+          "bank_size_bin": 0.5325609417572409,
+          "in_partners_3d": 0.4602016377952442,
+          "two_way_partners_3d": 0.03714407887450971,
+          "max_shared_middles_in": 0.34454674609823044,
+          "cycles3_3d": 0.006244152051555231
+        },
+        "rows": 5305027,
+        "not_logged": [
+          "ach_share",
+          "new_partner_share",
+          "max_match",
+          "total_match",
+          "best_match_today",
+          "best_match_3d",
+          "bank_size_bin"
+        ],
+        "empty_columns": [
+          "max_usd_out",
+          "max_usd_in",
+          "max_usd_ach",
+          "max_match",
+          "total_match",
+          "new_partner_share",
+          "best_match_today",
+          "best_match_3d",
+          "match_gap_minutes",
+          "median_gap_minutes"
+        ]
+      },
+      "training_config_sha256": {
+        "0": "c9268837cf6de181b89f75199b91f9ceb12f0c35b2dcb978c0d3e85cb6a64f1e",
+        "1": "aed47cabbf3cbe63d33e16700ca5ba43cef5b4a466bae6d6a7a1eae4f964c690",
+        "2": "c506e9b100acb4a540430f0a21085b62b15a4016ede1452b511148e300e5f231"
+      }
+    },
+    "partner-L6": {
+      "learned_from": [
+        "2022-09-13",
+        "2022-09-14",
+        "2022-09-15",
+        "2022-09-16",
+        "2022-09-17",
+        "2022-09-18"
+      ],
+      "seeds": {
+        "0": {
+          "file": "models/hi_large/partner-L6-2022-09-18-s0.txt",
+          "sha256": "71a4a313b3633dd7ee4ab4e564b4e1c65232ea7f18174ecc960bd2c2f98328c5"
+        },
+        "1": {
+          "file": "models/hi_large/partner-L6-2022-09-18-s1.txt",
+          "sha256": "83af27420c8ad020d3d5bb52ee835d817b6766b720a24950f74dd66b76a5098a"
+        },
+        "2": {
+          "file": "models/hi_large/partner-L6-2022-09-18-s2.txt",
+          "sha256": "6c3b5881af4597b249e60a2388dffb009a9ab8e3e41a9b07c806672a59fbab27"
+        }
+      }
+    }
+  },
+  "hubs": {
+    "count": 15,
+    "sha256": "833a2a8118944a3afc83c1105c3c73f5d07c72ef63758bf6a3f9cb7a0f247629"
+  },
+  "made_at_commit": "05acd6a"
+}

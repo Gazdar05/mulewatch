@@ -1,0 +1,71 @@
+check,same,largest_difference
+rows 2022-09-12,True,
+edges 2022-09-12,True,
+truth 2022-09-12,True,
+"labels, tags and rings 2022-09-12",True,
+"gnn-L6 seed 0 2022-09-12: PR-AUC 0.477198, logged 0.477198",True,0.0
+"gnn-L6 seed 1 2022-09-12: PR-AUC 0.557574, logged 0.557574",True,0.0
+"gnn-L6 seed 2 2022-09-12: PR-AUC 0.586590, logged 0.586590",True,0.0
+"partner-L6 seed 0 2022-09-12: PR-AUC 0.535921, logged 0.535921",True,0.0
+"partner-L6 seed 1 2022-09-12: PR-AUC 0.539346, logged 0.539346",True,0.0
+"partner-L6 seed 2 2022-09-12: PR-AUC 0.533642, logged 0.533642",True,0.0
+rows 2022-09-13,True,
+edges 2022-09-13,True,
+truth 2022-09-13,True,
+"labels, tags and rings 2022-09-13",True,
+"gnn-L6 seed 0 2022-09-13: PR-AUC 0.629868, logged 0.629868",True,0.0
+"gnn-L6 seed 1 2022-09-13: PR-AUC 0.610831, logged 0.610831",True,0.0
+"gnn-L6 seed 2 2022-09-13: PR-AUC 0.583843, logged 0.583843",True,0.0
+"partner-L6 seed 0 2022-09-13: PR-AUC 0.593204, logged 0.593204",True,0.0
+"partner-L6 seed 1 2022-09-13: PR-AUC 0.591167, logged 0.591167",True,0.0
+"partner-L6 seed 2 2022-09-13: PR-AUC 0.589368, logged 0.589368",True,0.0
+rows 2022-09-14,True,
+edges 2022-09-14,True,
+truth 2022-09-14,True,
+"labels, tags and rings 2022-09-14",True,
+"gnn-L6 seed 0 2022-09-14: PR-AUC 0.641877, logged 0.641877",True,0.0
+"gnn-L6 seed 1 2022-09-14: PR-AUC 0.633252, logged 0.633252",True,0.0
+"gnn-L6 seed 2 2022-09-14: PR-AUC 0.611255, logged 0.611255",True,0.0
+"partner-L6 seed 0 2022-09-14: PR-AUC 0.601239, logged 0.601239",True,0.0
+"partner-L6 seed 1 2022-09-14: PR-AUC 0.599930, logged 0.599930",True,0.0
+"partner-L6 seed 2 2022-09-14: PR-AUC 0.599292, logged 0.599292",True,0.0
+rows 2022-09-15,True,
+edges 2022-09-15,True,
+truth 2022-09-15,True,
+"labels, tags and rings 2022-09-15",True,
+"gnn-L6 seed 0 2022-09-15: PR-AUC 0.618509, logged 0.618509",True,0.0
+"gnn-L6 seed 1 2022-09-15: PR-AUC 0.606503, logged 0.606503",True,0.0
+"gnn-L6 seed 2 2022-09-15: PR-AUC 0.580332, logged 0.580332",True,0.0
+"partner-L6 seed 0 2022-09-15: PR-AUC 0.582160, logged 0.582160",True,0.0
+"partner-L6 seed 1 2022-09-15: PR-AUC 0.581349, logged 0.581349",True,0.0
+"partner-L6 seed 2 2022-09-15: PR-AUC 0.581590, logged 0.581590",True,0.0
+rows 2022-09-16,True,
+edges 2022-09-16,True,
+truth 2022-09-16,True,
+"labels, tags and rings 2022-09-16",True,
+"gnn-L6 seed 0 2022-09-16: PR-AUC 0.338548, logged 0.338548",True,0.0
+"gnn-L6 seed 1 2022-09-16: PR-AUC 0.474888, logged 0.474888",True,0.0
+"gnn-L6 seed 2 2022-09-16: PR-AUC 0.535870, logged 0.535870",True,0.0
+"partner-L6 seed 0 2022-09-16: PR-AUC 0.460802, logged 0.460802",True,0.0
+"partner-L6 seed 1 2022-09-16: PR-AUC 0.460400, logged 0.460400",True,0.0
+"partner-L6 seed 2 2022-09-16: PR-AUC 0.459488, logged 0.459488",True,0.0
+rows 2022-09-17,True,
+edges 2022-09-17,True,
+truth 2022-09-17,True,
+"labels, tags and rings 2022-09-17",True,
+"gnn-L6 seed 0 2022-09-17: PR-AUC 0.686339, logged 0.686339",True,0.0
+"gnn-L6 seed 1 2022-09-17: PR-AUC 0.686876, logged 0.686876",True,0.0
+"gnn-L6 seed 2 2022-09-17: PR-AUC 0.673672, logged 0.673672",True,0.0
+"partner-L6 seed 0 2022-09-17: PR-AUC 0.663080, logged 0.663080",True,0.0
+"partner-L6 seed 1 2022-09-17: PR-AUC 0.663812, logged 0.663812",True,0.0
+"partner-L6 seed 2 2022-09-17: PR-AUC 0.662363, logged 0.662363",True,0.0
+rows 2022-09-18,True,
+edges 2022-09-18,True,
+truth 2022-09-18,True,
+"labels, tags and rings 2022-09-18",True,
+"gnn-L6 seed 0 2022-09-18: PR-AUC 0.672066, logged 0.672066",True,0.0
+"gnn-L6 seed 1 2022-09-18: PR-AUC 0.671032, logged 0.671032",True,0.0
+"gnn-L6 seed 2 2022-09-18: PR-AUC 0.649564, logged 0.649564",True,0.0
+"partner-L6 seed 0 2022-09-18: PR-AUC 0.644510, logged 0.644510",True,0.0
+"partner-L6 seed 1 2022-09-18: PR-AUC 0.643557, logged 0.643557",True,0.0
+"partner-L6 seed 2 2022-09-18: PR-AUC 0.641835, logged 0.641835",True,0.0
