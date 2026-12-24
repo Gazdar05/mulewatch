@@ -1,0 +1,36 @@
+# HI-Large: development results
+
+Aug 8 - Sep 18 only, by the committed [rules](hi_large_recipe.md) (`scripts/hi_large_dev.py`, `scripts/hi_large_gnn.py`). **These days choose settings, so nothing here is a final result.** The sealed weeks were not used: their labels are not in the database. Evaluated on a public synthetic benchmark. Scores may not be compared with HI-Small or HI-Medium: other days, other base rates.
+
+## Leak checks
+| Check | Line | Seen | Verdict |
+|---|---|---|---|
+| All labels and later transfers removed, Aug 12 and Sep 6 rebuilt | identical inputs | identical | passed |
+| Each of the 86 columns alone, 42 days | stop above 0.10 | highest 0.049 (`payer_mean_ach_share`, Sep 17) | passed |
+| 20 trees on shuffled labels, scored on Sep 11 | average at most 0.030 | average 0.010, highest 0.017 (real model 0.667, guessing 0.006) | passed |
+| Any score above 0.80 | stop | highest single day so far 0.669 | passed |
+
+We found no sign of leakage. That is not proof that there is none.
+
+## Row 1. How many days to learn from: 6 stay
+Partner tree, 3 seeds, labels 7 days late, 14 check days (Aug 29 - Sep 11).
+
+| Learn from | Average PR-AUC of single seeds |
+|---|---|
+| **6 days** | 0.5559 |
+| 7 days | 0.5584 |
+| 14 days | 0.5603 |
+
+- 14 days score 0.0044 higher (0.0034 to 0.0057, seeds averaged). That is a real difference but a small one, and under the 0.005 the rule asks for. **The shortest stays.** It was close, and the line was not moved.
+- Most of the gain sits on three days: Aug 29, Aug 31 and Sep 5. On the other days it is between -0.001 and +0.005.
+- A Friday among the learning days (7 days) did not help Fridays: 0.433 against 0.438 on Sep 2, and 0.523 on both on Sep 9. The idea from HI-Medium, that Fridays are weak because no Friday was learned from, is **not supported**.
+
+## A weak spot to expect in the final test: the month end
+| Day (6 learning days) | Accounts active | PR-AUC | Right at 50 per 10,000 alerts |
+|---|---|---|---|
+| Wed Aug 31, month end | 1,577,349 | 0.173 | 15% |
+| Fri Sep 2 | 1,421,783 | 0.438 | 28% |
+| Fri Sep 9 | 1,394,932 | 0.523 | 32% |
+| the other 11 days | 0.59M to 0.90M | 0.51 to 0.67 | 39% to 72% |
+
+On Aug 31 far more normal accounts are busy, but there is no more laundering. Sep 30 is sealed, and is a month end **and** a Friday. The final models learn from Sep 13-18, which has no month end. So a low score on Sep 30 is likely. Written before any opening; the recipe is not changed for it.
