@@ -41,3 +41,15 @@ def test_graphs_are_kept_while_a_seed_still_needs_them(tmp_path, monkeypatch):
         (tmp_path / f"{lg.name_of('1', 7)}-s{s}.pt").write_bytes(b"x")
     lg.tidy("1")
     assert not lg.folder("1", 7).exists()
+
+
+def test_no_recipe_gets_more_seed_averaging_than_another(monkeypatch):
+    """Averaging seeds raises a score by itself. So a single model is measured as one list too, its three seeds averaged;
+    and one tree with one GNN (2 trained models) is shown against the singles (3 trained models)."""
+    key = pd.DataFrame({"node_id": [1, 2], "day": pd.Timestamp("2022-09-07")})
+    base = {"partner": 0.0, "gnn": 10.0}
+    monkeypatch.setattr(lg, "of_day", lambda kind, length: lambda d: [key.assign(score=[base[kind] + s, 0.0]) for s in (0, 1, 2)])
+    r = {k: f("2022-09-07") for k, f in lg.recipes(6).items()}
+    assert {k: len(v) for k, v in r.items()} == {"partner tree": 1, "GNN": 1, "average": 1, "one tree + one GNN": 3}
+    assert [r[k][0]["score"][0] for k in ("partner tree", "GNN", "average")] == [1.0, 11.0, 6.0]
+    assert [t["score"][0] for t in r["one tree + one GNN"]] == [5.0, 6.0, 7.0]

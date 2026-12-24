@@ -120,11 +120,17 @@ def of_day(kind: str, length: int):
     return get
 
 
-def average(days: list[str], path) -> None:
-    length = dev.choice("learning_days")
+def recipes(length: int) -> dict:
+    """day -> score tables. The seeds of a single model are averaged into one list, exactly as inside the average."""
     tree, net = of_day("partner", length), of_day("gnn", length)
-    recipes = {"partner tree": tree, "GNN": net, "average": lambda d: [blend.average({"tree": tree(d), "gnn": net(d)})]}
-    dev.compare(recipes, days, [("average", "partner tree"), ("average", "GNN"), ("GNN", "partner tree")], path)
+    return {"partner tree": lambda d: [blend.average({"tree": tree(d)})], "GNN": lambda d: [blend.average({"gnn": net(d)})],
+            "average": lambda d: [blend.average({"tree": tree(d), "gnn": net(d)})],
+            "one tree + one GNN": lambda d: [blend.average({"tree": [a], "gnn": [b]}) for a, b in zip(tree(d), net(d), strict=True)]}
+
+
+def average(days: list[str], path) -> None:
+    pairs = [("average", "partner tree"), ("average", "GNN"), ("GNN", "partner tree"), ("one tree + one GNN", "partner tree"), ("one tree + one GNN", "GNN")]
+    dev.compare(recipes(dev.choice("learning_days")), days, pairs, path)
 
 
 def tidy(week: str) -> None:

@@ -84,3 +84,4 @@ The rules above left these open. They are fixed here so that no score can influe
 - **Row 3, average.** The GNN learns from the same days as the tree, one model per check week, three seeds.
 - **Shuffled labels.** Partner tree, learning until Aug 28, 600 rounds, scored on Sep 11. The scores that never saw a label are random-weight sums of the same columns, after the logarithm and scaling the GNN uses.
 - **Confirming week.** Sep 12-18, model trained for Sep 12 at a delay of 7 days. Scored once, after everything above is chosen.
+- **Row 3, a fair comparison (added the same day, before any GNN was trained on HI-Large).** Averaging three seeds raises a score by itself. So wherever recipes are compared, in development and in the final test, each recipe is one list with its three seeds averaged; the control too. Single seeds are reported beside it. One tree with one GNN (2 trained models) is also shown against each single model (3 trained models).
