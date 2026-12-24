@@ -6,6 +6,20 @@ Always say "evaluated on a public synthetic benchmark (IBM AMLworld HI-Small)". 
 
 > **Added 2026-12-22 (audit).** (1) Quote the GNN's lead only together with: "the trees had a setup fault, found later; a fair rematch is release 2". (2) Investigator: **16 of 20** held-out questions right, not 17. (3) At 100 alerts a day most correct alerts belong to attempts already under way before the test days.
 
+## Added 2026-12-25: release 2, the numbers to quote now
+
+HI-Medium, test days Sep 12-16, opened once after three recipes were frozen ([model card](model_card_v3.md)). Say "evaluated on a public synthetic benchmark (IBM AMLworld HI-Medium)". The release 1 numbers further down are older, from other data, and may not be compared with these.
+
+| Model | PR-AUC, average of 5 days (95% range) | F1 | Precision / recall at 50 alerts per 10,000 accounts |
+|---|---|---|---|
+| Tree with partner columns | **0.579** (0.557-0.602) | 0.577 | 0.43 / 0.58 |
+| Graph neural network | 0.569 (0.546-0.591) | 0.549 | 0.42 / 0.57 |
+| Repaired tree | 0.496 (0.475-0.517) | 0.495 | 0.38 / 0.51 |
+
+- Partner columns: +0.083 (0.079 to 0.087), higher on 5 of 5 days.
+- Say the weak points too: Friday Sep 16 is far lower (0.410), and only 9% of positives without a named pattern are found.
+- HI-Large scores are development scores until its test is opened. Do not quote them.
+
 ## Rules for using these numbers
 
 - **PR-AUC is not accuracy.** With about 0.36% positives among the scored account-days (validation: 1,629 of 450,244; `docs/results/compare_validation.csv`), a model that flags nobody is 99.6% "accurate". PR-AUC measures how well positives are ranked above negatives; guessing scores about the positive rate (0.0036 on validation).
