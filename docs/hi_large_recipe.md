@@ -71,3 +71,16 @@ A recipe that was dropped in development is not in the test. The list is frozen,
 - A leak check fails, or one column alone scores above 0.10.
 - Any PR-AUC above 0.80.
 - The GNN needs more than 6.5 GB on the graphics card.
+
+## Details added 2026-12-24, after the download and before any score
+
+The rules above left these open. They are fixed here so that no score can influence them.
+
+- **Row 1, learning length.** Each check week gets its own model, trained on that week's first morning at a delay of 7 days (learning ends Aug 21 and Aug 28). Three seeds. The number compared is the plain average over the 14 days and the seeds.
+- **Row 2, retraining.** All 14 days, with the length from row 1. "Never" is one model trained for Aug 29. At a delay of 7 days, the simplest way (never, then weekly, then daily) within 0.005 of the best wins. The other delays are reported and choose nothing.
+- **Two schedules, one model.** Models that stop learning on the same day are the same model, whatever the delay. So 21 trainings answer all 12 combinations.
+- **Hubs** are the accounts that sent more than 200 transfers on one day, up to the model's last learning day. They are left out of its learning rows, as before, and still scored.
+- **Known only for alerted accounts.** A first model learns from Aug 8-13 with all labels (a bank that starts with one full investigation). Its alert list, 50 per 10,000, says whose label is known on Aug 14-28. Compared with full labels at weekly retraining, a delay of 7 days and seed 0. It chooses nothing.
+- **Row 3, average.** The GNN learns from the same days as the tree, one model per check week, three seeds.
+- **Shuffled labels.** Partner tree, learning until Aug 28, 600 rounds, scored on Sep 11. The scores that never saw a label are random-weight sums of the same columns, after the logarithm and scaling the GNN uses.
+- **Confirming week.** Sep 12-18, model trained for Sep 12 at a delay of 7 days. Scored once, after everything above is chosen.
