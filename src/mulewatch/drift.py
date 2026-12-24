@@ -81,6 +81,35 @@ def drift_table(reference: pd.DataFrame, compared: pd.DataFrame, columns) -> pd.
     return pd.DataFrame(rows)
 
 
+def _kind(day: pd.Timestamp) -> str:
+    return "Friday" if day.dayofweek == 4 else "weekend" if day.dayofweek > 4 else "working day"
+
+
+def fair_partner(day: str, days) -> str | None:
+    """The earlier day to compare with: the same weekday a week before, else the latest earlier day of the same kind.
+    Fridays count as their own kind: Friday Sep 9 had half as many accounts again as other working days and far fewer right alerts."""
+    d, earlier = pd.Timestamp(day), sorted(pd.Timestamp(x) for x in days if pd.Timestamp(x) < pd.Timestamp(day))
+    week = d - pd.Timedelta(days=7)
+    same = [week] if week in earlier else [x for x in earlier if _kind(x) == _kind(d)]
+    return str(same[-1].date()) if same else None
+
+
+def alert_table(scores: dict, cutoff: float, per_10k: int) -> pd.DataFrame:
+    """Per day, without any label: active accounts, alerts by budget, accounts over the fixed cut-off, and how far the scores
+    moved since a fair earlier day. A day can look normal in every input and still flood the investigators."""
+    out = []
+    for day in sorted(scores):
+        s, before = _values(scores[day]), fair_partner(day, scores)
+        row = {"day": day, "kind": _kind(pd.Timestamp(day)), "active": len(s), "budget": round(len(s) * per_10k / 10_000), "over_cutoff": int((s >= cutoff).sum()),
+               "compared_with": before, "over_cutoff_change": None, "score_psi": None, "score_label": "no fair earlier day"}
+        if before:
+            old = _values(scores[before])
+            p, was = psi(old, s, fit_edges(old)), max(1, int((old >= cutoff).sum()))
+            row |= {"over_cutoff_change": row["over_cutoff"] / was, "score_psi": p, "score_label": psi_label(p)}
+        out.append(row)
+    return pd.DataFrame(out)
+
+
 def rule_text_problems(committed: str | None, now: str) -> list[str]:
     if committed is None:
         return [f"{RULE_FILE} is not committed"]

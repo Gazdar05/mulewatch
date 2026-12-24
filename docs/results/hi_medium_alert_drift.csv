@@ -1,0 +1,4 @@
+day,kind,active,budget,over_cutoff,compared_with,over_cutoff_change,score_psi,score_label
+2022-09-09,Friday,1393513,6968,3286,,,,no fair earlier day
+2022-09-10,weekend,591468,2957,1827,,,,no fair earlier day
+2022-09-11,weekend,589810,2949,1766,2022-09-10,0.966612,0.00629129,small

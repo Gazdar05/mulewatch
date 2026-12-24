@@ -127,3 +127,5 @@ ran only in the local gate. Since Zayyan's approval of 2026-12-22, the test job 
 and `investigator` extras inside GitHub's runner (pip only), with the torch check kept and a step that
 fails if an extra is missing (docs/investigator.md, D30-7). MLflow turns its telemetry off by itself in
 CI as well, and the project sets the off switch before import anyway.
+
+**2026-12-24:** MLflow still holds release 1's run logs only, on purpose. Release 2 and 3 runs are in `docs/results/*.csv`, which stay the official record.

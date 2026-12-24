@@ -116,3 +116,24 @@ def test_the_table_uses_the_reference_cut_points_not_the_compared_ones():
     got = drift.drift_table(ref, cmp_, ["x"]).psi.item()
     assert got == drift.psi(ref.x, cmp_.x, drift.fit_edges(ref.x))
     assert got != drift.psi(ref.x, cmp_.x, drift.fit_edges(cmp_.x))
+
+
+# ---------- alert counts and scores per day (added 2026-12-24)
+
+def test_a_friday_is_compared_with_the_friday_before_and_never_with_another_day():
+    days = ["2022-08-26", "2022-08-27", "2022-08-28", "2022-08-29", "2022-08-30", "2022-09-02", "2022-09-03"]
+    assert drift.fair_partner("2022-09-02", days) == "2022-08-26" and drift.fair_partner("2022-08-26", days) is None
+    assert drift.fair_partner("2022-09-03", days) == "2022-08-27"  # the same weekday a week before, if there is one
+    assert drift.fair_partner("2022-08-30", days) == "2022-08-29"  # else the last ordinary working day
+    assert drift.fair_partner("2022-08-28", days) == "2022-08-27"  # a Sunday: the last weekend day
+    assert drift.fair_partner("2022-08-29", days) is None  # a Monday after a weekend: nothing fair, and the Friday does not count
+
+
+def test_the_alert_table_counts_by_hand_and_sees_a_planted_shift():
+    rng = np.random.default_rng(0)
+    a = rng.normal(size=10_000)
+    t = drift.alert_table({"2022-08-29": a, "2022-08-30": a, "2022-08-31": a + 1}, cutoff=2.0, per_10k=50).set_index("day")
+    assert t["active"].tolist() == [10_000] * 3 and t["budget"].tolist() == [50] * 3
+    assert t.loc["2022-08-29", "over_cutoff"] == int((a >= 2.0).sum()) and pd.isna(t.loc["2022-08-29", "score_psi"])
+    assert t.loc["2022-08-30", "score_psi"] == 0 and t.loc["2022-08-30", "compared_with"] == "2022-08-29"
+    assert t.loc["2022-08-31", "score_label"] == "large" and t.loc["2022-08-31", "over_cutoff_change"] > 3

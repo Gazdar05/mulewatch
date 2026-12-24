@@ -7,11 +7,11 @@ Evaluated on a public synthetic benchmark. This page is updated during the night
 |---|---|
 | 1. Final test on HI-Medium Sep 12-16 | **done**, one result, [model card](model_card_v3.md) |
 | 2. Results published in the documents, files protected | done |
-| 3a. GNN memory growth: find the cause | open |
-| 3b. Investigator: 60 unused and 20 outside questions, once | open |
-| 4. Release 3 steps A to C on Sep 3-11 | open |
-| 4. Step D: service, drift, demo file | open; ONNX removed |
-| 5. HI-Large: download, check, seal, develop | rules committed, download open |
+| 3a. GNN memory growth: find the cause | done: leftover threads, fixed, scores identical, [notes](gnn_memory_growth.md) |
+| 3b. Investigator: 60 unused and 20 outside questions, once | done: keyword rules 15 of 20 and 54 of 60, goal of 90% missed, [all mistakes](investigator_v2.md) |
+| 4. Release 3 steps A to C on Sep 9-11 | done: average kept, second look dropped, cases kept for the partner tree, [results](release3_setup.md) |
+| 4. Step D: service, drift, demo file | done; the demo file is local and not published |
+| 5. HI-Large: download, check, seal, develop | rules committed first; download running |
 
 ## The final test in short
 The partner tree is the headline: average PR-AUC 0.579 (0.557 to 0.602), GNN 0.569, repaired tree 0.496. By the frozen rule "the tree is clearly higher" than the GNN. All days, seeds and weak points are in the model card.

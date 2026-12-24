@@ -105,3 +105,11 @@ removed, bins closed on the wrong side, the empty bin dropped, KS ties counted w
 values, the large label at 0.25 inclusive, cut points fitted on the compared side, cut points from the
 0th to the 100th percentile, the PSI sign flipped, a rule edit not flagged, the compared side's empty
 share computed from the reference.
+
+## Added 2026-12-24: alert counts and scores, Fridays only with Fridays
+
+The input check missed the problem that hurt most: on Friday Sep 9 most inputs looked close to normal, yet only 28% of the alerts were right, against 66% to 68% at the weekend. So `drift.alert_table` also gives, for each day and without any label: active accounts, alerts by budget, accounts over the fixed cut-off, and how far the scores moved.
+
+- A day is compared with the same weekday a week before. If there is none, with the latest earlier day of the same kind (Friday, other working day, weekend). If there is none, it says "no fair earlier day" instead of a misleading number.
+- On HI-Medium Sep 9-11 ([file](results/hi_medium_alert_drift.csv)) only Sunday has a fair partner, Saturday: scores moved little. HI-Medium has no second Friday that may be used, so the Friday comparison starts to work on HI-Large's full weeks.
+- **It does not measure quality.** Without labels it can only say "this day is unusual, look closer". Reporting only: nothing changes because of it.

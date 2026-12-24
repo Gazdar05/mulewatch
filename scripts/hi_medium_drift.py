@@ -1,6 +1,7 @@
 """HI-Medium: do the inputs of the set-up days (Sep 9-11) look like the learning days (Sep 3-8)? No labels are read.
 
-  python scripts/hi_medium_drift.py     writes docs/results/hi_medium_drift.csv
+  python scripts/hi_medium_drift.py           writes docs/results/hi_medium_drift.csv
+  python scripts/hi_medium_drift.py alerts    alert counts and score shift per day, Fridays only with Fridays -> hi_medium_alert_drift.csv
 Same method and labels as docs/drift_rule.json (PSI and KS), one column at a time. Reporting only: no model, column or
 cut-off changes. Weekdays and weekends are also compared with their own kind, because banks are quieter at weekends.
 """
@@ -42,7 +43,22 @@ def table(read, columns) -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)
 
 
+def alerts() -> int:
+    """Partner tree, seed 0, on the set-up days. The learning days are left out: their scores are in-sample."""
+    import json
+
+    from hi_medium_freeze import saved_scores
+
+    frozen = json.loads((hm.ROOT / "docs" / "hi_medium_frozen.json").read_text(encoding="utf-8"))["recipes"]["partner"]
+    t = drift.alert_table({d: saved_scores("partner", frozen["length"], 0, d)["score"].to_numpy() for d in hm.PLAN.days("setup")}, frozen["seeds"]["0"]["f1_cutoff"], 50)
+    t.to_csv(hm.RES / "hi_medium_alert_drift.csv", index=False, float_format="%.6g", lineterminator="\n")
+    print(t.to_string(index=False))
+    return 0
+
+
 def main() -> int:
+    if sys.argv[1:] == ["alerts"]:
+        return alerts()
     days = hm.PLAN.days("learn") + hm.PLAN.days("setup")
     t = table(lambda c: {d: hm.read("rows", d, [c])[c].to_numpy("float64") for d in days}, hm.COLUMNS["partner"])
     t.to_csv(OUT, index=False, float_format="%.6g", lineterminator="\n")
