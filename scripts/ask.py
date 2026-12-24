@@ -16,8 +16,8 @@ from mulewatch.investigator import tools as tl, v2  # noqa: E402
 
 
 def main(words: list[str], root: Path = ROOT, read=input, show=print) -> int:
-    store = sv.load_store(root)
-    inv = v2.InvestigatorV2(tl.Tools(sv.create_app(store), store.columns))
+    store = sv.load("2", root)
+    inv = v2.InvestigatorV2(tl.Tools(sv.create_app(store), store.columns, store.release))
     if words:
         show(inv.ask(" ".join(words))["text"])
         return 0

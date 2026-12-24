@@ -200,28 +200,41 @@ def _side(name: str, s: dict) -> str:
     return f"{name}: {s['transfers']:,} transfers, {s['partners']:,} partners, ${s['usd_total']:,.2f} (by type: {kinds})"
 
 
+def refusal_text(key: str, release: sv.Release) -> str:
+    """The fixed refusals. In release 2 one tree sets the place and gives the reasons."""
+    if release.name == "release 1":
+        return REFUSALS[key]
+    return REFUSALS[key].replace("its GNN place", "its place").replace("GNN place 2", "place 2").replace("the second model's reasons", "the tree's reasons")
+
+
 def answer(r: Request, tools: tl.Tools) -> dict:
     """The tool output and the text for one settled request."""
+    v = tools.release
+    (first, second), title = v.models, v.titles
+    big = lambda m: title[m][0].upper() + title[m][1:]
     if r.tool == "alerts":
         out = tools.call("alerts", day=r.day, k=r.k)
-        places = [a["rank_gnn"] for a in out["alerts"]]
-        lines = [f"Top {r.k:,} by GNN place on {_day(r.day)}, {len(places):,} accounts:"]
-        lines += [f"place {a['rank_gnn']}{' (shared)' if places.count(a['rank_gnn']) > 1 else ''}: account {a['node_id']}" for a in out["alerts"]]
+        places = [a[f"rank_{first}"] for a in out["alerts"]]
+        lines = [f"Top {r.k:,} by {title[first]} place on {_day(r.day)}, {len(places):,} accounts:"]
+        lines += [f"place {a[f'rank_{first}']}{' (shared)' if places.count(a[f'rank_{first}']) > 1 else ''}: account {a['node_id']}" for a in out["alerts"]]
         return {"outputs": [out], "text": "\n".join(lines)}
     node = tools.account_at_place(r.day, r.place)
-    who = {"day": r.day, "node_id": node, "rank_gnn": r.place}  # what the place was looked up as, kept beside the tool output
-    head = f"Account {node}, GNN place {r.place:,} on {_day(r.day)}."
+    who = {"day": r.day, "node_id": node, f"rank_{first}": r.place}  # what the place was looked up as, kept beside the tool output
+    head = f"Account {node}, {title[first]} place {r.place:,} on {_day(r.day)}."
     if r.tool == "score":
         out = tools.call("score", day=r.day, node_id=node)
-        text = (f"{head}\nGNN: raw score {_n(out['score_gnn'])}, place {out['rank_gnn']:,}.\nTree v2: raw score {_n(out['score_tree_v2'])}, "
-                f"place {out['rank_tree_v2']:,}.\nA raw score is not a probability; only the order counts.")
+        text = (f"{head}\n{big(first)}: raw score {_n(out[f'score_{first}'])}, place {out[f'rank_{first}']:,}.\n"
+                f"{big(second)}: raw score {_n(out[f'score_{second}'])}, place {out[f'rank_{second}']:,}.\nA raw score is not a probability; only the order counts.")
         return {"outputs": [who, out], "text": text}
     out = tools.call("explain", day=r.day, node_id=node, top=TOP)
     if r.tool == "reasons":
-        lines = [f"{head}\nWhat moves tree v2's score most (tree v2 raw score {_n(out['score_tree_v2'])}, place {out['rank_tree_v2']:,}):"]
+        tree = v.reasons
+        own = title[tree] if tree == second else f"the {title[tree]}"
+        lines = [f"{head}\nWhat moves {own}'s score most ({title[tree]} raw score {_n(out[f'score_{tree}'])}, place {out[f'rank_{tree}']:,}):"]
         lines += [f"{i}. {x['feature']} = {_n(x['value'])} {'raises' if x['contribution'] > 0 else 'lowers'} it by {abs(x['contribution']):.3f}"
                   for i, x in enumerate(out["reasons"], 1)]
-        return {"outputs": [who, out], "text": "\n".join(lines + ["These are the tree's reasons. The GNN, which sets the place, gives none."])}
+        return {"outputs": [who, out], "text": "\n".join(lines + ["These are the tree's reasons. The GNN, which sets the place, gives none." if tree == second else
+                                                                       "These say why the tree gave this score. They are no proof of laundering."])}
     e = out["evidence"]
     return {"outputs": [who, out], "text": f"{head}\nTransfers from {_day(e['window'][0])} to {_day(e['window'][1])}:\n{_side('sent', e['sent'])}\n"
                                       f"{_side('received', e['received'])}\nto itself: {e['self_transfers']:,}"}
@@ -238,10 +251,10 @@ class InvestigatorV2:
         if refusal is None:
             try:
                 got = answer(request, self.tools)
-                return out | {"status": "answer", "refusal": None, "outputs": got["outputs"], "text": ck.finish(got["text"], request.day)}
+                return out | {"status": "answer", "refusal": None, "outputs": got["outputs"], "text": ck.finish(got["text"], request.day, self.tools.release)}
             except tl.ToolRefused as e:
                 refusal = next((k for k, v in REFUSALS.items() if v == str(e)), "scope")
-        return out | {"status": "refused", "refusal": refusal, "text": ck.finish(REFUSALS[refusal], None)}
+        return out | {"status": "refused", "refusal": refusal, "text": ck.finish(refusal_text(refusal, self.tools.release), None, self.tools.release)}
 
 
 def add_ask(app, store: sv.Store):
@@ -249,7 +262,7 @@ def add_ask(app, store: sv.Store):
     The tools read a second copy of the routes, so an answer's own look-ups are not counted in /metrics."""
     from fastapi import HTTPException, Query
 
-    investigator = InvestigatorV2(tl.Tools(sv.create_app(store), store.columns))
+    investigator = InvestigatorV2(tl.Tools(sv.create_app(store), store.columns, store.release))
 
     @app.get("/ask")
     def ask(q: str = Query(..., min_length=1, max_length=MAX_QUESTION)):

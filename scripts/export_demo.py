@@ -2,6 +2,7 @@
 
   python scripts/export_demo.py local  [--k 25]   exact totals -> data/demo/demo.json (not in git)
   python scripts/export_demo.py public [--k 25]   banded totals; refused unless every case looks like at least 10 accounts
+  python scripts/export_demo.py site               real totals and invented accounts -> data/demo/site.json, the only form for a public demo
   python scripts/export_demo.py results            model comparison and checks -> data/demo/results.json (totals only)
 Reads only the first K accounts' features and the transfers of Sep 5-8, so it needs little memory. The full checks of the
 saved files are the service's (service.load_store); here the score store's checksum is checked.
@@ -52,9 +53,11 @@ def write(name: str, content: dict) -> int:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("form", choices=("local", "public", "results"))
+    p.add_argument("form", choices=("local", "public", "results", "site"))
     p.add_argument("--k", type=int, default=25)
     a = p.parse_args()
+    if a.form == "site":
+        return write("site.json", demo.site(ROOT))
     if a.form == "results":
         return write("results.json", demo.results(ROOT))
     store = light_store(ROOT, a.k)

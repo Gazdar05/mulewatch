@@ -8,6 +8,7 @@ exact=False  totals in wide bands, the only form that may ever be public, and on
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -158,3 +159,58 @@ def results(root: Path) -> dict:
             "release_2_setup": ranges("hi_medium_setup_ranges.csv", "HI-Medium, Sep 9-11: set-up days that chose the training length and the "
                                                                     "cut-offs. This is not a final result."),
             "release_2_test": ranges("hi_medium_test_ranges.csv", "HI-Medium, Sep 12-16, opened once."), "leak_checks": checks}
+
+
+# ------------------------------------------------------------------ the data file for a public demo: real totals, invented accounts
+SITE_FILES = ("hi_medium_test_runs.csv", "hi_medium_test_differences.csv", "hi_medium_test_headline.json", "investigator_v2_heldout_summary.csv")
+RESULT_FILES = (*RESULT_FILES, *SITE_FILES)
+EXPLAINED = {"ach_share": "share of its transfers paid by ACH", "max_usd_ach": "its largest ACH payment", "in_partners": "accounts that paid it",
+             "out_partners": "accounts it paid", "new_partner_share": "share of partners it never dealt with before", "best_match_3d": "how closely money out matches money in",
+             "median_gap_minutes": "usual minutes between two transfers", "payer_max_ach_share": "highest ACH share among the accounts that paid it"}
+_MADE_UP = [  # name, story, places (partner tree, GNN), received, sent as (partner, transfers, US dollars, payment type), reasons (feature, value, push)
+    ("Example 1", "Many small payments come in, one large payment goes out the next day.", (12, 9),
+     [(f"P{i}", 1, usd, "ACH") for i, usd in enumerate((2100, 1850, 2400, 1990, 2250, 1760), 1)], [("P7", 1, 12100, "ACH")],
+     [("in_partners", 6, 1.4), ("new_partner_share", 1.0, 1.2), ("best_match_3d", 0.98, 0.8), ("ach_share", 1.0, 0.7)]),
+    ("Example 2", "One payment comes in and nearly the same amount leaves within hours.", (31, 44),
+     [("P1", 1, 8400, "ACH")], [("P2", 1, 8350, "ACH")],
+     [("best_match_3d", 0.99, 1.3), ("max_usd_ach", 8400, 1.0), ("median_gap_minutes", 190, 0.6), ("ach_share", 1.0, 0.5)]),
+    ("Example 3", "One payment comes in and is split over five accounts.", (57, 23),
+     [("P1", 1, 15000, "ACH")], [(f"P{i}", 1, usd, "ACH") for i, usd in enumerate((3100, 2900, 2950, 3050, 2800), 2)],
+     [("out_partners", 5, 1.1), ("payer_max_ach_share", 1.0, 0.9), ("max_usd_ach", 15000, 0.8), ("new_partner_share", 0.8, 0.5)]),
+    ("Example 4", "A shop with regular customers. The model raises it, a person would probably close it: a false alarm.", (402, 1310),
+     [("P1", 4, 320, "Credit Card"), ("P2", 3, 210, "Credit Card"), ("P3", 2, 145, "Cheque")], [("P4", 1, 500, "ACH")],
+     [("in_partners", 3, 0.4), ("max_usd_ach", 500, 0.2), ("best_match_3d", 0.74, 0.1), ("new_partner_share", 0.0, -0.9)]),
+]
+
+
+def made_up_cases() -> list[dict]:
+    """Written by hand above. No data file is read, so no real account can be in here."""
+    out = []
+    for name, story, (tree, gnn), received, sent, reasons in _MADE_UP:
+        side = lambda rows: {"transfers": sum(r[1] for r in rows), "partners": len(rows), "usd": sum(r[2] for r in rows), "formats": sorted({r[3] for r in rows}),
+                             "shown": [{"name": n, "transfers": t, "usd": u, "formats": [f]} for n, t, u, f in rows]}
+        out.append({"name": name, "made_up": True, "story": story, "tree_place": tree, "gnn_place": gnn, "flow": {"received": side(received), "sent": side(sent)},
+                    "reasons": [{"feature": f, "in_words": EXPLAINED[f], "value": v, "raises": push > 0, "contribution": push} for f, v, push in reasons]})
+    return out
+
+
+def site(root: Path) -> dict:
+    """Everything a public demo may show. Real numbers are totals from docs/results; every account is invented."""
+    folder, out = Path(root) / "docs" / "results", results(root)
+    runs, diffs = pd.read_csv(folder / SITE_FILES[0]), pd.read_csv(folder / SITE_FILES[1])
+    head, asked = json.loads((folder / SITE_FILES[2]).read_text(encoding="utf-8")), pd.read_csv(folder / SITE_FILES[3])
+    mean, part = runs.groupby("recipe").mean(numeric_only=True), "recall_50_per_10k_"
+    new = runs["positives_listed"] - runs["positives_under_way"]
+    runs["new_found"] = (runs[part + "listed"] * runs["positives_listed"] - runs[part + "under_way"] * runs["positives_under_way"]) / new
+    for m in out["release_2_test"]["models"]:
+        r = mean.loc[m["model"]]
+        m |= {"f1": float(r["f1"]), "budgets": {title: {"precision": float(r[f"precision_{k}"]), "recall": float(r[f"recall_{k}"])} for k, title in
+                                                 (("100", "100 alerts a day"), ("5_per_10k", "5 per 10,000 accounts"), ("50_per_10k", "50 per 10,000 accounts"))},
+              "found_at_50_per_10k": {"ring already running": float(r[part + "under_way"]), "ring new that day": float(runs.loc[runs["recipe"] == m["model"], "new_found"].mean()),
+                                      "no named pattern": float(r[part + "unlisted"])}}
+    out["release_2_test"]["differences"] = diffs[diffs["day"] == "all days"].drop(columns="day").to_dict("records")
+    out["headline"] = {"model": head["headline"], "wording": head["wording"]}
+    own = asked[asked["router"] == "keywords"].set_index("group")
+    out["investigator_v2"] = {k: {"right": int(own.loc[g, "right"]), "of": int(own.loc[g, "of"])} for k, g in (("outside_questions", "20 from outside"), ("own_questions", "60 by Claude"))}
+    return {"benchmark": out.pop("benchmark"), "real_totals": out,
+            "made_up_examples": {"note": "These accounts are invented to show how the tool works. They are not in the dataset and no model scored them.", "cases": made_up_cases()}}

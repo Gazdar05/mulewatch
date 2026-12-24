@@ -21,7 +21,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from . import db, features, graph, model, score_store as ss, service
+from . import db, features, graph, model, partners, release2_store as r2, score_store as ss, service
 
 NODES = 40
 PART_DAYS = {"train": ss.IN_SAMPLE_DAYS, "validation": ss.VALIDATION_DAYS}
@@ -117,4 +117,35 @@ def build(root: str | Path, seed: int = 0) -> Path:
         first_row += len(e)
         graph_parts[part] = {"edges": len(e), "checksum": service.edges_checksum(e[list(graph.EDGE_COLUMNS)])}
     dump("graph_manifest.json", {"toy": True, "note": TOY_NOTE, "parts": graph_parts})
+    return root
+
+
+def build_release2(root: str | Path, seed: int = 0) -> Path:
+    """The release 2 layout (release2_store.py): one file per day, a small tree on all 86 columns, made-up GNN scores."""
+    root = Path(root)
+    if root.exists() and any(root.iterdir()):
+        raise FileExistsError(f"{root} is not empty; the toy folder is written only into an empty folder")
+    rng, days, columns = np.random.default_rng(seed), service.SERVED_DAYS, [*features.FEATURES, *(c for g, cs in partners.GROUPS.items() if g != "activity" for c in cs)]
+    keys = pd.DataFrame([(n, pd.Timestamp(d)) for d in days for n in range(1, NODES + 1)], columns=["node_id", "day"])
+    rows = pd.concat([keys, pd.DataFrame(rng.normal(size=(len(keys), len(columns))), columns=columns)], axis=1)
+    booster = lgb.train({"objective": "binary", "verbose": -1, "num_leaves": 4, "min_data_in_leaf": 5, "seed": seed, "deterministic": True},
+                        lgb.Dataset(rows[columns].to_numpy("float64"), (rows[columns[0]] + rows[columns[1]] > 0).astype(int)), num_boost_round=30)
+    (root / "models").mkdir(parents=True)
+    (root / "docs").mkdir()
+    booster.save_model(str(root / "models" / "toy_partner.txt"))
+    booster = lgb.Booster(model_file=str(root / "models" / "toy_partner.txt"))
+    (root / "models" / "toy_gnn_r2.bin").write_bytes(b"toy GNN placeholder: the service never runs the GNN\n")
+    for d, own in rows.groupby("day"):
+        d = d.strftime("%Y-%m-%d")
+        _write(own, root / r2.rows_file(d))
+        _write(pd.DataFrame({"node_id": own["node_id"], "score_partner": booster.predict(own[columns].to_numpy("float64"), raw_score=True),
+                             "score_gnn": rng.normal(size=len(own))}), root / r2.scores_file(d))
+    for i, d in enumerate(r2.EDGE_DAYS):
+        t = graph.day_index(d) * graph.DAY_MINUTES + rng.integers(0, graph.DAY_MINUTES, EDGES_PER_DAY)
+        src, dst = rng.integers(1, NODES + 1, EDGES_PER_DAY), rng.integers(1, NODES + 1, EDGES_PER_DAY)
+        _write(pd.DataFrame({"row_id": np.arange(EDGES_PER_DAY) + 1 + i * EDGES_PER_DAY, "src": src, "dst": dst, "t": t, "usd": np.round(rng.lognormal(5, 1, EDGES_PER_DAY), 2),
+                             "payment_format": rng.choice(graph.FORMATS, EDGES_PER_DAY), "self_transfer": (src == dst).astype("int8")})[list(graph.EDGE_COLUMNS)], root / r2.edges_file(d))
+    models = {"partner": "models/toy_partner.txt", "gnn": "models/toy_gnn_r2.bin"}
+    (root / r2.MANIFEST).write_text(json.dumps({"toy": True, "note": TOY_NOTE, "columns": columns, "models": {m: {"file": f, "sha256": _sha(root / f)} for m, f in models.items()},
+                                                "files": {f: _sha(root / f) for f in r2.files()}}, indent=1) + "\n", encoding="utf-8")
     return root

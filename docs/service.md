@@ -4,7 +4,27 @@ Code: `src/mulewatch/service.py`, started with `scripts/serve.py --port 8000`. T
 
 Models evaluated on a public synthetic benchmark (IBM AMLworld HI-Small). This is not a real bank system and is not production-ready.
 
+## Release 2 is served since 2026-12-24
+`scripts/serve.py` now serves the release 2 models. `--release 1` still gives everything described below, unchanged.
+
+| | Release 2 (default) | Release 1 |
+|---|---|---|
+| Data and days | HI-Medium, Sep 3-8 | HI-Small, Sep 3-8 |
+| Sets the place | partner tree, because it won the final test ([model card](model_card_v3.md)) | GNN |
+| Second opinion | GNN | tree v2 |
+| Reasons | partner tree, 86 columns: the same model that sets the place | tree v2, 40 columns |
+| Fields in answers | `score_partner`, `rank_partner`, `score_gnn`, `rank_gnn` | `score_gnn`, `rank_gnn`, `score_tree_v2`, `rank_tree_v2` |
+| Days marked in-sample | **all six** | Sep 3-6 |
+
+- **Every release 2 score shown is in-sample.** The models learned from exactly these six days, and the service may not serve any other. So it shows how the tool works, not how good the models are. Every answer says so.
+- **One of three trained versions is served** (seed 0). The published numbers are averages of three.
+- `/health` says which release runs, which model sets the place and which gives the reasons, so a frontend needs no fixed names.
+- **Why the old sentence is gone:** release 1 ranked by the GNN "because it was clearly higher". Its trees had a setup fault, and on the fair test the tree is higher.
+- **Checks at the start:** all 20 data files and both model files against `docs/service_r2_manifest.json`, and the tree scores 2,000 accounts of each day again and must give the saved scores. `scripts/build_service_r2.py` writes the files; before that, both models must give their saved scores of Sep 9 again, exactly.
+- **Memory:** scores and places stay in memory. An account's columns and transfers are read from disk when asked for, because a day has about 900,000 active accounts.
+
 ## What it serves
+The names in this table and in the notes under it are those of release 1.
 
 | Route | Answer |
 |---|---|

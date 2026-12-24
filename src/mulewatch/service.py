@@ -1,10 +1,13 @@
-"""The local scoring service (Day 21): the saved scores of Sep 3-8 behind a small web API.
+"""The local scoring service: the saved scores of Sep 3-8 behind a small web API.
+
+Written on Day 21 for release 1. Since 2026-12-24 it serves release 2 (release2_store.py) unless release 1 is asked for;
+a Release says which model sets the place, which one gives the reasons, and which days are in-sample.
 
 What it does:
 - /health   which frozen files it serves (model sha256s, store checksum) and the in-sample warning
-- /alerts   one day's alert list: every account-day the GNN ranks K or better (Day 5 tie rule)
-- /score    one account-day: GNN and tree v2 score and rank
-- /explain  why tree v2 scored it so (TreeSHAP reasons that add up to its raw score) plus counts of
+- /alerts   one day's alert list: every account-day the ranking model puts at place K or better (Day 5 tie rule)
+- /score    one account-day: score and place from the ranking model and from the second one
+- /explain  why the tree scored it so (TreeSHAP reasons that add up to its raw score) plus counts of
             the account's transfers in the 3-day window (totals only, never single transfers)
 - /metrics  since the start: answers by route and status, slowest answer, failures (no account, no query)
 
@@ -15,7 +18,7 @@ What it cannot do, by construction:
 - listen beyond this computer: the only host it accepts is 127.0.0.1
 - answer a web page that points its own name at 127.0.0.1 (DNS rebinding): only LOCAL_NAMES are answered
 
-Sep 3-6 answers carry the IN-SAMPLE warning (the models were fitted on those days). Every answer
+Days the models were fitted on carry the IN-SAMPLE warning (release 1: Sep 3-6, release 2: all six). Every answer
 says the models were evaluated on a public synthetic benchmark. Accounts appear only as node_id.
 """
 
@@ -44,7 +47,33 @@ DAY_SHAPE = re.compile(r"\d{4}-\d{2}-\d{2}")
 EDGE_PARTS = ("train", "validation")  # the only edge files there are: Sep 1-6 and Sep 7-8
 BENCHMARK = ("Scores of models evaluated on a public synthetic benchmark (IBM AMLworld HI-Small). "
              "Not real bank data and not a real-bank accuracy.")
-RANKED = ("gnn", "tree_v2")  # the GNN ranks; tree v2 is the second opinion with reasons
+
+
+@dataclass(frozen=True)
+class Release:
+    """What differs between the releases the service can serve. Fields in answers are score_<model> and rank_<model>."""
+    name: str
+    models: tuple[str, str]  # (sets the place, second opinion)
+    reasons: str  # the tree whose reasons are shown
+    titles: dict  # model -> its name in an answer
+    benchmark: str
+    in_sample: tuple
+    warning: str
+
+    @property
+    def ranks(self) -> str:
+        return self.models[0]
+
+    def sample(self, day) -> str:
+        """Refuses any day but Sep 3-8 (score_store), then says whether the models were fitted on it."""
+        kind = ss.sample_label(day)
+        return "in-sample" if pd.Timestamp(day).strftime("%Y-%m-%d") in self.in_sample else kind
+
+
+RELEASE_1 = Release("release 1", ("gnn", "tree_v2"), "tree_v2", {"gnn": "GNN", "tree_v2": "tree v2"}, BENCHMARK, ss.IN_SAMPLE_DAYS, ss.WARNING)
+RELEASE_2 = Release("release 2", ("partner", "gnn"), "partner", {"partner": "partner tree", "gnn": "GNN"}, BENCHMARK.replace("HI-Small", "HI-Medium"),
+                    SERVED_DAYS, "Every score shown here is IN-SAMPLE: the release 2 models were fitted on Sep 3-8, so these scores are flattering "
+                    "and are never a result. The results come from Sep 12-16, days the models had not seen (docs/model_card_v3.md).")
 
 
 class NotServed(ValueError):
@@ -74,6 +103,18 @@ def _clean(x):
     return int(x) if isinstance(x, np.integer) else x
 
 
+def tree_reasons(booster: lgb.Booster, columns: list, x: np.ndarray, saved: float, top: int, title: str) -> dict:
+    """The tree's largest reasons for one row (TreeSHAP). They must add up to the saved raw score."""
+    contrib = booster.predict(x.reshape(1, -1), num_iteration=booster.best_iteration or None, pred_contrib=True)[0]
+    base, parts = float(contrib[-1]), contrib[:-1]
+    total = float(parts.sum())
+    if abs(base + total - saved) > 1e-6:
+        raise ss.StoreMismatch(f"{title}'s reasons do not add up to its saved score")
+    order = np.argsort(-np.abs(parts), kind="stable")[:top]
+    return {"base_value": base, "contributions_total": total,
+            "reasons": [{"feature": columns[i], "value": _clean(x[i]), "contribution": float(parts[i])} for i in order]}
+
+
 def evidence(edges: pd.DataFrame, node_id: int, day: pd.Timestamp) -> dict:
     """Totals of the account's transfers in the 3-day window D-2..D: no single transfer, no time."""
     win = graph.window_edges(edges, day)
@@ -97,12 +138,13 @@ class Store:
     columns: list
     info: dict  # store checksum and model sha256s, for /health
     _ranked: pd.DataFrame | None = field(default=None, repr=False)
+    release = RELEASE_1  # not a field: this class holds release 1 files
 
     def ranked(self) -> pd.DataFrame:
         """Ranks within each day, 1 = highest score; tied scores share the best place (Day 5)."""
         if self._ranked is None:
             s = self.scores.copy()
-            for m in RANKED:
+            for m in RELEASE_1.models:
                 s[f"rank_{m}"] = s.groupby("day")[f"score_{m}"].rank(method="min", ascending=False).astype(int)
             self._ranked = s.set_index(["day", "node_id"], drop=False).sort_index()
         return self._ranked.reset_index(drop=True)
@@ -120,7 +162,7 @@ class Store:
 
     @staticmethod
     def _item(r) -> dict:
-        return {"node_id": int(r["node_id"])} | {k: _clean(r[k]) for m in RANKED for k in (f"score_{m}", f"rank_{m}")}
+        return {"node_id": int(r["node_id"])} | {k: _clean(r[k]) for m in RELEASE_1.models for k in (f"score_{m}", f"rank_{m}")}
 
     def alerts(self, day: pd.Timestamp, k: int) -> dict:
         ss.sample_label(day)
@@ -134,26 +176,17 @@ class Store:
 
     def explain(self, node_id: int, day: pd.Timestamp, top: int = 5) -> dict:
         r = self._row(node_id, day)
-        x = self.features.loc[[(day, node_id)], self.columns]
-        best = self.booster.best_iteration or None
-        contrib = self.booster.predict(x.to_numpy(dtype="float64"), num_iteration=best, pred_contrib=True)[0]
-        base, parts = float(contrib[-1]), contrib[:-1]
-        total = float(parts.sum())
-        if abs(base + total - float(r["score_tree_v2"])) > 1e-6:
-            raise ss.StoreMismatch("tree v2's reasons do not add up to its saved score")
-        order = np.argsort(-np.abs(parts), kind="stable")[:top]
-        reasons = [{"feature": self.columns[i], "value": _clean(x.iloc[0, i]), "contribution": float(parts[i])}
-                   for i in order]
+        x = self.features.loc[[(day, node_id)], self.columns].to_numpy(dtype="float64")[0]
         return {"day": day.strftime("%Y-%m-%d"), "node_id": int(node_id), "score_tree_v2": float(r["score_tree_v2"]),
-                "rank_tree_v2": int(r["rank_tree_v2"]), "base_value": base, "contributions_total": total,
-                "reasons": reasons, "evidence": evidence(self.edges, int(node_id), day)}
+                "rank_tree_v2": int(r["rank_tree_v2"]), **tree_reasons(self.booster, self.columns, x, float(r["score_tree_v2"]), top, "tree v2"),
+                "evidence": evidence(self.edges, int(node_id), day)}
 
 
-def _stamp(day: pd.Timestamp, body: dict) -> dict:
-    sample = ss.sample_label(day)
-    out = {"sample": sample, "benchmark": BENCHMARK} | body
+def _stamp(day: pd.Timestamp, body: dict, release: Release) -> dict:
+    sample = release.sample(day)
+    out = {"sample": sample, "benchmark": release.benchmark} | body
     if sample == "in-sample":
-        out["warning"] = ss.WARNING
+        out["warning"] = release.warning
     return out
 
 
@@ -184,8 +217,9 @@ def create_app(store: Store):
     from fastapi import Depends, FastAPI, HTTPException, Query
     from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-    app = FastAPI(title="MuleWatch local scoring service", version="day21",
-                  description=BENCHMARK + " Serves Sep 3-8 only.", docs_url="/docs", redoc_url=None)
+    release = store.release
+    app = FastAPI(title="MuleWatch local scoring service", version=release.name,
+                  description=release.benchmark + " Serves Sep 3-8 only.", docs_url="/docs", redoc_url=None)
     metrics = Metrics()
 
     @app.middleware("http")
@@ -210,7 +244,7 @@ def create_app(store: Store):
 
     def answer(day, call):
         try:
-            return _stamp(day, call())
+            return _stamp(day, call(), release)
         except ss.OutsideStore as e:
             raise HTTPException(status_code=422, detail=str(e)) from None
         except KeyError as e:
@@ -218,8 +252,9 @@ def create_app(store: Store):
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "toy": bool(store.info.get("toy", False)), "benchmark": BENCHMARK, "days": list(SERVED_DAYS),
-                "in_sample_days": list(ss.IN_SAMPLE_DAYS), "warning": ss.WARNING,
+        return {"status": "ok", "toy": bool(store.info.get("toy", False)), "benchmark": release.benchmark, "days": list(SERVED_DAYS),
+                "release": release.name, "ranks": release.ranks, "second": release.models[1], "reasons": release.reasons, "titles": release.titles,
+                "in_sample_days": list(release.in_sample), "warning": release.warning,
                 "store_checksum": store.info.get("store_checksum"), "model_sha256": store.info.get("model_sha256")}
 
     @app.get("/metrics")
@@ -308,6 +343,15 @@ def load_store(root: str | Path) -> Store:
     return Store(scores=scores, features=feats, edges=edges, booster=booster, columns=columns,
                  info={"store_checksum": store_man["checksum"], "model_sha256": store_man["model_sha256"],
                        "toy": bool(store_man.get("toy", False))})
+
+
+def load(release: str, root: str | Path):
+    """The checked files of one release, ready to serve."""
+    if release == "1":
+        return load_store(root)
+    from . import release2_store  # it imports this module
+
+    return release2_store.load_store(root)
 
 
 def make_server(app, port: int, host: str = APP_HOST):

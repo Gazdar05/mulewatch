@@ -190,3 +190,38 @@ def test_the_real_score_beside_a_shuffled_check_has_the_same_training_length():
         s, r = pd.read_csv(root / "docs/results" / file), pd.read_csv(root / "docs/results/hi_medium_setup_runs.csv")
         same = r[(r["recipe"] == recipe) & (r["length"] == (s["length"].iloc[0] if "length" in s else 150)) & (r["day"] == s["day"].iloc[0])]
         assert len(same) == 3 and checks[f"shuffled labels, {name}"]["lowest_real"] == same["pr_auc"].min()
+
+
+# ---------- the data file for a public demo: real totals, invented accounts
+
+def test_the_demo_file_needs_no_data_folder_and_its_totals_are_the_saved_ones():
+    out = demo.site(ROOT)
+    t = out["real_totals"]["release_2_test"]
+    runs = pd.read_csv(ROOT / "docs/results/hi_medium_test_runs.csv").groupby("recipe").mean(numeric_only=True)
+    assert out["real_totals"]["headline"] == {"model": "partner", "wording": "the tree is clearly higher"}
+    for m in t["models"]:
+        r = runs.loc[m["model"]]
+        assert m["f1"] == pytest.approx(r["f1"]) and m["budgets"]["50 per 10,000 accounts"] == {"precision": pytest.approx(r["precision_50_per_10k"]), "recall": pytest.approx(r["recall_50_per_10k"])}
+        assert set(m["pr_auc_by_day"]) == {f"2022-09-{d}" for d in range(12, 17)}
+    found = {m["model"]: m["found_at_50_per_10k"] for m in t["models"]}["partner"]
+    assert [round(found[k], 3) for k in ("ring already running", "ring new that day", "no named pattern")] == [0.913, 0.863, 0.086]
+    assert out["real_totals"]["investigator_v2"] == {"outside_questions": {"right": 15, "of": 20}, "own_questions": {"right": 54, "of": 60}}
+    pair = {d["pair"]: d for d in t["differences"]}["gnn minus partner"]
+    assert pair["high"] < 0
+
+
+def test_the_demo_file_is_made_from_the_result_files_only(tmp_path):
+    root = small_root(tmp_path)  # no data/, no models/
+    assert demo.site(root) == demo.site(ROOT)
+
+
+def test_every_invented_account_says_so_and_adds_up():
+    part = demo.site(ROOT)["made_up_examples"]
+    assert "invented" in part["note"] and len(part["cases"]) >= 4
+    for c in part["cases"]:
+        assert c["made_up"] is True and c["name"].startswith("Example")
+        for side in ("received", "sent"):
+            f = c["flow"][side]
+            assert sum(p["usd"] for p in f["shown"]) == f["usd"] and sum(p["transfers"] for p in f["shown"]) == f["transfers"] and len(f["shown"]) == f["partners"]
+        assert all(r["feature"] in demo.EXPLAINED for r in c["reasons"])
+        assert "node_id" not in str(c)

@@ -69,11 +69,11 @@ def _labels(obj) -> list[str]:
 
 
 class Tools:
-    def __init__(self, app, columns):
+    def __init__(self, app, columns, release: sv.Release = sv.RELEASE_1):
         from fastapi.testclient import TestClient  # in-process: no socket, no URL
 
         self.client = TestClient(app)
-        self.columns = tuple(columns)
+        self.columns, self.release = tuple(columns), release
 
     def _get(self, path: str, params: dict) -> tuple[int, dict]:
         r = self.client.get(path, params=params)
@@ -109,10 +109,10 @@ class Tools:
             raise ToolRefused(REFUSALS["fault"]) from None
 
     def account_at_place(self, day: str, place: int) -> int:
-        """The one account at GNN place `place` on `day`, found through the alerts route."""
+        """The one account at place `place` on `day`, found through the alerts route."""
         if not _int(place, 1, sv.MAX_K):
             raise ToolRefused(REFUSALS["k"])
-        at = [a["node_id"] for a in self.call("alerts", day=day, k=place)["alerts"] if a["rank_gnn"] == place]
+        at = [a["node_id"] for a in self.call("alerts", day=day, k=place)["alerts"] if a[f"rank_{self.release.ranks}"] == place]
         if len(at) > 1:
             raise ToolRefused(REFUSALS["tie"])
         if not at:
@@ -120,29 +120,29 @@ class Tools:
         return at[0]
 
     # ------------------------------------------------------------------ field filter
-    @staticmethod
-    def _stamp(body: dict, day: str) -> dict:
-        if body["day"] != day or body["sample"] != ss.sample_label(day) or body["benchmark"] != sv.BENCHMARK:
+    def _stamp(self, body: dict, day: str) -> dict:
+        if body["day"] != day or body["sample"] != self.release.sample(day) or body["benchmark"] != self.release.benchmark:
             raise _Fault("stamp")
-        out = {"day": day, "sample": body["sample"], "benchmark": sv.BENCHMARK}
+        out = {"day": day, "sample": body["sample"], "benchmark": self.release.benchmark}
         if body["sample"] == "in-sample":
-            if body.get("warning") != ss.WARNING:
+            if body.get("warning") != self.release.warning:
                 raise _Fault("warning")
-            out["warning"] = ss.WARNING
+            out["warning"] = self.release.warning
         elif "warning" in body:
             raise _Fault("warning on a validation day")
         return out
 
-    @staticmethod
-    def _item(x: dict) -> dict:
-        return {"node_id": _count(x["node_id"]), "score_gnn": _num(x["score_gnn"]), "rank_gnn": _count(x["rank_gnn"]),
-                "score_tree_v2": _num(x["score_tree_v2"]), "rank_tree_v2": _count(x["rank_tree_v2"])}
+    def _item(self, x: dict) -> dict:
+        out = {"node_id": _count(x["node_id"])}
+        for m in self.release.models:
+            out |= {f"score_{m}": _num(x[f"score_{m}"]), f"rank_{m}": _count(x[f"rank_{m}"])}
+        return out
 
     def _clean_health(self, body, params):
         if body["status"] != "ok" or list(body["days"]) != list(sv.SERVED_DAYS):
             raise _Fault("health")
-        return {"status": "ok", "days": list(sv.SERVED_DAYS), "in_sample_days": list(ss.IN_SAMPLE_DAYS),
-                "benchmark": sv.BENCHMARK, "warning": ss.WARNING}
+        return {"status": "ok", "days": list(sv.SERVED_DAYS), "in_sample_days": list(self.release.in_sample),
+                "benchmark": self.release.benchmark, "warning": self.release.warning}
 
     def _clean_alerts(self, body, params):
         if body["k"] != params["k"]:
@@ -181,7 +181,7 @@ class Tools:
             sides[side] = {"transfers": _count(s["transfers"]), "partners": _count(s["partners"]),
                            "usd_total": _num(s["usd_total"]), "by_format": fmts}
         return self._stamp(body, params["day"]) | {
-            "node_id": params["node_id"], "score_tree_v2": _num(body["score_tree_v2"]),
-            "rank_tree_v2": _count(body["rank_tree_v2"]), "base_value": _num(body["base_value"]),
+            "node_id": params["node_id"], f"score_{self.release.reasons}": _num(body[f"score_{self.release.reasons}"]),
+            f"rank_{self.release.reasons}": _count(body[f"rank_{self.release.reasons}"]), "base_value": _num(body["base_value"]),
             "contributions_total": _num(body["contributions_total"]), "reasons": reasons,
             "evidence": {"window": window, **sides, "self_transfers": _count(ev["self_transfers"])}}

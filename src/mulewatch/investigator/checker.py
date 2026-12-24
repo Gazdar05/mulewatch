@@ -18,7 +18,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from mulewatch import score_store as ss
+from mulewatch import score_store as ss, service as sv
 from mulewatch.investigator import tools as tl
 
 RULE_FILE = Path("docs") / "guardrail_rules.json"
@@ -152,12 +152,12 @@ def check(text: str, outputs: list[dict]) -> list[str]:
     return problems
 
 
-def finish(text: str, day: str | None) -> str:
-    """The text as shown: the in-sample warning on Sep 3-6 and the disclaimer, both written by code."""
+def finish(text: str, day: str | None, release: sv.Release = sv.RELEASE_1) -> str:
+    """The text as shown: the in-sample warning on the days the models learned from and the disclaimer, both written by code."""
     parts = [text.strip()] if text and text.strip() else []
-    if day in ss.IN_SAMPLE_DAYS:
-        parts.append(ss.WARNING)
-    parts.append(DISCLAIMER)
+    if day in release.in_sample:
+        parts.append(release.warning)
+    parts.append(DISCLAIMER.replace("HI-Small", "HI-Medium") if release.name == "release 2" else DISCLAIMER)
     return "\n\n".join(parts)
 
 

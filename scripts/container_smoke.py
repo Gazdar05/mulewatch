@@ -2,8 +2,8 @@
 
     python scripts/container_smoke.py [--port 8000] [--timeout 180]
 
-Waits for /health, then checks: the files are the toy ones (CI never has the real data), a validation
-day answers, an in-sample day carries the warning, a closed day is refused, the reasons add up, and
+Waits for /health, then checks: the files are the toy ones (CI never has the real data), release 2 is served,
+its days answer with the in-sample warning, a closed day is refused, the reasons add up, and
 torch is not installed. On Linux it also reads the kernel's socket table and fails unless every
 listening TCP socket is 127.0.0.1 on the service port (nothing on 0.0.0.0 or any other address).
 Exit code 0 only if every check passes.
@@ -61,13 +61,14 @@ def main(argv=None) -> int:
     check(health.get("status") == "ok", "health status is not ok")
     check(health.get("toy") is True, "the service is not serving the toy folder")
     a = httpx.get(base + "/alerts", params={"day": "2022-09-07", "k": 5}, timeout=30).json()
-    check(a.get("sample") == "validation" and a.get("returned", 0) >= 5, "Sep 7 alerts missing")
+    check(health.get("release") == "release 2" and health.get("ranks") == "partner", "release 2 is not served")
+    check(a.get("sample") == "in-sample" and "warning" in a and a.get("returned", 0) >= 5, "Sep 7 alerts or their warning missing")
     i = httpx.get(base + "/alerts", params={"day": "2022-09-03", "k": 1}, timeout=30).json()
     check(i.get("sample") == "in-sample" and "warning" in i, "Sep 3 has no in-sample warning")
     for closed in ("2022-09-09", "2022-09-11", "2022-09-02"):
         check(httpx.get(base + "/alerts", params={"day": closed, "k": 5}, timeout=30).status_code == 422, f"{closed} not refused")
     e = httpx.get(base + "/explain", params={"node_id": a["alerts"][0]["node_id"], "day": "2022-09-07"}, timeout=30).json()
-    check(abs(e["base_value"] + e["contributions_total"] - e["score_tree_v2"]) < 1e-6, "reasons do not add up")
+    check(abs(e["base_value"] + e["contributions_total"] - e["score_partner"]) < 1e-6, "reasons do not add up")
     q = httpx.get(base + "/ask", params={"q": "top 3 on Sep 7"}, timeout=30).json()
     check(q.get("status") == "answer" and len(q["outputs"][0]["alerts"]) >= 3, "the investigator does not answer")
     q = httpx.get(base + "/ask", params={"q": "top 3 on Sep 12"}, timeout=30).json()
