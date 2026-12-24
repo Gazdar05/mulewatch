@@ -15,7 +15,9 @@ import hi_large_gnn as lg  # noqa: E402
 def test_weeks_and_their_learning_days():
     assert [lg.until_of(w) for w in "123"] == ["2022-08-21", "2022-08-28", "2022-09-04"]
     for w, days in lg.WEEKS.items():
-        assert len(days) == 7 and (pd.Timestamp(days[0]) - pd.Timestamp(lg.until_of(w))).days == 8
+        assert len(days) == (0 if w == "final" else 7)  # the final models score nothing before the opening
+        first = days[0] if days else dev.PLAN.test[0]
+        assert (pd.Timestamp(first) - pd.Timestamp(lg.until_of(w))).days == 8
         for length in (6, 7, 14):
             learn = dev.window(lg.until_of(w), length)
             assert len(learn) == length and learn[-1] == lg.until_of(w) and learn[0] >= dev.FIRST

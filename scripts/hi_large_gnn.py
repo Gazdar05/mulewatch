@@ -1,6 +1,6 @@
 """HI-Large development with the GNN (row 3 of docs/hi_large_recipe.md): G4, 20 epochs, the tree's learning days. Quit Ollama first.
 
-  python scripts/hi_large_gnn.py build WEEK        graph files for one week's model (WEEK: 1, 2, or 3 for the confirming week)
+  python scripts/hi_large_gnn.py build WEEK        graph files for one week's model (WEEK: 1, 2, 3 for the confirming week, or final: until Sep 18, nothing scored)
   python scripts/hi_large_gnn.py fit WEEK SEED     one seed per process; a stopped run continues with the same batches
   python scripts/hi_large_gnn.py average           average of tree and GNN against each alone, Aug 29 - Sep 11
   python scripts/hi_large_gnn.py confirm           the same on Sep 12-18, once
@@ -23,11 +23,14 @@ import hi_medium_gnn as hg
 from mulewatch import blend, db, features, folds, gnn, gnn_dev, graph, large_dev, sampling, sealed, trees
 
 EPOCHS, SEEDS = dev.CFG["gnn"]["epochs"], dev.CFG["gnn"]["seeds"]
-WEEKS = {"1": large_dev.span(*dev.CFG["days"]["choose"][0]), "2": large_dev.span(*dev.CFG["days"]["choose"][1]), "3": dev.CONFIRM}
+WEEKS = {"1": large_dev.span(*dev.CFG["days"]["choose"][0]), "2": large_dev.span(*dev.CFG["days"]["choose"][1]), "3": dev.CONFIRM, "final": []}
+FINAL_UNTIL = dev.PLAN.learn[1]
 
 
 def until_of(week: str) -> str:
-    """Last learning day of the week's model: a delay of 7 days on the week's first morning."""
+    """Last learning day of the week's model: a delay of 7 days on the week's first morning. The sealed test starts 7 full days after Sep 18."""
+    if week == "final":
+        return FINAL_UNTIL
     return large_dev.learned_until(WEEKS[week][0], WEEKS[week], "weekly", dev.DELAY)
 
 

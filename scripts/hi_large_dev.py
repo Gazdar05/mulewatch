@@ -158,8 +158,8 @@ def add_run(row: dict, path=None) -> None:
 
 
 def fit_and_score(until: str, length: int, seeds, days: list[str], labels: str = "all", measure: bool = True) -> None:
-    """Train (or load) the models that stop learning on `until`, and score `days`. Finished parts are skipped."""
-    if min(days) <= until:
+    """Train (or load) the models that stop learning on `until`, and score `days`. Finished parts are skipped. No days: only train."""
+    if days and min(days) <= until:
         raise trees.NotAllowed(f"a model that learned until {until} may not score {min(days)}")
     name, data, y = name_of(until, length, labels), None, None
     MODELS.mkdir(parents=True, exist_ok=True)
