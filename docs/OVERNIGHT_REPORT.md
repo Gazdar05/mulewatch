@@ -13,7 +13,8 @@ Evaluated on a public synthetic benchmark. This page is updated during the night
 | 4. Step D: service, drift, demo file | done; the demo file is local and not published |
 | 5a. HI-Large: download, check, seal | done: 179.7M transfers, labels from Sep 19 on are not in the database, [data card](data_card.md) |
 | 5b. HI-Large: build Aug 8 - Sep 18, leak checks | done: 42 days built in just under 4 hours; two days rebuilt without any label or later transfer have identical inputs. No column alone above 0.049 (stop line 0.10); shuffled labels passed |
-| 5c. HI-Large: development in the order of the [rules](hi_large_recipe.md) | done, [results](release3_dev.md): 6 learning days, no retraining, average of tree and GNN kept (0.594 against 0.558 on the check weeks). Now: final models, rehearsal, freeze |
+| 5c. HI-Large: development in the order of the [rules](hi_large_recipe.md) | done, [results](release3_dev.md): 6 learning days, no retraining, average of tree and GNN kept (0.594 against 0.558 on the check weeks). |
+| 5d. HI-Large: rehearsal and freeze | done 2026-12-25: the first rehearsal failed (out of memory, before any score) and was fixed; the second passed, all 70 checks the same, largest difference 0. Models, scaling and cut-offs are frozen in [hi_large_frozen.json](hi_large_frozen.json). **The sealed days are not opened** |
 
 ## The final test in short
 The partner tree is the headline: average PR-AUC 0.579 (0.557 to 0.602), GNN 0.569, repaired tree 0.496. By the frozen rule "the tree is clearly higher" than the GNN. All days, seeds and weak points are in the model card.

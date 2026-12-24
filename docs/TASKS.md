@@ -27,7 +27,7 @@ Rules: [HI-Large recipe](hi_large_recipe.md), [cases](cases_definition.md), [ave
 | D | Small fixes: service on the release 2 model, drift, demo file | done 2026-12-24: [service](service.md), [drift](drift.md), [memory growth](gnn_memory_growth.md), ONNX removed; the demo file is local and not published |
 | E | HI-Large rules, committed before the download | done 2026-12-24 |
 | F | Download HI-Large, check it, seal the labels | done 2026-12-24: [data card](data_card.md) |
-| G | Develop on Aug 8 - Sep 18 | running, state in [OVERNIGHT_REPORT.md](OVERNIGHT_REPORT.md) |
-| H | Freeze, rehearse, open once | opening needs a separate yes |
+| G | Develop on Aug 8 - Sep 18 | done 2026-12-25, [results](release3_dev.md): average of tree and GNN kept, no retraining, edge numbering not tried |
+| H | Freeze, rehearse, open once | frozen and rehearsed 2026-12-25; **the opening waits for Zayyan's separate yes** |
 
 Open question: `OLLAMA_NO_CLOUD` is left unset (Zayyan's choice, docs/investigator.md D30-8).
