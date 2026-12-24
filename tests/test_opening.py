@@ -132,3 +132,19 @@ def test_a_score_equal_to_the_cut_off_is_flagged():
     truth = pd.DataFrame({"node_id": [1, 2, 3], "day": [D1] * 3, "label": [1, 1, 0], "listed": True, "is_hub": False, "under_way": False})
     m = opening.day_report(truth, truth[["node_id", "day"]].assign(score=[3.0, 2.0, 1.0]), cutoff=2.0)
     assert m["flagged_at_cutoff"] == 2 and m["f1"] == 1.0
+
+
+def test_opening_one_test_leaves_a_later_sealed_block_closed(files, tmp_path):  # noqa: F811
+    """HI-Large holds two sealed tests in one database. Opening the first must not show one label of the gaps or the second."""
+    log = tmp_path / "log.md"
+    log.write_text("- 2022-01-01 | approved\n", encoding="utf-8")
+    plan = sealed.Plan(("2022-09-03", "2022-09-04"), ("2022-09-05", "2022-09-04"), ("2022-09-06", "2022-09-06"), opening_log=str(log),
+                       seal="2022-09-05", loaded_until="2022-09-08")
+    con = fresh(files, plan)
+    n = opening.unseal(con, files / "t.csv", files / "p.txt", plan)
+    assert con.execute("SELECT count(label) FROM transaction_labels WHERE ts >= '2022-09-06' AND ts < '2022-09-07'").fetchall()[0][0] == n > 0
+    raw = con.execute("SELECT count(is_laundering) FROM transactions WHERE ts >= '2022-09-07' OR (ts >= '2022-09-05' AND ts < '2022-09-06')").fetchall()[0][0]
+    late = con.execute("SELECT count(label) + count(typology), count(*) FROM transaction_labels WHERE ts >= '2022-09-07' OR (ts >= '2022-09-05' AND ts < '2022-09-06')").fetchall()[0]
+    assert raw == 0 and late[0] == 0 and late[1] > 0
+    assert con.execute("SELECT max(ts) FROM opened_rows").fetchall()[0][0] < pd.Timestamp("2022-09-07")
+    assert rings.laundering_links(con, files / "p.txt", until=plan.test_end)["day"].max() <= pd.Timestamp("2022-09-06")

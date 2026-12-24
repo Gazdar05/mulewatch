@@ -45,6 +45,11 @@ class Plan:
         return pd.Timestamp(self.loaded_until) if self.loaded_until else pd.Timestamp(self.test[1]) + pd.Timedelta(days=1)
 
     @property
+    def test_end(self) -> pd.Timestamp:
+        """The day after the last test day. An opening reads labels up to here, never up to `end`: a later block stays sealed."""
+        return pd.Timestamp(self.test[1]) + pd.Timedelta(days=1)
+
+    @property
     def sealed_from(self) -> pd.Timestamp:
         return pd.Timestamp(self.seal or self.test[0])
 

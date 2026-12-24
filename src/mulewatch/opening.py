@@ -18,12 +18,12 @@ DAYS_TO_WIN = 4 / 5  # "at least 4 of 5 days"
 
 def unseal(con, csv_path, patterns_path, plan: sealed.Plan) -> int:
     """Labels of the test days, laid over the sealed database as temporary views. The database file is not changed, and
-    labels it may hold for these days are ignored. Refused unless the opening is logged. Returns the number of rows."""
+    labels it may hold for these days are ignored. Later days stay empty, whatever the database holds. Refused unless the opening is logged. Returns the number of rows."""
     for day in plan.days("test"):
         plan.check(day)
     base = f'"{con.execute("SELECT current_database()").fetchone()[0]}".main'
-    db.run(con, "opened_labels", csv_path=str(csv_path), first=plan.test[0], end=str(plan.end))
-    span = f"ts >= TIMESTAMP '{plan.test[0]}' AND ts < TIMESTAMP '{plan.end}'"
+    db.run(con, "opened_labels", csv_path=str(csv_path), first=plan.test[0], end=str(plan.test_end))
+    span = f"ts >= TIMESTAMP '{plan.test[0]}' AND ts < TIMESTAMP '{plan.test_end}'"
     want = con.execute(f"SELECT count(*) FROM {base}.transactions WHERE {span}").fetchone()[0]
     same, known = con.execute(f"SELECT count(*), count(o.is_laundering) FROM {base}.transactions t JOIN opened_rows o USING (row_id) "
                               "WHERE t.ts = o.ts AND t.amount_paid = o.amount_paid").fetchone()
