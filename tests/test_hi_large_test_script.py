@@ -112,3 +112,30 @@ def test_the_results_file_that_closes_the_days_is_written_last(tmp_path, monkeyp
     tables = {k: pd.DataFrame({"a": [1]}) for k in ("runs", "seeds", "cases", "ranges", "differences")} | {"headline": {}}
     script.save(script.Place(script.PLAN, tmp_path, tmp_path), tables)
     assert order[-1] == "hi_large_test_runs.csv" and len(order) == 5
+
+
+def test_every_day_is_built_on_its_own_connection_that_is_closed_again(place, tmp_path, monkeypatch):
+    """The first rehearsal ran out of memory on its sixth day: one connection for all days never gave its memory back."""
+    opened, built = [], []
+
+    class Con:
+        closed = False
+
+        def close(self):
+            self.closed = True
+
+    def connect(*a, **k):
+        assert all(c.closed for c in opened), "two connections at once"
+        opened.append(Con())
+        return opened[-1]
+
+    monkeypatch.setattr(script.db, "connect", connect)
+    monkeypatch.setattr(script.sealed, "tune", lambda *a, **k: None)
+    monkeypatch.setattr(script.opening, "unseal", lambda con, *a: setattr(con, "unsealed", True) or 5)
+    monkeypatch.setattr(script.sealed, "build_day", lambda con, day, plan, out: built.append((day, con, con.unsealed)))
+    monkeypatch.setattr(script.rings, "laundering_links", lambda con, *a, **k: con.unsealed and "links")
+    monkeypatch.setattr(script, "tag", lambda *a: None)
+    (tmp_path / "truth_2022-09-27.parquet").touch()  # finished before a crash: not built again
+    assert script.build(script.Place(script.PLAN, tmp_path, tmp_path), set()) == "links"
+    assert [d for d, *_ in built] == ["2022-09-26", "2022-09-28"]
+    assert len({id(c) for _, c, _ in built}) == 2 and all(u for *_, u in built) and all(c.closed for c in opened)

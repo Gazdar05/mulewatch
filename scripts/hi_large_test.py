@@ -133,16 +133,24 @@ def load(place: Place, what: str, day: str, columns="*") -> pd.DataFrame:
     return db.connect(":memory:").execute(f"SELECT {names} FROM read_parquet('{(place.out / f'{what}_{day}.parquet').as_posix()}') ORDER BY {order}").df()
 
 
-def build(place: Place, hubs: set[int]) -> pd.DataFrame:
-    """Inputs, transfers and labels of the days, one day at a time. Returns the laundering links up to the last day."""
+def opened(place: Place):
+    """A fresh connection with the labels of the test days laid over it."""
     con = db.connect(hl.DB, read_only=True)
-    sealed.tune(con, dev.OUT / "spill", memory="4GB")
-    print(f"{opening.unseal(con, CSV, PATTERNS, place.plan):,} transfers with their labels", flush=True)
-    days = place.plan.days("test")
-    for day in days:
+    sealed.tune(con, dev.OUT / "spill", memory="5GB")
+    return con, opening.unseal(con, CSV, PATTERNS, place.plan)
+
+
+def build(place: Place, hubs: set[int]) -> pd.DataFrame:
+    """Inputs, transfers and labels of the days, each day on its own connection: one connection for all days keeps
+    more memory every day and ran out on the sixth. Returns the laundering links up to the last day."""
+    for day in place.plan.days("test"):
         if not (place.out / f"truth_{day}.parquet").exists():  # written last, so the day is complete
             t = time.time()
+            con, n = opened(place)
+            print(f"{n:,} transfers with their labels, {time.time() - t:.0f}s", flush=True)
             print(sealed.build_day(con, day, place.plan, place.out), f"{time.time() - t:.0f}s", flush=True)
+            con.close()
+    con, _ = opened(place)
     links = rings.laundering_links(con, PATTERNS, until=place.plan.test_end)
     con.close()
     tag(place, links, hubs)
