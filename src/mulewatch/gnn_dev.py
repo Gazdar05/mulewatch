@@ -224,18 +224,19 @@ def net_from_state(state_path, cfg: dict, device="cuda"):
 
 
 def fit_epochs(fit_graphs, days, cfg: dict, epochs: int, weight: float, before, after_epoch, device="cuda",
-               smooth: bool = False, state_path=None, shuffled_labels=None, ahead_by: int = 0):
+               smooth: bool = False, state_path=None, shuffled_labels=None, ahead_by: int = 0, first=folds.FIRST_LEARN):
     """gnn.train for a fixed number of epochs, for graphs that do not fit in memory together.
 
     after_epoch(net, epoch) is called after every epoch. state_path: where to save the training state after each
     epoch, so a stopped run continues with the same batches. smooth: the learning rate falls along a half cosine and
     after_epoch gets a running average of the weights. shuffled_labels: labels per day that replace the real ones.
-    ahead_by: how many batches a helper thread prepares in advance (same batches, same model)."""
+    ahead_by: how many batches a helper thread prepares in advance (same batches, same model).
+    first: the first day with a full history, Sep 3 except on HI-Large, whose file starts on Aug 1."""
     import torch
 
-    before = pd.Timestamp(before)
-    if len(days) != len(fit_graphs) or min(map(pd.Timestamp, days)) < folds.FIRST_LEARN or max(map(pd.Timestamp, days)) >= before:
-        raise trees.NotAllowed(f"learning days must be Sep 3 or later and before {before.date()}")
+    before, first_day = pd.Timestamp(before), pd.Timestamp(first)
+    if len(days) != len(fit_graphs) or min(map(pd.Timestamp, days)) < first_day or max(map(pd.Timestamp, days)) >= before:
+        raise trees.NotAllowed(f"learning days must be {first_day.date()} or later and before {before.date()}")
     dev = torch.device(device)
     amp, seed, size = gnn._amp(cfg, dev), cfg["train"]["seed"], cfg["path"]["batch_size"]
     net = build_model(cfg).to(dev)
@@ -244,7 +245,7 @@ def fit_epochs(fit_graphs, days, cfg: dict, epochs: int, weight: float, before, 
     loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.tensor(weight, device=dev))
     average = copy.deepcopy(net) if smooth else None
     steps = epochs * sum(math.ceil(len(fit_graphs[i].seed_index) / size) for i in range(len(days))) if smooth else 0
-    key, first, step, losses = {"cfg": gnn.training_checksum(cfg), "epochs": epochs, "days": [str(pd.Timestamp(d).date()) for d in days], "weight": float(weight), "smooth": smooth}, 1, 0, []
+    key, next_epoch, step, losses = {"cfg": gnn.training_checksum(cfg), "epochs": epochs, "days": [str(pd.Timestamp(d).date()) for d in days], "weight": float(weight), "smooth": smooth}, 1, 0, []
     if state_path and Path(state_path).exists():
         s = torch.load(state_path, map_location=dev, weights_only=True)
         if s["key"] != key:
@@ -252,8 +253,8 @@ def fit_epochs(fit_graphs, days, cfg: dict, epochs: int, weight: float, before, 
         net.load_state_dict(s["net"]), opt.load_state_dict(s["opt"]), scaler.load_state_dict(s["scaler"])
         if smooth:
             average.load_state_dict(s["average"])
-        first, step, losses = s["epoch"] + 1, s["step"], s["losses"]
-    for epoch in range(first, epochs + 1):
+        next_epoch, step, losses = s["epoch"] + 1, s["step"], s["losses"]
+    for epoch in range(next_epoch, epochs + 1):
         net.train()
         total = count = 0
         for i in gnn.day_order(len(days), seed, epoch):

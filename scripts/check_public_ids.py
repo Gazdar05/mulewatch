@@ -1,6 +1,6 @@
 """No real account id in any tracked (public) file (Day 19, CDLA-Sharing-1.0 follow-up).
 
-With the local databases (HI-Small and HI-Medium): every id-shaped word in a tracked text file is looked up
+With the local databases (HI-Small, HI-Medium and HI-Large): every id-shaped word in a tracked text file is looked up
 among the real account ids (all are 9 characters, upper-case hex). Without them (CI): every 9-character upper-case hex word that has a
 letter is reported, which catches most ids but not the all-digit ones.
 Reads files, git and the database only. Exit 0 only when nothing is found.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATABASES = (ROOT / "data" / "mulewatch.duckdb", ROOT / "data" / "hi_medium.duckdb")
+DATABASES = tuple(ROOT / "data" / f"{name}.duckdb" for name in ("mulewatch", "hi_medium", "hi_large"))
 TOKEN = re.compile(r"(?<![0-9A-Za-z_])[0-9A-F]{9}(?![0-9A-Za-z_])")
 TEXT_SUFFIXES = {".py", ".sql", ".md", ".csv", ".json", ".ipynb", ".js", ".html", ".toml", ".yml", ".txt", ""}
 

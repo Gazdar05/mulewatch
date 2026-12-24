@@ -157,6 +157,30 @@ def test_fit_epochs_refuses_a_check_day():
         gnn_dev.fit_epochs([toy_day("2022-09-05", 1)], ["2022-09-05"], cfg(), 1, 1.0, "2022-09-05", lambda *a: None, device="cpu")
 
 
+@torch_only
+def test_the_first_learning_day_is_september_3_unless_the_dataset_starts_earlier():
+    """HI-Large begins on Aug 1, so its models may learn from Aug 8 on. The old rule stays for everything else."""
+    run = lambda day, **k: gnn_dev.fit_epochs([toy_day(day, 1)], [day], cfg(path="sampled"), 1, 1.0, "2022-09-05", lambda *a: None, device="cpu", **k)
+    for day, k in (("2022-09-02", {}), ("2022-08-20", {}), ("2022-08-07", {"first": "2022-08-08"})):
+        with pytest.raises(trees.NotAllowed):
+            run(day, **k)
+    assert len(run("2022-08-20", first="2022-08-08")) == 1
+
+
+@torch_only
+def test_an_august_graph_equals_the_same_graph_in_september():
+    """Minutes count from Sep 1, so August is negative. Nothing the model sees may change because of that."""
+    f, shift = fold(), pd.Timedelta(days=21)
+    rows, e = f.rows[f.rows["day"] == f.day], f.edges
+    scaling = graph.fit_transforms(f.learn_rows(), last_day=f.day - pd.Timedelta(days=1))
+    early = lambda t: t.assign(day=t["day"] - shift)
+    a = graph.day_arrays(e, rows, scaling, f.day, rows[["node_id", "day"]], n_nodes=N)
+    b = graph.day_arrays(e.assign(t=e["t"] - 21 * graph.DAY_MINUTES), early(rows), scaling, f.day - shift, early(rows[["node_id", "day"]]), n_nodes=N)
+    assert len(a["edge_time"]) > 50 and (b["edge_time"] < 0).all()
+    for k in ("x", "edge_index", "edge_attr", "seed_index"):
+        assert np.array_equal(a[k], b[k]), k
+
+
 def test_scaling_read_one_column_at_a_time_is_the_same_scaling():
     learn = fold("2022-09-07").learn_rows().reset_index(drop=True)
     learn.loc[::7, graph.EMPTY_COLUMNS[0]] = np.nan
