@@ -79,3 +79,17 @@ def test_rates_come_from_before_the_given_day_only(files):  # noqa: F811
     con.execute("UPDATE transactions SET amount_received = amount_received * 3 WHERE ts >= '2022-09-03'")
     assert sealed.learn_constants(con, plan)["rates"] == first
     assert np.isfinite(list(first.values())).all()
+
+
+def test_the_data_card_and_the_manifest_agree_and_show_no_sealed_count():
+    import json
+
+    m = json.loads((ROOT / "docs" / "hi_large_manifest.json").read_text(encoding="utf-8"))
+    card = (ROOT / "docs" / "data_card.md").read_text(encoding="utf-8").split("## HI-Large")[1]
+    c = m["counts"]
+    for n in (c["transfers"], c["accounts"], c["laundering"], c["transfers_after_end"]):
+        assert f"{n:,}" in card
+    assert f"1 in {c['transfers'] / c['laundering']:.0f}" in card and not any(m["empty_values"].values())
+    assert sum(m["transfers_per_day"].values()) + c["transfers_after_end"] == c["transfers"]
+    days = m["laundering_transfers_per_open_day"]
+    assert max(days) == "2022-09-18" and len(days) == 49  # a count of a sealed day may not be written anywhere
